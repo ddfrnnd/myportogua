@@ -1,0 +1,222 @@
+"use client";
+
+import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { PROFILE, PROJECTS } from "@/data/portfolio";
+import { ProjectItem, ThemeMode } from "@/types/os";
+import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { PhotosGalleryIcon } from "@/components/os/MacIcons";
+
+interface GalleryAppProps {
+  theme: ThemeMode;
+  onOpenProjectCase: (projectId: string) => void;
+}
+
+type GalleryFilter = "All" | "Web Design" | "Mobile Design" | "2D Game";
+
+export default function GalleryApp({
+  theme,
+  onOpenProjectCase,
+}: GalleryAppProps) {
+  const [filter, setFilter] = useState<GalleryFilter>("All");
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const isDark = theme === "dark";
+
+  const items =
+    filter === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === filter);
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col relative">
+      {/* Grasio Pill Filter Tabs */}
+      <GrasioTabBar
+        tabs={[
+          { id: "All", label: "All Shots" },
+          { id: "Web Design", label: "Web Design" },
+          { id: "Mobile Design", label: "Mobile Design" },
+          { id: "2D Game", label: "2D Game" },
+        ]}
+        activeTab={filter}
+        onSelect={setFilter}
+        theme={theme}
+        layoutGroupId="gallery"
+      />
+
+      {/* Inset Rounded Content Frame (matches Grasio Design Explore!) */}
+      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+        <div
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 space-y-4 ${
+            isDark
+              ? "bg-[#15161B] border-white/[0.08]"
+              : "bg-[#F5F5F7] border-black/[0.06]"
+          }`}
+        >
+          {/* Grasio Beyond The Canvas Header with Apple Photos Icon */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 flex-shrink-0 drop-shadow-sm">
+              <PhotosGalleryIcon />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[14px] font-semibold tracking-[-0.015em] leading-tight">
+                Beyond The Canvas
+              </h2>
+              <p
+                className={`text-[12px] mt-0.5 ${
+                  isDark ? "text-slate-400" : "text-[#636366]"
+                }`}
+              >
+                Experiments, visual explorations, and curated snapshots of Dede&apos;s work.
+              </p>
+            </div>
+          </div>
+
+          {/* Curated Visual Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {items.map((project, idx) => (
+              <motion.button
+                key={project.id}
+                type="button"
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18, delay: idx * 0.03 }}
+                onClick={() => setSelected(project)}
+                className={`os-focus group text-left rounded-[12px] overflow-hidden border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+                  idx === 0 && filter === "All" ? "sm:col-span-2" : ""
+                } ${
+                  isDark
+                    ? "bg-[#1C1D24] border-white/[0.08] hover:border-white/20"
+                    : "bg-white border-black/[0.07] hover:border-black/20"
+                }`}
+              >
+                <div
+                  className={`w-full overflow-hidden relative bg-[#F4F6FA] ${
+                    idx === 0 && filter === "All"
+                      ? "aspect-[16/9]"
+                      : "aspect-[16/10]"
+                  }`}
+                >
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold truncate">
+                      {project.title}
+                    </p>
+                    <p
+                      className={`text-[11.5px] truncate mt-0.5 ${
+                        isDark ? "text-slate-400" : "text-[#636366]"
+                      }`}
+                    >
+                      {project.category} · {project.year}
+                    </p>
+                  </div>
+                  <span
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: project.accent }}
+                  />
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+
+        {/* Grasio Signature Bottom-Right Button Row (See on Dribbble + Open Framer Site) */}
+        <div className="pt-2.5 flex items-center justify-end gap-2">
+          <a
+            href={PROFILE.socials.dribbble}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={macButtonClass("secondary", theme)}
+          >
+            See on Dribbble
+          </a>
+          <a
+            href={PROFILE.socials.framer}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={macButtonClass("primary", theme)}
+          >
+            Open Framer Site
+          </a>
+        </div>
+      </div>
+
+      {/* Lightbox Inspector */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelected(null)}
+            className="absolute inset-0 z-20 bg-black/82 backdrop-blur-md p-4 md:p-6 flex flex-col justify-between gap-4"
+          >
+            <div className="flex items-center justify-between gap-3 text-white">
+              <div className="min-w-0">
+                <p className="text-[14px] font-semibold truncate">
+                  {selected.title}
+                </p>
+                <p className="text-[11.5px] text-slate-300 truncate">
+                  {selected.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close inspector"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer flex-shrink-0"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div
+              className="flex-1 min-h-0 flex items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={selected.image}
+                alt={selected.title}
+                className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
+              />
+            </div>
+
+            <div
+              className="flex items-center justify-end gap-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {selected.liveUrl && (
+                <a
+                  href={selected.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={macButtonClass("secondary", "dark")}
+                >
+                  Live Website
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const id = selected.id;
+                  setSelected(null);
+                  onOpenProjectCase(id);
+                }}
+                className={macButtonClass("primary", "dark")}
+              >
+                Open Case Study
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

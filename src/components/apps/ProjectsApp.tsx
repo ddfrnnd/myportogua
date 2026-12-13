@@ -1,0 +1,340 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2, Maximize2, X } from "lucide-react";
+import { PROJECTS } from "@/data/portfolio";
+import { AppId, ProjectItem, ThemeMode } from "@/types/os";
+import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+
+interface ProjectsAppProps {
+  theme: ThemeMode;
+  selectedProjectId: string;
+  onSelectProject: (id: string) => void;
+  onOpenApp: (id: AppId) => void;
+  /** Show multi-project switcher tabs (true in Projects Finder, false when opened directly from desktop) */
+  showProjectTabs?: boolean;
+}
+
+export default function ProjectsApp({
+  theme,
+  selectedProjectId,
+  onSelectProject,
+  onOpenApp,
+  showProjectTabs = true,
+}: ProjectsAppProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isDark = theme === "dark";
+
+  const activeProject: ProjectItem =
+    PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [activeProject.id]);
+
+  const projectTabs = PROJECTS.map((p) => ({
+    id: p.id,
+    label: p.shortName,
+  }));
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col relative">
+      {/* Grasio-Style Pill Project Tabs right under Titlebar (hidden for dedicated single-project windows) */}
+      {showProjectTabs && (
+        <GrasioTabBar
+          tabs={projectTabs}
+          activeTab={activeProject.id}
+          onSelect={onSelectProject}
+          theme={theme}
+          layoutGroupId="projects"
+        />
+      )}
+
+      {/* Grasio-Style Inset Rounded Case Study Viewport */}
+      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+        <div
+          ref={scrollContainerRef}
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border ${
+            isDark
+              ? "bg-[#15161B] border-white/[0.08]"
+              : "bg-[#F5F5F7] border-black/[0.06]"
+          }`}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeProject.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+              className="p-3.5 md:p-4 space-y-4"
+            >
+              {/* Full-Width Showcase Image Frame (Grasio style) */}
+              <div
+                className={`group relative rounded-[10px] overflow-hidden border ${
+                  isDark
+                    ? "bg-[#0F1014] border-white/[0.08]"
+                    : "bg-white border-black/[0.06]"
+                }`}
+              >
+                <div className="aspect-[16/9] w-full overflow-hidden flex items-center justify-center bg-[#F4F6FA]">
+                  <img
+                    src={activeProject.image}
+                    alt={activeProject.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label="Enlarge project preview"
+                  className="os-focus absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium bg-black/68 hover:bg-black/85 text-white backdrop-blur-md transition-colors cursor-pointer"
+                >
+                  <Maximize2 size={12} />
+                  <span>Enlarge</span>
+                </button>
+              </div>
+
+              {/* Grasio-Style Summary Banner Card */}
+              <div
+                className={`rounded-[10px] p-4 space-y-2 border ${
+                  isDark
+                    ? "bg-[#1E1F26] border-white/[0.07]"
+                    : "bg-[#EAEAEF]/85 border-black/[0.05]"
+                }`}
+              >
+                <h2 className="text-[16px] md:text-[17px] font-bold tracking-[-0.02em]">
+                  {activeProject.title}
+                </h2>
+                <p
+                  className={`text-[13px] leading-relaxed ${
+                    isDark ? "text-slate-300" : "text-[#3A3A3C]"
+                  }`}
+                >
+                  {activeProject.overview}
+                </p>
+              </div>
+
+              {/* Grasio-Style PROJECT INFORMATION Strip */}
+              <div
+                className={`rounded-[10px] p-4 border space-y-3 ${
+                  isDark
+                    ? "bg-[#1B1C22] border-white/[0.07]"
+                    : "bg-white border-black/[0.06]"
+                }`}
+              >
+                <p
+                  className={`text-[11px] font-bold uppercase tracking-[0.06em] ${
+                    isDark ? "text-slate-400" : "text-[#636366]"
+                  }`}
+                >
+                  Project Information
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12.5px]">
+                  <div>
+                    <span className="block text-[11px] opacity-60">Client</span>
+                    <span className="font-semibold">{activeProject.client}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] opacity-60">Duration</span>
+                    <span className="font-semibold tabular-nums">
+                      {activeProject.duration}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] opacity-60">Category</span>
+                    <span className="font-semibold">{activeProject.category}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] opacity-60">Role</span>
+                    <span className="font-semibold">{activeProject.role}</span>
+                  </div>
+                </div>
+
+                {/* Project Tech Stack powered by svgls */}
+                {activeProject.techStack.length > 0 && (
+                  <div
+                    className={`pt-3 border-t space-y-2 ${
+                      isDark ? "border-white/[0.07]" : "border-black/[0.06]"
+                    }`}
+                  >
+                    <p
+                      className={`text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                        isDark ? "text-slate-400" : "text-[#636366]"
+                      }`}
+                    >
+                      Tech Stack
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {activeProject.techStack.map((tech) => (
+                        <div
+                          key={`${activeProject.id}-${tech.name}`}
+                          className={`inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-[9px] border ${
+                            isDark
+                              ? "bg-[#15161B] border-white/[0.08]"
+                              : "bg-[#F8F8FA] border-black/[0.06]"
+                          }`}
+                        >
+                          <BrandLogo
+                            icon={tech.icon}
+                            name={tech.name}
+                            size={22}
+                            theme={theme}
+                            accent={tech.accent}
+                          />
+                          <div className="leading-tight">
+                            <span className="block text-[11.5px] font-semibold">
+                              {tech.name}
+                            </span>
+                            <span
+                              className={`block text-[10px] ${
+                                isDark ? "text-slate-400" : "text-[#636366]"
+                              }`}
+                            >
+                              {tech.role}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Case Study Narrative Cards (Approach / Vision / Challenges / Solution) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { label: "APPROACH", text: activeProject.approach },
+                  { label: "VISION", text: activeProject.vision },
+                  { label: "PROBLEM FRAMING", text: activeProject.challenges },
+                  { label: "SOLUTION", text: activeProject.solution },
+                ].map((section) => (
+                  <div
+                    key={section.label}
+                    className={`rounded-[10px] p-4 border space-y-1.5 ${
+                      isDark
+                        ? "bg-[#1B1C22] border-white/[0.07]"
+                        : "bg-white border-black/[0.06]"
+                    }`}
+                  >
+                    <p
+                      className={`text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                        isDark ? "text-slate-400" : "text-[#636366]"
+                      }`}
+                    >
+                      {section.label}
+                    </p>
+                    <p
+                      className={`text-[12.5px] leading-relaxed ${
+                        isDark ? "text-slate-300" : "text-[#3A3A3C]"
+                      }`}
+                    >
+                      {section.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Detailed Key Features */}
+              <div
+                className={`rounded-[10px] p-4 border space-y-2.5 ${
+                  isDark
+                    ? "bg-[#1B1C22] border-white/[0.07]"
+                    : "bg-white border-black/[0.06]"
+                }`}
+              >
+                <p
+                  className={`text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                    isDark ? "text-slate-400" : "text-[#636366]"
+                  }`}
+                >
+                  Key Features
+                </p>
+                <div className="space-y-2">
+                  {activeProject.features.map((feat) => (
+                    <div key={feat.title} className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        size={15}
+                        className="flex-shrink-0 mt-0.5 text-[#007AFF]"
+                      />
+                      <p className="text-[12.5px] leading-relaxed">
+                        <span className="font-semibold">{feat.title}:</span>{" "}
+                        <span
+                          className={isDark ? "text-slate-300" : "text-[#48484A]"}
+                        >
+                          {feat.detail}
+                        </span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Grasio Signature Bottom-Right Button Row */}
+        <div className="pt-2.5 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenApp("contact")}
+            className={macButtonClass("secondary", theme)}
+          >
+            Discuss Similar Project
+          </button>
+          {activeProject.liveUrl ? (
+            <a
+              href={activeProject.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={macButtonClass("primary", theme)}
+            >
+              Live Website
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenApp("gallery")}
+              className={macButtonClass("primary", theme)}
+            >
+              Design Explore
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Lightbox Overlay */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxOpen(false)}
+            className="absolute inset-0 z-30 bg-black/82 backdrop-blur-md flex items-center justify-center p-5"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close enlarged preview"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+            <img
+              src={activeProject.image}
+              alt={activeProject.title}
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
