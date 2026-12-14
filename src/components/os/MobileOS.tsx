@@ -6,6 +6,7 @@ import { ArrowUpRight, ChevronLeft, Moon, Sun } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode, WindowId } from "@/types/os";
 import GlassSurface from "@/components/ui/GlassSurface";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { AppleRocketEmote, AppleWaveEmote } from "./AppleEmotes";
 import {
   AboutProfileIcon,
@@ -160,11 +161,12 @@ export default function MobileOS({
                   : "bg-white/85 border-slate-900/10 text-slate-900 shadow-md"
               }`}
             >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#F4F6FA]">
-                <img
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F6FA]">
+                <OptimizedImage
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover"
+                  sizes="(max-width: 768px) 46vw, 240px"
+                  className="object-cover"
                 />
               </div>
               <div className="p-2.5">
@@ -194,20 +196,10 @@ export default function MobileOS({
             <GlassSurface
               width="100%"
               height="100%"
-              renderer="mirror"
               borderRadius={22}
-              borderWidth={0.09}
-              brightness={50}
-              opacity={0.93}
-              blur={11}
-              displace={2.6}
-              distortionScale={-140}
-              redOffset={0}
-              greenOffset={10}
-              blueOffset={20}
+              blur={20}
               backgroundOpacity={isDark ? 0.24 : 0.16}
-              saturation={isDark ? 1.8 : 1.9}
-              style={{ colorScheme: isDark ? "dark" : "light" }}
+              saturation={isDark ? 1.85 : 1.95}
             />
           </div>
           <div data-glass-lens="" className="relative z-10 flex items-center gap-4">

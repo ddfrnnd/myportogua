@@ -1,0 +1,68 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+
+interface OptimizedImageProps {
+  src: string;
+  alt: string;
+  sizes: string;
+  className?: string;
+  priority?: boolean;
+  draggable?: boolean;
+  quality?: number;
+}
+
+function isNextOptimizable(src: string): boolean {
+  if (!src) return false;
+  if (src.startsWith("/")) return true;
+  try {
+    const parsed = new URL(src);
+    return (
+      parsed.protocol === "https:" && parsed.hostname.endsWith(".supabase.co")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Uses Next.js Image optimization (AVIF/WebP + responsive resizing) for local and
+ * Supabase Storage assets, with a safe native <img> fallback for external URLs.
+ */
+export default function OptimizedImage({
+  src,
+  alt,
+  sizes,
+  className = "",
+  priority = false,
+  draggable = false,
+  quality = 78,
+}: OptimizedImageProps) {
+  if (isNextOptimizable(src)) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        quality={quality}
+        priority={priority}
+        draggable={draggable}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      draggable={draggable}
+      className={`w-full h-full ${className}`}
+    />
+  );
+}

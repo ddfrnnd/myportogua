@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { motion } from "framer-motion";
 import { DesktopItemConfig, ThemeMode } from "@/types/os";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import {
   AboutProfileIcon,
   GitHubAppIcon,
@@ -133,10 +134,11 @@ export default function DesktopIcon({
                 : "ring-1 ring-black/10 shadow-[0_12px_26px_-8px_rgba(15,23,42,0.24)] group-hover:ring-black/20"
           }`}
         >
-          <img
+          <OptimizedImage
             src={item.thumbnail}
             alt={item.label}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            sizes="140px"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             draggable={false}
           />
         </div>
@@ -174,7 +176,7 @@ export default function DesktopIcon({
             ? "bg-[#007AFF] text-white shadow-sm"
             : isDark
               ? "text-white desktop-label-dark group-hover:bg-white/14"
-              : "text-slate-900 bg-white/62 backdrop-blur-md ring-1 ring-black/[0.05] shadow-[0_1px_4px_rgba(0,0,0,0.08)] group-hover:bg-white/88"
+              : "text-slate-900 bg-white/80 ring-1 ring-black/[0.06] shadow-[0_1px_4px_rgba(0,0,0,0.08)] group-hover:bg-white/95"
         }`}
       >
         {item.label}

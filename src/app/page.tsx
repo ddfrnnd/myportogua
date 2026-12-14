@@ -2,7 +2,8 @@ import DesktopOS from "@/components/os/DesktopOS";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { getPortfolioContent } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
+// Cached via ISR for instant Edge TTFB, and invalidated immediately by revalidatePath("/") on /admin save
+export const revalidate = 3600;
 
 export default async function Home() {
   const content = await getPortfolioContent();

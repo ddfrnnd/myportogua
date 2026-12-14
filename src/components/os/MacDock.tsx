@@ -242,20 +242,10 @@ export default function MacDock({
           <GlassSurface
             width="100%"
             height="100%"
-            renderer="mirror"
             borderRadius={24}
-            borderWidth={0.09}
-            brightness={50}
-            opacity={0.93}
-            blur={11}
-            displace={2.6}
-            distortionScale={-140}
-            redOffset={0}
-            greenOffset={10}
-            blueOffset={20}
+            blur={20}
             backgroundOpacity={isDark ? 0.24 : 0.16}
-            saturation={isDark ? 1.8 : 1.9}
-            style={{ colorScheme: isDark ? "dark" : "light" }}
+            saturation={isDark ? 1.85 : 1.95}
           />
         </div>
 
@@ -311,10 +301,8 @@ export default function MacDock({
                   : "bg-[#34C759] ring-1 ring-black/8"
               }`}
             >
-              <motion.span
-                layout
-                transition={{ type: "spring", stiffness: 520, damping: 34 }}
-                className={`w-[24px] h-[24px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22)] flex items-center justify-center ${
+              <span
+                className={`w-[24px] h-[24px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22)] flex items-center justify-center transition-transform duration-200 ${
                   isDark ? "translate-x-0" : "translate-x-[22px]"
                 }`}
               >
@@ -323,7 +311,7 @@ export default function MacDock({
                 ) : (
                   <Sun size={13.5} className="text-slate-900" strokeWidth={2.3} />
                 )}
-              </motion.span>
+              </span>
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence } from "framer-motion";
 import { Folder } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -19,18 +20,54 @@ import DesktopIcon from "./DesktopIcon";
 import MacDock from "./MacDock";
 import OSWindow from "./OSWindow";
 import PixelCat from "./PixelCat";
-import MobileOS from "./MobileOS";
 import GrasioPortraitWallpaper from "./GrasioPortraitWallpaper";
 import { GitHubAppIcon, SpotifyAppIcon } from "./MacIcons";
-import ProjectsApp from "@/components/apps/ProjectsApp";
-import AboutApp from "@/components/apps/AboutApp";
-import TerminalApp from "@/components/apps/TerminalApp";
-import ResumeApp from "@/components/apps/ResumeApp";
-import GalleryApp from "@/components/apps/GalleryApp";
-import MusicApp from "@/components/apps/MusicApp";
-import GitHubApp from "@/components/apps/GitHubApp";
-import ContactApp from "@/components/apps/ContactApp";
-import TrashApp from "@/components/apps/TrashApp";
+
+function AppWindowFallback() {
+  return (
+    <div className="flex-1 min-h-0 flex items-center justify-center p-6">
+      <div className="w-5 h-5 rounded-full border-2 border-slate-400/30 border-t-slate-500 animate-spin" />
+    </div>
+  );
+}
+
+const MobileOS = dynamic(() => import("./MobileOS"), { ssr: false });
+const ProjectsApp = dynamic(() => import("@/components/apps/ProjectsApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const AboutApp = dynamic(() => import("@/components/apps/AboutApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const TerminalApp = dynamic(() => import("@/components/apps/TerminalApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const ResumeApp = dynamic(() => import("@/components/apps/ResumeApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const GalleryApp = dynamic(() => import("@/components/apps/GalleryApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const MusicApp = dynamic(() => import("@/components/apps/MusicApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const GitHubApp = dynamic(() => import("@/components/apps/GitHubApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const ContactApp = dynamic(() => import("@/components/apps/ContactApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
+const TrashApp = dynamic(() => import("@/components/apps/TrashApp"), {
+  ssr: false,
+  loading: AppWindowFallback,
+});
 
 function buildBaseWindows(profile: ProfileData): Record<AppId, WindowState> {
   return {
@@ -578,12 +615,14 @@ export default function DesktopOS() {
         />
       )}
 
-      {/* Playful MyOS-style Cat Companion & Bottom-Left Toggle */}
-      <PixelCat
-        theme={theme}
-        enabled={catEnabled}
-        onToggle={() => setCatEnabled((c) => !c)}
-      />
+      {/* Playful Cat Companion & Bottom-Left Toggle (desktop only) */}
+      {isDesktop && (
+        <PixelCat
+          theme={theme}
+          enabled={catEnabled}
+          onToggle={() => setCatEnabled((c) => !c)}
+        />
+      )}
 
       {/* Bottom-Right Subtle Signature Pill */}
       <div className="fixed bottom-4 right-4 z-[50] hidden xl:flex items-center">

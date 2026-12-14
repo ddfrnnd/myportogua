@@ -7,6 +7,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ProjectItem, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 
 interface ProjectsAppProps {
   theme: ThemeMode;
@@ -95,11 +96,12 @@ export default function ProjectsApp({
                       : "bg-white border-black/[0.06]"
                   }`}
                 >
-                  <div className="aspect-[16/9] max-h-[420px] w-full h-full overflow-hidden flex items-center justify-center bg-[#F4F6FA]">
-                    <img
+                  <div className="relative aspect-[16/9] max-h-[420px] w-full h-full overflow-hidden flex items-center justify-center bg-[#F4F6FA]">
+                    <OptimizedImage
                       src={activeProject.image}
                       alt={activeProject.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                      sizes="(max-width: 768px) 92vw, 860px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.015]"
                     />
                   </div>
                   <button
@@ -356,6 +358,7 @@ export default function ProjectsApp({
             <img
               src={activeProject.image}
               alt={activeProject.title}
+              decoding="async"
               onClick={(e) => e.stopPropagation()}
               className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
             />

@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ProjectItem, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 import { PhotosGalleryIcon } from "@/components/os/MacIcons";
 
 interface GalleryAppProps {
@@ -102,10 +103,11 @@ export default function GalleryApp({
                       : "aspect-[16/10]"
                   }`}
                 >
-                  <img
+                  <OptimizedImage
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    sizes="(max-width: 768px) 92vw, 460px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="p-3 flex items-center justify-between gap-2">
@@ -189,6 +191,7 @@ export default function GalleryApp({
               <img
                 src={selected.image}
                 alt={selected.title}
+                decoding="async"
                 className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
               />
             </div>

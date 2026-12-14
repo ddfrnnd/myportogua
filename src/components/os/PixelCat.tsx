@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import { ThemeMode } from "@/types/os";
 import { AppleCatEmote } from "./AppleEmotes";
 
@@ -19,65 +19,86 @@ const CAT_LINES = [
   "purr... zzz",
 ];
 
-/** Playful MyOS-inspired desktop pixel cat companion + bottom-left toggle pill */
+/** Playful desktop pixel cat companion — GPU translate3d movement & idle-sleep rAF */
 export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
   const isDark = theme === "dark";
-  const [pos, setPos] = useState({ x: 320, y: 460 });
   const [facingLeft, setFacingLeft] = useState(false);
   const [sleeping, setSleeping] = useState(true);
   const [frame, setFrame] = useState(0);
   const [bubble, setBubble] = useState<string | null>(null);
 
+  const catX = useMotionValue(320);
+  const catY = useMotionValue(460);
   const targetRef = useRef({ x: 320, y: 460 });
   const posRef = useRef({ x: 320, y: 460 });
+  const facingLeftRef = useRef(false);
+  const sleepingRef = useRef(true);
   const bubbleIdxRef = useRef(0);
 
   useEffect(() => {
     if (!enabled) return;
 
-    const handleMove = (e: MouseEvent) => {
-      targetRef.current = {
-        x: Math.min(Math.max(40, e.clientX - 24), window.innerWidth - 72),
-        y: Math.min(Math.max(56, e.clientY - 12), window.innerHeight - 115),
-      };
-    };
-
-    window.addEventListener("mousemove", handleMove);
+    catX.set(posRef.current.x);
+    catY.set(posRef.current.y);
 
     let rafId = 0;
     let tick = 0;
 
     const step = () => {
+      rafId = 0;
       tick += 1;
       const dx = targetRef.current.x - posRef.current.x;
       const dy = targetRef.current.y - posRef.current.y;
       const dist = Math.hypot(dx, dy);
 
       if (dist > 64) {
-        const speed = Math.min(2.6, dist * 0.032);
-        posRef.current = {
-          x: posRef.current.x + (dx / dist) * speed,
-          y: posRef.current.y + (dy / dist) * speed,
-        };
-        setFacingLeft(dx < -1);
-        setSleeping(false);
+        const speed = Math.min(2.8, dist * 0.036);
+        posRef.current.x += (dx / dist) * speed;
+        posRef.current.y += (dy / dist) * speed;
+        catX.set(posRef.current.x);
+        catY.set(posRef.current.y);
+
+        const nextFacing = dx < -1;
+        if (nextFacing !== facingLeftRef.current) {
+          facingLeftRef.current = nextFacing;
+          setFacingLeft(nextFacing);
+        }
+        if (sleepingRef.current) {
+          sleepingRef.current = false;
+          setSleeping(false);
+        }
         if (tick % 10 === 0) {
           setFrame((f) => (f + 1) % 2);
         }
-        setPos({ ...posRef.current });
-      } else {
+        rafId = requestAnimationFrame(step);
+      } else if (!sleepingRef.current) {
+        sleepingRef.current = true;
         setSleeping(true);
       }
-
-      rafId = requestAnimationFrame(step);
     };
 
-    rafId = requestAnimationFrame(step);
+    const wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(step);
+    };
+
+    const handleMove = (e: MouseEvent) => {
+      targetRef.current.x = Math.min(
+        Math.max(40, e.clientX - 24),
+        window.innerWidth - 72
+      );
+      targetRef.current.y = Math.min(
+        Math.max(56, e.clientY - 12),
+        window.innerHeight - 115
+      );
+      wake();
+    };
+
+    window.addEventListener("mousemove", handleMove, { passive: true });
     return () => {
       window.removeEventListener("mousemove", handleMove);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [enabled]);
+  }, [enabled, catX, catY]);
 
   const handlePetClick = () => {
     const line = CAT_LINES[bubbleIdxRef.current % CAT_LINES.length];
@@ -95,16 +116,18 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
         {enabled && (
           <motion.button
             type="button"
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             onClick={handlePetClick}
             aria-label="Pet the desktop cat"
             style={{
-              left: pos.x,
-              top: pos.y,
+              left: 0,
+              top: 0,
+              x: catX,
+              y: catY,
             }}
-            className="fixed z-[55] hidden md:flex flex-col items-center cursor-pointer bg-transparent border-0 p-0 select-none"
+            className="fixed z-[55] hidden md:flex flex-col items-center cursor-pointer bg-transparent border-0 p-0 select-none will-change-transform"
           >
             <AnimatePresence>
               {bubble && (
@@ -133,7 +156,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
               className="drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
               aria-hidden="true"
             >
-              {/* Halo accent like MyOS cat */}
+              {/* Halo accent */}
               <rect x="7" y="1" width="7" height="1" fill="#38BDF8" />
               <rect x="6" y="2" width="1" height="1" fill="#FDE047" />
               <rect x="14" y="2" width="1" height="1" fill="#FDE047" />
@@ -179,17 +202,17 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
         )}
       </AnimatePresence>
 
-      {/* Bottom-left MyOS-style Easter Egg Toggle Pill */}
+      {/* Bottom-left Easter Egg Toggle Pill */}
       <div className="fixed bottom-[90px] xl:bottom-4 left-4 z-[50] hidden md:flex items-center">
         <button
           type="button"
           role="switch"
           aria-checked={enabled}
           onClick={onToggle}
-          className={`os-focus flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-full backdrop-blur-2xl text-[12px] font-medium transition-all cursor-pointer border ${
+          className={`os-focus flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-full backdrop-blur-xl text-[12px] font-medium transition-colors cursor-pointer border ${
             isDark
-              ? "bg-[#151821]/68 border-white/14 text-white/90 hover:bg-[#1C202C]/82"
-              : "bg-white/75 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
+              ? "bg-[#151821]/72 border-white/14 text-white/90 hover:bg-[#1C202C]/85"
+              : "bg-white/78 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
           }`}
         >
           <AppleCatEmote className="w-4 h-4 flex-shrink-0" />
@@ -203,10 +226,8 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
                   : "bg-slate-900/18"
             }`}
           >
-            <motion.span
-              layout
-              transition={{ type: "spring", stiffness: 500, damping: 32 }}
-              className={`w-4 h-4 rounded-full bg-white shadow-sm ${
+            <span
+              className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
                 enabled ? "translate-x-4" : "translate-x-0"
               }`}
             />
