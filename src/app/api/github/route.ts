@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getPortfolioContent } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 
@@ -61,7 +62,7 @@ function clampLevel(raw: number): 0 | 1 | 2 | 3 | 4 {
 function buildGitHubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "DedeOS-Portfolio/1.0",
+    "User-Agent": "DedeFernanda-Portfolio/1.0",
   };
   const token = process.env.GITHUB_TOKEN?.trim();
   if (token) {
@@ -114,7 +115,7 @@ async function fetchContributionsFromHtml(username: string): Promise<{
       `https://github.com/users/${encodeURIComponent(username)}/contributions`,
       {
         headers: {
-          "User-Agent": "DedeOS-Portfolio/1.0",
+          "User-Agent": "DedeFernanda-Portfolio/1.0",
           Accept: "text/html",
         },
         next: { revalidate: 3600 },
@@ -228,11 +229,17 @@ async function fetchContributionsFallback(username: string): Promise<{
   }
 }
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const rawUsername = (searchParams.get("username") || "ddfrnnd")
-    .trim()
-    .replace(/^@/, "");
+export async function GET() {
+  // Always resolve the portfolio owner's configured GitHub username server-side
+  // so this route cannot be abused as an open GitHub proxy for arbitrary users.
+  let rawUsername = "ddfrnnd";
+  try {
+    const content = await getPortfolioContent();
+    const configured = content.profile.githubUsername?.trim().replace(/^@/, "");
+    if (configured) rawUsername = configured;
+  } catch {
+    rawUsername = "ddfrnnd";
+  }
 
   if (!USERNAME_RE.test(rawUsername)) {
     return NextResponse.json(

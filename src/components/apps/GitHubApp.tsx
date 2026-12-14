@@ -267,9 +267,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
-        `/api/github?username=${encodeURIComponent(username)}`
-      );
+      const res = await fetch("/api/github");
       const json = (await res.json()) as GitHubApiResponse & { error?: string };
       if (!res.ok) {
         setError(json.error || "Gagal memuat data GitHub.");
@@ -281,7 +279,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
     } finally {
       setLoading(false);
     }
-  }, [username]);
+  }, []);
 
   useEffect(() => {
     void loadGitHub();
