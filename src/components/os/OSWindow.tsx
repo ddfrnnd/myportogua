@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useDragControls, useMotionValue } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  useIsPresent,
+  useMotionValue,
+} from "framer-motion";
 import { Minus, Plus, X } from "lucide-react";
 import { ThemeMode, WindowState } from "@/types/os";
+
+/** Shared AnimatePresence wrapper exported in the same chunk as OSWindow */
+export function OSWindowStack({ children }: { children: React.ReactNode }) {
+  return <AnimatePresence>{children}</AnimatePresence>;
+}
 
 interface OSWindowProps {
   win: WindowState;
@@ -35,11 +46,11 @@ export default function OSWindow({
   onToggleMaximize,
 }: OSWindowProps) {
   const dragControls = useDragControls();
+  const isPresent = useIsPresent();
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
   const savedDragRef = useRef({ x: 0, y: 0 });
   const prevMaximizedRef = useRef(win.isMaximized);
-  const [controlsHovered, setControlsHovered] = useState(false);
   const [viewport, setViewport] = useState({ w: 1440, h: 900 });
   const isDark = theme === "dark";
 
@@ -85,6 +96,7 @@ export default function OSWindow({
     <motion.section
       role="dialog"
       aria-label={win.title}
+      aria-hidden={win.isMinimized || undefined}
       drag={!win.isMaximized}
       dragControls={dragControls}
       dragListener={false}
@@ -95,9 +107,18 @@ export default function OSWindow({
       animate={
         win.isMinimized
           ? { opacity: 0, scale: 0.65, pointerEvents: "none" as const }
-          : { opacity: 1, scale: 1, pointerEvents: "auto" as const }
+          : {
+              opacity: 1,
+              scale: 1,
+              pointerEvents: isPresent ? ("auto" as const) : ("none" as const),
+            }
       }
-      exit={{ opacity: 0, scale: 0.94 }}
+      exit={{
+        opacity: 0,
+        scale: 0.94,
+        pointerEvents: "none" as const,
+        transition: { duration: 0.16, ease: "easeIn" },
+      }}
       transition={{ type: "spring", stiffness: 400, damping: 32 }}
       onPointerDown={onFocus}
       style={
@@ -125,7 +146,7 @@ export default function OSWindow({
               height: clampedHeight,
             }
       }
-      className={`rounded-[16px] overflow-hidden flex flex-col select-text transition-shadow duration-200 ${
+      className={`rounded-[20px] overflow-hidden flex flex-col select-text transition-opacity duration-150 ${
         isDark
           ? "bg-[#1E1F25] text-[#F5F5F7] mac-window-shadow-dark"
           : "bg-white text-[#1D1D1F] mac-window-shadow-light"
@@ -145,32 +166,36 @@ export default function OSWindow({
         } ${isDark ? "bg-[#1E1F25]" : "bg-white"}`}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Authentic macOS Traffic Lights */}
+          {/* Authentic macOS Traffic Lights with expanded invisible hit area */}
           <div
-            className="flex items-center gap-[7px] flex-shrink-0"
-            onMouseEnter={() => setControlsHovered(true)}
-            onMouseLeave={() => setControlsHovered(false)}
+            className="group/controls flex items-center gap-[9px] flex-shrink-0"
             onPointerDown={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={onClose}
               aria-label={`Close ${win.title}`}
-              className="w-[12px] h-[12px] rounded-full bg-[#FF5F57] ring-[0.5px] ring-black/15 flex items-center justify-center cursor-pointer"
+              className="os-focus relative w-[12px] h-[12px] rounded-full bg-[#FF5F57] ring-[0.5px] ring-slate-950/15 flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-[0.95] after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px] after:rounded-full"
             >
-              {controlsHovered && (
-                <X size={8} strokeWidth={3} className="text-[#4D0000]" />
-              )}
+              <X
+                size={8}
+                strokeWidth={3}
+                aria-hidden="true"
+                className="text-[#4D0000] opacity-0 group-hover/controls:opacity-100 group-focus-within/controls:opacity-100 transition-opacity duration-150"
+              />
             </button>
             <button
               type="button"
               onClick={onMinimize}
               aria-label={`Minimize ${win.title}`}
-              className="w-[12px] h-[12px] rounded-full bg-[#FEBC2E] ring-[0.5px] ring-black/15 flex items-center justify-center cursor-pointer"
+              className="os-focus relative w-[12px] h-[12px] rounded-full bg-[#FEBC2E] ring-[0.5px] ring-slate-950/15 flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-[0.95] after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px] after:rounded-full"
             >
-              {controlsHovered && (
-                <Minus size={8} strokeWidth={3} className="text-[#5C3A00]" />
-              )}
+              <Minus
+                size={8}
+                strokeWidth={3}
+                aria-hidden="true"
+                className="text-[#5C3A00] opacity-0 group-hover/controls:opacity-100 group-focus-within/controls:opacity-100 transition-opacity duration-150"
+              />
             </button>
             <button
               type="button"
@@ -180,11 +205,14 @@ export default function OSWindow({
                   ? `Restore ${win.title}`
                   : `Maximize ${win.title}`
               }
-              className="w-[12px] h-[12px] rounded-full bg-[#28C840] ring-[0.5px] ring-black/15 flex items-center justify-center cursor-pointer"
+              className="os-focus relative w-[12px] h-[12px] rounded-full bg-[#28C840] ring-[0.5px] ring-slate-950/15 flex items-center justify-center cursor-pointer transition-transform duration-150 active:scale-[0.95] after:content-[''] after:absolute after:-inset-y-[10px] after:-inset-x-[4px] after:rounded-full"
             >
-              {controlsHovered && (
-                <Plus size={8} strokeWidth={3} className="text-[#004D0F]" />
-              )}
+              <Plus
+                size={8}
+                strokeWidth={3}
+                aria-hidden="true"
+                className="text-[#004D0F] opacity-0 group-hover/controls:opacity-100 group-focus-within/controls:opacity-100 transition-opacity duration-150"
+              />
             </button>
           </div>
 

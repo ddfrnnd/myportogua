@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -22,6 +22,20 @@ export default function GalleryApp({
   const [filter, setFilter] = useState<string>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const isDark = theme === "dark";
+
+  // Close inspector lightbox on Escape before letting DesktopOS close the window
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSelected(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [selected]);
 
   const categories = Array.from(
     new Set(projects.map((p) => p.category).filter(Boolean))
@@ -48,10 +62,10 @@ export default function GalleryApp({
         layoutGroupId="gallery"
       />
 
-      {/* Inset Rounded Content Frame (matches Grasio Design Explore!) */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Content Frame (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-5 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-5 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -79,6 +93,7 @@ export default function GalleryApp({
 
           {/* Curated Visual Grid */}
           <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-3 @4xl:gap-4">
+            <AnimatePresence mode="popLayout">
             {items.map((project, idx) => (
               <motion.button
                 key={project.id}
@@ -86,9 +101,10 @@ export default function GalleryApp({
                 layout
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18, delay: idx * 0.03 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.16, delay: Math.min(idx * 0.025, 0.12) }}
                 onClick={() => setSelected(project)}
-                className={`os-focus group text-left rounded-[12px] overflow-hidden border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex flex-col ${
+                className={`os-focus group text-left rounded-[12px] overflow-hidden border transition-[border-color,transform] duration-150 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col ${
                   idx === 0 && effectiveFilter === "All" ? "@xl:col-span-2" : ""
                 } ${
                   isDark
@@ -107,7 +123,7 @@ export default function GalleryApp({
                     src={project.image}
                     alt={project.title}
                     sizes="(max-width: 768px) 92vw, 460px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-150 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="p-3 flex items-center justify-between gap-2">
@@ -116,7 +132,7 @@ export default function GalleryApp({
                       {project.title}
                     </p>
                     <p
-                      className={`text-[11.5px] truncate mt-0.5 ${
+                      className={`tabular-nums text-[11.5px] truncate mt-0.5 ${
                         isDark ? "text-slate-400" : "text-[#636366]"
                       }`}
                     >
@@ -130,6 +146,7 @@ export default function GalleryApp({
                 </div>
               </motion.button>
             ))}
+            </AnimatePresence>
           </div>
           </div>
         </div>
@@ -161,9 +178,10 @@ export default function GalleryApp({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: "none" as const }}
+            transition={{ duration: 0.16 }}
             onClick={() => setSelected(null)}
-            className="absolute inset-0 z-20 bg-black/82 backdrop-blur-md p-4 md:p-6 flex flex-col justify-between gap-4"
+            className="absolute inset-0 z-20 bg-slate-950/82 backdrop-blur-md p-4 md:p-6 flex flex-col justify-between gap-4"
           >
             <div className="flex items-center justify-between gap-3 text-white">
               <div className="min-w-0">
@@ -178,9 +196,9 @@ export default function GalleryApp({
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close inspector"
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer flex-shrink-0"
+                className="os-focus w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex-shrink-0"
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 

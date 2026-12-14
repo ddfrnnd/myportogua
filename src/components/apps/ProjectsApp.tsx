@@ -39,6 +39,20 @@ export default function ProjectsApp({
     }
   }, [activeProject?.id]);
 
+  // Close lightbox on Escape before letting DesktopOS close the window
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setLightboxOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [lightboxOpen]);
+
   if (!activeProject) {
     return (
       <div className="flex-1 min-h-0 flex items-center justify-center p-6 text-center">
@@ -67,11 +81,11 @@ export default function ProjectsApp({
         />
       )}
 
-      {/* Grasio-Style Inset Rounded Case Study Viewport */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Grasio-Style Inset Rounded Case Study Viewport (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
           ref={scrollContainerRef}
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -82,8 +96,8 @@ export default function ProjectsApp({
               key={activeProject.id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.12 }}
               className="max-w-6xl mx-auto w-full p-3.5 @3xl:p-5 space-y-4 @4xl:space-y-5"
             >
               {/* Showcase Image + Summary Banner (side-by-side when maximized!) */}
@@ -101,16 +115,16 @@ export default function ProjectsApp({
                       src={activeProject.image}
                       alt={activeProject.title}
                       sizes="(max-width: 768px) 92vw, 860px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                      className="object-cover transition-transform duration-150 group-hover:scale-[1.015]"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
                     aria-label="Enlarge project preview"
-                    className="os-focus absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium bg-black/68 hover:bg-black/85 text-white backdrop-blur-md transition-colors cursor-pointer"
+                    className="os-focus absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 min-h-[32px] py-1.5 rounded-[8px] text-[11.5px] font-medium bg-slate-950/72 hover:bg-slate-950/88 text-white backdrop-blur-md transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer"
                   >
-                    <Maximize2 size={12} />
+                    <Maximize2 size={12} aria-hidden="true" />
                     <span>Enlarge</span>
                   </button>
                 </div>
@@ -124,7 +138,7 @@ export default function ProjectsApp({
                   }`}
                 >
                   <span
-                    className={`inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                    className={`tabular-nums inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                       isDark
                         ? "bg-white/[0.08] text-slate-200"
                         : "bg-white/80 text-[#3A3A3C]"
@@ -343,17 +357,18 @@ export default function ProjectsApp({
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, pointerEvents: "none" as const }}
+            transition={{ duration: 0.16 }}
             onClick={() => setLightboxOpen(false)}
-            className="absolute inset-0 z-30 bg-black/82 backdrop-blur-md flex items-center justify-center p-5"
+            className="absolute inset-0 z-30 bg-slate-950/82 backdrop-blur-md flex items-center justify-center p-5"
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Close enlarged preview"
-              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              className="os-focus absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer"
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
             <img
               src={activeProject.image}

@@ -59,10 +59,10 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
         layoutGroupId="resume"
       />
 
-      {/* Inset Rounded Resume Sheet */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Resume Sheet (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F8F8F9] border-black/[0.06]"
@@ -266,7 +266,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                           {edu.degree}
                         </h3>
                         <span
-                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                          className={`tabular-nums text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
                             isDark
                               ? "bg-white/10 text-slate-300"
                               : "bg-[#EFEFF4] text-[#52525B]"

@@ -18,6 +18,7 @@ interface DesktopIconProps {
   isSelected: boolean;
   layoutKey: number;
   onSelect: () => void;
+  onPrefetch?: () => void;
   onActivate: () => void;
 }
 
@@ -57,6 +58,7 @@ export default function DesktopIcon({
   isSelected,
   layoutKey,
   onSelect,
+  onPrefetch,
   onActivate,
 }: DesktopIconProps) {
   const elRef = useRef<HTMLDivElement>(null);
@@ -142,7 +144,7 @@ export default function DesktopIcon({
     const nextY = Math.min(start.maxY, Math.max(start.minY, start.originY + dy));
     offsetRef.current = { x: nextX, y: nextY };
     if (elRef.current) {
-      elRef.current.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(1.06)`;
+      elRef.current.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)`;
     }
   };
 
@@ -194,6 +196,8 @@ export default function DesktopIcon({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onPointerEnter={onPrefetch}
+      onFocus={onPrefetch}
       style={{
         left: `${item.xPct}%`,
         top: `${item.yPct}%`,
@@ -207,70 +211,77 @@ export default function DesktopIcon({
           onActivate();
         }
       }}
-      className={`os-focus absolute flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group rounded-xl p-1.5 touch-none ${
-        dragging
-          ? "z-[35]"
-          : "z-10 transition-transform duration-150 hover:scale-[1.05] hover:-translate-y-0.5"
+      className={`os-focus absolute cursor-grab active:cursor-grabbing group rounded-xl p-1.5 touch-none ${
+        dragging ? "z-[35]" : "z-10"
       }`}
     >
-      {item.kind === "project" && item.thumbnail ? (
-        /* Authentic Grasio-style desktop file thumbnail */
-        <div
-          className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white transition-shadow duration-200 ${
-            isSelected
-              ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_30px_rgba(0,0,0,0.34)]"
-              : isDark
-                ? "ring-1 ring-white/22 shadow-[0_14px_28px_-6px_rgba(0,0,0,0.68)] group-hover:ring-white/45"
-                : "ring-1 ring-black/10 shadow-[0_12px_26px_-8px_rgba(15,23,42,0.24)] group-hover:ring-black/20"
-          }`}
-        >
-          <OptimizedImage
-            src={item.thumbnail}
-            alt={item.label}
-            sizes="140px"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            draggable={false}
-          />
-        </div>
-      ) : item.iconKey === "resume" ? (
-        <div
-          className={`rounded-[7px] transition-shadow duration-200 ${
-            isSelected ? "ring-[2.5px] ring-[#007AFF]" : ""
-          }`}
-        >
-          <ResumeDocumentThumbnail />
-        </div>
-      ) : (
-        /* Glossy app icon */
-        <div
-          className={`w-[62px] h-[62px] ${
-            item.iconKey === "music" || item.iconKey === "github"
-              ? "rounded-full"
-              : "rounded-[15px]"
-          } transition-shadow duration-200 ${
-            isSelected
-              ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_28px_rgba(0,0,0,0.35)]"
-              : isDark
-                ? "shadow-[0_14px_26px_-6px_rgba(0,0,0,0.65)]"
-                : "shadow-[0_12px_24px_-8px_rgba(15,23,42,0.25)]"
-          }`}
-        >
-          {renderAppIcon()}
-        </div>
-      )}
-
-      {/* High-legibility Finder file label */}
-      <span
-        className={`px-2 py-0.5 rounded-[6px] text-[11.5px] font-semibold tracking-[-0.01em] leading-tight text-center max-w-[138px] truncate transition-colors ${
-          isSelected
-            ? "bg-[#007AFF] text-white shadow-sm"
-            : isDark
-              ? "text-white desktop-label-dark group-hover:bg-white/14"
-              : "text-slate-900 bg-white/80 ring-1 ring-black/[0.06] shadow-[0_1px_4px_rgba(0,0,0,0.08)] group-hover:bg-white/95"
+      {/* Separate interaction layer so drag translate3d never overrides hover/active/settle transforms */}
+      <div
+        className={`flex flex-col items-center gap-1.5 will-change-transform transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          dragging
+            ? "scale-[1.04]"
+            : "group-hover:scale-[1.04] group-hover:-translate-y-0.5 group-active:scale-[0.97]"
         }`}
       >
-        {item.label}
-      </span>
+        {item.kind === "project" && item.thumbnail ? (
+          /* Authentic Grasio-style desktop file thumbnail */
+          <div
+            className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white ${
+              isSelected
+                ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_30px_rgba(15,23,42,0.34)]"
+                : isDark
+                  ? "ring-1 ring-white/22 shadow-[0_14px_28px_-6px_rgba(2,6,23,0.68)] group-hover:ring-white/45"
+                  : "ring-1 ring-slate-900/10 shadow-[0_12px_26px_-8px_rgba(15,23,42,0.24)] group-hover:ring-slate-900/20"
+            }`}
+          >
+            <OptimizedImage
+              src={item.thumbnail}
+              alt={item.label}
+              sizes="140px"
+              className="object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+              draggable={false}
+            />
+          </div>
+        ) : item.iconKey === "resume" ? (
+          <div
+            className={`rounded-[7px] ${
+              isSelected ? "ring-[2.5px] ring-[#007AFF]" : ""
+            }`}
+          >
+            <ResumeDocumentThumbnail />
+          </div>
+        ) : (
+          /* Glossy app icon */
+          <div
+            className={`w-[62px] h-[62px] ${
+              item.iconKey === "music" || item.iconKey === "github"
+                ? "rounded-full"
+                : "rounded-[15px]"
+            } ${
+              isSelected
+                ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_28px_rgba(15,23,42,0.35)]"
+                : isDark
+                  ? "shadow-[0_14px_26px_-6px_rgba(2,6,23,0.65)]"
+                  : "shadow-[0_12px_24px_-8px_rgba(15,23,42,0.25)]"
+            }`}
+          >
+            {renderAppIcon()}
+          </div>
+        )}
+
+        {/* High-legibility Finder file label */}
+        <span
+          className={`px-2 py-0.5 rounded-[6px] text-[11.5px] font-semibold tracking-[-0.01em] leading-tight text-center max-w-[138px] truncate transition-colors duration-150 ${
+            isSelected
+              ? "bg-[#007AFF] text-white shadow-sm"
+              : isDark
+                ? "text-white desktop-label-dark group-hover:bg-white/14"
+                : "text-slate-900 bg-white/80 ring-1 ring-slate-900/[0.06] shadow-[0_1px_4px_rgba(15,23,42,0.08)] group-hover:bg-white/95"
+          }`}
+        >
+          {item.label}
+        </span>
+      </div>
     </div>
   );
 }

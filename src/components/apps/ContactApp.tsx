@@ -120,10 +120,10 @@ export default function ContactApp({ theme }: ContactAppProps) {
         layoutGroupId="contact"
       />
 
-      {/* Inset Rounded Mail Viewport */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Mail Viewport (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -145,7 +145,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     href={ch.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`os-focus p-3.5 rounded-[10px] border flex items-center justify-between gap-3 transition-colors ${
+                    className={`os-focus p-3.5 rounded-[10px] border flex items-center justify-between gap-3 transition-[border-color,transform] duration-150 active:scale-[0.99] ${
                       isDark
                         ? "bg-[#1C1D24] border-white/[0.08] hover:border-white/20"
                         : "bg-white border-black/[0.06] hover:border-black/20"

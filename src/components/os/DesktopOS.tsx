@@ -25,13 +25,49 @@ const NotificationBanner = dynamic(() => import("./NotificationBanner"), {
 const MacDock = dynamic(() => import("./MacDock"), { ssr: false });
 const PixelCat = dynamic(() => import("./PixelCat"), { ssr: false });
 const OSWindow = dynamic(() => import("./OSWindow"), { ssr: false });
+const OSWindowStack = dynamic(
+  () => import("./OSWindow").then((m) => m.OSWindowStack),
+  { ssr: false }
+);
 
 function AppWindowFallback() {
   return (
-    <div className="flex-1 min-h-0 flex items-center justify-center p-6">
-      <div className="w-5 h-5 rounded-full border-2 border-slate-400/30 border-t-slate-500 animate-spin" />
+    <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
+      <div className="flex-1 min-h-0 rounded-[10px] border border-current/10 p-4 space-y-3 animate-pulse">
+        <div className="h-5 w-40 rounded-md bg-current/10" />
+        <div className="h-32 w-full rounded-[10px] bg-current/[0.06]" />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+          <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+        </div>
+      </div>
     </div>
   );
+}
+
+const APP_LOADERS: Record<AppId, () => Promise<unknown>> = {
+  projects: () => import("@/components/apps/ProjectsApp"),
+  about: () => import("@/components/apps/AboutApp"),
+  terminal: () => import("@/components/apps/TerminalApp"),
+  resume: () => import("@/components/apps/ResumeApp"),
+  gallery: () => import("@/components/apps/GalleryApp"),
+  music: () => import("@/components/apps/MusicApp"),
+  github: () => import("@/components/apps/GitHubApp"),
+  contact: () => import("@/components/apps/ContactApp"),
+  trash: () => import("@/components/apps/TrashApp"),
+};
+
+const prefetchedChunks = new Set<string>();
+
+function prefetchAppChunk(id: AppId) {
+  if (!prefetchedChunks.has("os-window")) {
+    prefetchedChunks.add("os-window");
+    void import("./OSWindow");
+  }
+  if (!prefetchedChunks.has(id)) {
+    prefetchedChunks.add(id);
+    void APP_LOADERS[id]();
+  }
 }
 
 const ProjectsApp = dynamic(() => import("@/components/apps/ProjectsApp"), {
@@ -379,9 +415,10 @@ export default function DesktopOS() {
     setFocusedWindow(null);
   }, []);
 
-  // Keyboard Escape closes the currently focused window
+  // Keyboard Escape closes the currently focused window (unless an inner overlay handled it)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.key === "Escape" && focusedWindow) {
         closeWindow(focusedWindow);
       }
@@ -483,7 +520,7 @@ export default function DesktopOS() {
 
   return (
     <div
-      className={`relative h-dvh w-screen overflow-hidden select-none transition-colors duration-500 ${
+      className={`relative h-dvh w-screen overflow-hidden select-none transition-colors duration-200 ${
         isDark ? "bg-[#121418] text-white" : "bg-[#D9DCE1] text-slate-900"
       }`}
     >
@@ -497,6 +534,7 @@ export default function DesktopOS() {
         catEnabled={catEnabled}
         onToggleTheme={toggleTheme}
         onOpenApp={(id) => openApp(id)}
+        onPrefetchApp={prefetchAppChunk}
         onResetLayout={() => setLayoutKey((k) => k + 1)}
         onCloseAll={closeAllWindows}
         onToggleCat={() => setCatEnabled((c) => !c)}
@@ -524,6 +562,7 @@ export default function DesktopOS() {
           theme={theme}
           visible={notifVisible}
           onOpenContact={() => openApp("contact")}
+          onPrefetchContact={() => prefetchAppChunk("contact")}
           onDismiss={() => setNotifVisible(false)}
         />
       )}
@@ -553,51 +592,57 @@ export default function DesktopOS() {
               isSelected={selectedDesktopId === item.id}
               layoutKey={layoutKey}
               onSelect={() => setSelectedDesktopId(item.id)}
+              onPrefetch={() => prefetchAppChunk(item.appId)}
               onActivate={() => openApp(item.appId, item.projectId)}
             />
           ))}
 
-          {/* Floating Multi-Window Layer */}
-          {(Object.values(windows) as WindowState[])
-            .filter((w) => w.isOpen)
-            .map((win) => (
-              <OSWindow
-                key={win.id}
-                win={win}
-                theme={theme}
-                isFocused={focusedWindow === win.id}
-                dragConstraints={desktopRef}
-                titleIcon={
-                  win.id === "terminal" ? (
-                    <Folder
-                      size={15}
-                      className="text-[#38BDF8] fill-[#38BDF8]"
-                    />
-                  ) : win.id === "music" ? (
-                    <SpotifyAppIcon className="w-4 h-4" />
-                  ) : win.id === "github" ? (
-                    <GitHubAppIcon className="w-4 h-4" />
-                  ) : undefined
-                }
-                headerTitle={
-                  win.id === "projects" && activeProject ? (
-                    <span
-                      className={`text-[13px] font-semibold truncate tracking-[-0.015em] ${
-                        isDark ? "text-[#F5F5F7]" : "text-[#1D1D1F]"
-                      }`}
-                    >
-                      {activeProject.title}
-                    </span>
-                  ) : undefined
-                }
-                onFocus={() => focusWindow(win.id)}
-                onClose={() => closeWindow(win.id)}
-                onMinimize={() => minimizeWindow(win.id)}
-                onToggleMaximize={() => toggleMaximizeWindow(win.id)}
-              >
-                {renderWindowContent(win.id)}
-              </OSWindow>
-            ))}
+          {/* Floating Multi-Window Layer wrapped in AnimatePresence for smooth close exits */}
+          {isDesktop && (
+            <OSWindowStack>
+              {(Object.values(windows) as WindowState[])
+                .filter((w) => w.isOpen)
+                .map((win) => (
+                  <OSWindow
+                    key={win.id}
+                    win={win}
+                    theme={theme}
+                    isFocused={focusedWindow === win.id}
+                    dragConstraints={desktopRef}
+                    titleIcon={
+                      win.id === "terminal" ? (
+                        <Folder
+                          size={15}
+                          aria-hidden="true"
+                          className="text-[#38BDF8] fill-[#38BDF8]"
+                        />
+                      ) : win.id === "music" ? (
+                        <SpotifyAppIcon className="w-4 h-4" />
+                      ) : win.id === "github" ? (
+                        <GitHubAppIcon className="w-4 h-4" />
+                      ) : undefined
+                    }
+                    headerTitle={
+                      win.id === "projects" && activeProject ? (
+                        <span
+                          className={`text-[13px] font-semibold truncate tracking-[-0.015em] ${
+                            isDark ? "text-[#F5F5F7]" : "text-[#1D1D1F]"
+                          }`}
+                        >
+                          {activeProject.title}
+                        </span>
+                      ) : undefined
+                    }
+                    onFocus={() => focusWindow(win.id)}
+                    onClose={() => closeWindow(win.id)}
+                    onMinimize={() => minimizeWindow(win.id)}
+                    onToggleMaximize={() => toggleMaximizeWindow(win.id)}
+                  >
+                    {renderWindowContent(win.id)}
+                  </OSWindow>
+                ))}
+            </OSWindowStack>
+          )}
         </main>
       )}
 
@@ -638,7 +683,9 @@ export default function DesktopOS() {
         <button
           type="button"
           onClick={() => openApp("about")}
-          className={`os-focus flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-2xl text-[11.5px] font-semibold transition-all cursor-pointer border ${
+          onPointerEnter={() => prefetchAppChunk("about")}
+          onFocus={() => prefetchAppChunk("about")}
+          className={`os-focus flex items-center gap-2 px-3 min-h-[32px] py-1.5 rounded-full backdrop-blur-2xl text-[11.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer border ${
             isDark
               ? "bg-[#151821]/68 border-white/14 text-white/85 hover:bg-[#1C202C]/85"
               : "bg-white/75 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
@@ -656,6 +703,7 @@ export default function DesktopOS() {
           openApps={openAppsMap}
           unreadMail={unreadMail}
           onOpenApp={(id) => openApp(id)}
+          onPrefetchApp={prefetchAppChunk}
           onToggleTheme={toggleTheme}
         />
       )}

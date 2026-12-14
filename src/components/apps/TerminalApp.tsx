@@ -270,10 +270,10 @@ export default function TerminalApp({
         }}
       />
 
-      {/* Inset Rounded Terminal Surface (Grasio exact light/dark terminal styling) */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Terminal Surface (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-hidden flex flex-col border ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-hidden flex flex-col border ${
             isDark
               ? "bg-[#222B3B] border-white/[0.07] text-[#E5E7EB]"
               : "bg-[#F8F8F9] border-black/[0.06] text-[#1D1D1F]"
@@ -367,7 +367,7 @@ export default function TerminalApp({
                       e.stopPropagation();
                       executeCommand(cmd);
                     }}
-                    className={`os-focus px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                    className={`os-focus px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
                       isDark
                         ? "bg-white/[0.08] hover:bg-white/[0.16] text-slate-200"
                         : "bg-black/[0.06] hover:bg-black/[0.11] text-[#3A3A3C]"
@@ -454,7 +454,7 @@ export default function TerminalApp({
                     ? "product-design.json"
                     : "flutter-ai-game.json"}
                 </span>
-                <span className="opacity-60">
+                <span className="tabular-nums opacity-60">
                   {(activeTab === "design" ? designTools : devTools).length}{" "}
                   tools
                 </span>

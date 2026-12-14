@@ -174,10 +174,10 @@ function RepoCard({
       href={repo.htmlUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`os-focus group p-3.5 rounded-[11px] border flex flex-col justify-between gap-2.5 transition-all ${
+      className={`os-focus group p-3.5 rounded-[11px] border flex flex-col justify-between gap-2.5 transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] ${
         isDark
           ? "bg-[#1C1E25] border-white/[0.08] hover:border-[#26A641]/55 hover:bg-[#20232C]"
-          : "bg-white border-black/[0.07] hover:border-[#2DA44E]/55 hover:shadow-sm"
+          : "bg-white border-black/[0.07] hover:border-[#2DA44E]/55"
       }`}
     >
       <div className="space-y-1.5 min-w-0">
@@ -313,10 +313,10 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
         layoutGroupId="github"
       />
 
-      {/* Inset Rounded Body */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Body (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-5 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-5 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -475,8 +475,8 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                         </a>
                       )}
                       {joinYear && (
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar size={11.5} />
+                        <span className="tabular-nums inline-flex items-center gap-1">
+                          <Calendar size={11.5} aria-hidden="true" />
                           Joined {joinYear}
                         </span>
                       )}
@@ -491,7 +491,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                     disabled={loading}
                     aria-label="Refresh GitHub profile"
                     title="Refresh GitHub data"
-                    className={`os-focus w-8 h-8 rounded-[8px] flex items-center justify-center border cursor-pointer transition-colors ${
+                    className={`os-focus w-8 h-8 rounded-[8px] flex items-center justify-center border cursor-pointer transition-[background-color,color,transform] duration-150 active:scale-[0.95] ${
                       isDark
                         ? "bg-[#242731] border-white/10 text-slate-300 hover:text-white hover:bg-[#2C303D]"
                         : "bg-[#F2F2F7] border-black/8 text-slate-700 hover:bg-[#E5E5EA]"
@@ -499,6 +499,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                   >
                     <RefreshCw
                       size={13.5}
+                      aria-hidden="true"
                       className={loading ? "animate-spin" : ""}
                     />
                   </button>
@@ -506,10 +507,10 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                     href={ghProfile.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="os-focus inline-flex items-center gap-1.5 px-3.5 h-8 rounded-[8px] bg-[#238636] hover:bg-[#2EA043] text-white text-[12px] font-semibold shadow-sm transition-colors"
+                    className="os-focus inline-flex items-center gap-1.5 px-3.5 h-8 rounded-[8px] bg-[#238636] hover:bg-[#2EA043] text-white text-[12px] font-semibold shadow-sm transition-[background-color,transform] duration-150 active:scale-[0.98]"
                   >
                     <span>Open GitHub</span>
-                    <ExternalLink size={12} />
+                    <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -603,7 +604,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-[#26A641]" />
-                        <h3 className="text-[13px] font-semibold tracking-[-0.01em]">
+                        <h3 className="tabular-nums text-[13px] font-semibold tracking-[-0.01em]">
                           {data.contributions.total.toLocaleString()}{" "}
                           contributions in the last year
                         </h3>
@@ -686,7 +687,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                                             ? "No contributions"
                                             : `${day.count} contribution${day.count > 1 ? "s" : ""}`
                                         } on ${formatDateReadable(day.date)}`}
-                                        className={`w-[11px] h-[11px] @4xl:w-[13px] @4xl:h-[13px] rounded-[2.5px] ring-1 transition-transform hover:scale-125 focus:outline-none focus:ring-2 focus:ring-[#39D353] cursor-pointer ${levelClasses[day.level]}`}
+                                        className={`w-[11px] h-[11px] @4xl:w-[13px] @4xl:h-[13px] rounded-[2.5px] ring-1 hover:ring-2 hover:ring-[#39D353] focus:outline-none focus:ring-2 focus:ring-[#39D353] cursor-pointer ${levelClasses[day.level]}`}
                                       />
                                     ) : (
                                       <span
@@ -749,7 +750,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                         <button
                           type="button"
                           onClick={() => setTab("repos")}
-                          className="text-[11.5px] font-semibold text-[#007AFF] hover:underline cursor-pointer"
+                          className="os-focus tabular-nums text-[11.5px] font-semibold text-[#007AFF] hover:underline cursor-pointer rounded"
                         >
                           Lihat semua ({ghProfile.publicRepos})
                         </button>

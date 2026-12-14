@@ -26,7 +26,7 @@ export function GrasioTabBar<T extends string>({
   const isDark = theme === "dark";
 
   return (
-    <div className="flex items-center gap-2 px-3 pb-2.5 flex-shrink-0">
+    <div className="flex items-center gap-2 px-2.5 pb-2 flex-shrink-0">
       <div
         role="tablist"
         className={`flex-1 min-w-0 flex items-center p-[3px] rounded-full overflow-x-auto os-scroll ${
@@ -60,8 +60,8 @@ export function GrasioTabBar<T extends string>({
                   transition={{ type: "spring", stiffness: 500, damping: 36 }}
                   className={`absolute inset-0 rounded-full -z-0 ${
                     isDark
-                      ? "bg-[#424450] shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
-                      : "bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0.5px_1px_rgba(0,0,0,0.06)]"
+                      ? "bg-[#424450] shadow-[0_1px_3px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
+                      : "bg-white shadow-[0_1px_3px_rgba(15,23,42,0.12),0_0.5px_1px_rgba(15,23,42,0.06)]"
                   }`}
                 />
               )}
@@ -77,13 +77,13 @@ export function GrasioTabBar<T extends string>({
           onClick={onAddClick}
           aria-label={addLabel}
           title={addLabel}
-          className={`os-focus w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer ${
+          className={`os-focus w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-[background-color,color,transform] duration-150 active:scale-[0.95] cursor-pointer ${
             isDark
               ? "bg-[#2C2D35] hover:bg-[#3A3C46] text-slate-300 hover:text-white ring-1 ring-white/[0.07]"
               : "bg-[#E6E6EA] hover:bg-[#DADAE0] text-[#3A3A3C] hover:text-black"
           }`}
         >
-          <Plus size={15} strokeWidth={2.1} />
+          <Plus size={15} strokeWidth={2.1} aria-hidden="true" />
         </button>
       )}
     </div>

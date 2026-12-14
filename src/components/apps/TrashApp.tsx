@@ -27,10 +27,10 @@ export default function TrashApp({ theme }: TrashAppProps) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
-      {/* Inset Rounded Finder Trash Sheet */}
+    <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
+      {/* Inset Rounded Finder Trash Sheet (concentric with 20px window) */}
       <div
-        className={`flex-1 min-h-0 rounded-[12px] overflow-hidden border flex flex-col @xl:flex-row ${
+        className={`flex-1 min-h-0 rounded-[10px] overflow-hidden border flex flex-col @xl:flex-row ${
           isDark
             ? "bg-[#15161B] border-white/[0.08]"
             : "bg-[#F5F5F7] border-black/[0.06]"
@@ -49,7 +49,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
                 key={`${item.name}-${idx}`}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className={`os-focus w-full px-3 py-2.5 rounded-[10px] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                className={`os-focus w-full px-3 py-2.5 rounded-[10px] flex items-center justify-between gap-3 text-left transition-[background-color,color,transform] duration-150 active:scale-[0.99] cursor-pointer ${
                   active
                     ? "bg-[#007AFF] text-white shadow-sm"
                     : isDark
@@ -143,7 +143,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
       {/* Grasio Bottom-Right Action Row */}
       <div className="pt-2.5 flex items-center justify-between gap-3">
         <span
-          className={`text-[11.5px] ${
+          className={`tabular-nums text-[11.5px] ${
             isDark ? "text-slate-400" : "text-[#636366]"
           }`}
         >

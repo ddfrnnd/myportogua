@@ -35,10 +35,10 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
         layoutGroupId="about"
       />
 
-      {/* Inset Rounded Content Area */}
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      {/* Inset Rounded Content Area (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -60,7 +60,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                     alt={profile.name}
                     className={`w-full h-full object-cover object-[50%_22%] ${
                       isDark
-                        ? "drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+                        ? "drop-shadow-[0_10px_18px_rgba(2,6,23,0.45)]"
                         : "drop-shadow-[0_10px_18px_rgba(15,23,42,0.14)]"
                     }`}
                   />
@@ -88,7 +88,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                           rel="noopener noreferrer"
                           aria-label={s.label}
                           title={`${s.label} — ${s.handle}`}
-                          className={`os-focus w-8 h-8 rounded-[8px] flex items-center justify-center transition-transform hover:scale-105 border ${
+                          className={`os-focus w-8 h-8 rounded-[8px] flex items-center justify-center transition-[border-color,transform] duration-150 hover:scale-[1.04] active:scale-[0.96] border ${
                             isDark
                               ? "bg-[#22242C] border-white/10 hover:border-white/25"
                               : "bg-white border-black/10 hover:border-black/20"

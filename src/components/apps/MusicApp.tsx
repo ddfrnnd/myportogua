@@ -91,9 +91,9 @@ export default function MusicApp({ theme }: MusicAppProps) {
 
   if (!parsed) {
     return (
-      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] border flex flex-col items-center justify-center text-center p-6 gap-3 ${
+          className={`flex-1 min-h-0 rounded-[10px] border flex flex-col items-center justify-center text-center p-6 gap-3 ${
             isDark
               ? "bg-[#121212] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.07]"
@@ -129,9 +129,9 @@ export default function MusicApp({ theme }: MusicAppProps) {
   const isIframeLoading = loadedSrc !== embedSrc;
 
   return (
-    <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
+    <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
       <div
-        className={`flex-1 min-h-0 rounded-[12px] border flex flex-col overflow-hidden ${
+        className={`flex-1 min-h-0 rounded-[10px] border flex flex-col overflow-hidden ${
           isDark
             ? "bg-[#121212] border-white/[0.08]"
             : "bg-[#F5F5F7] border-black/[0.07]"
@@ -160,14 +160,14 @@ export default function MusicApp({ theme }: MusicAppProps) {
             href={parsed.openUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`os-focus inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold flex-shrink-0 transition-colors ${
+            className={`os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] ${
               isDark
                 ? "bg-[#1DB954]/16 text-[#1ED760] hover:bg-[#1DB954]/26"
                 : "bg-[#1DB954]/14 text-[#128A3C] hover:bg-[#1DB954]/24"
             }`}
           >
             <span>Open Spotify</span>
-            <ExternalLink size={10.5} />
+            <ExternalLink size={10.5} aria-hidden="true" />
           </a>
         </div>
 

@@ -41,6 +41,10 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
     catX.set(posRef.current.x);
     catY.set(posRef.current.y);
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     let rafId = 0;
     let tick = 0;
 
@@ -112,13 +116,14 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
   return (
     <>
       {/* Wandering Pixel Cat Layer */}
-      <AnimatePresence>
+      <AnimatePresence propagate>
         {enabled && (
           <motion.button
             type="button"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
             onClick={handlePetClick}
             aria-label="Pet the desktop cat"
             style={{
@@ -129,12 +134,13 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
             }}
             className="fixed z-[55] hidden md:flex flex-col items-center cursor-pointer bg-transparent border-0 p-0 select-none will-change-transform"
           >
-            <AnimatePresence>
+            <AnimatePresence propagate>
               {bubble && (
                 <motion.span
-                  initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                  initial={{ opacity: 0, y: 6, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 4 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.95 }}
+                  transition={{ duration: 0.14 }}
                   className={`mb-1 px-2 py-0.5 rounded-lg text-[10.5px] font-semibold whitespace-nowrap shadow-md border ${
                     isDark
                       ? "bg-[#191C26]/95 text-white border-white/15"
@@ -153,7 +159,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
               viewBox="0 0 22 19"
               shapeRendering="crispEdges"
               style={{ transform: facingLeft ? "scaleX(-1)" : undefined }}
-              className="drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)]"
+              className="drop-shadow-[0_4px_8px_rgba(2,6,23,0.45)]"
               aria-hidden="true"
             >
               {/* Halo accent */}
@@ -209,7 +215,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
           role="switch"
           aria-checked={enabled}
           onClick={onToggle}
-          className={`os-focus flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-full backdrop-blur-xl text-[12px] font-medium transition-colors cursor-pointer border ${
+          className={`os-focus flex items-center gap-2.5 pl-3.5 pr-2 min-h-[34px] py-1.5 rounded-full backdrop-blur-xl text-[12px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer border ${
             isDark
               ? "bg-[#151821]/72 border-white/14 text-white/90 hover:bg-[#1C202C]/85"
               : "bg-white/78 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
