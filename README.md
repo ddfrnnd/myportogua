@@ -17,6 +17,7 @@ An interactive macOS-inspired desktop portfolio for **Dede Fernanda (`ddfrnnd`)*
   7. **Mail Me** — Interactive project inquiry composer and verified direct social channels.
   8. **Bin of Ideas** — Playful Finder Trash window featuring scrapped design drafts and experiments.
 - **Playful Companion & Mobile iOS Mode** — Toggleable desktop pixel cat (`You like cats?`) and a dedicated iOS-style mobile home screen & full-screen app sheets on screens under `768px`.
+- **Built-in Backoffice CMS (`/admin`)** — Password-protected macOS System Settings–styled admin dashboard powered by **Supabase PostgreSQL + Storage** for live editing of profile, portrait, projects, case studies, services, career, tech stack, social links, 16:9 desktop icon layout, and Bin of Ideas without touching code.
 
 ## Featured Projects
 
@@ -31,6 +32,7 @@ An interactive macOS-inspired desktop portfolio for **Dede Fernanda (`ddfrnnd`)*
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript 5
+- **Database & Media CMS:** Supabase (`@supabase/supabase-js` PostgreSQL JSONB + Storage bucket `portfolio-media`) with automatic static seed fallback
 - **Styling & Motion:** Tailwind CSS v4, Framer Motion 12
 - **Typography:** Apple system stack (`SF Pro Text` / `SF Pro Display` / `SF Mono`) with self-hosted `Inter` and `JetBrains Mono` fallbacks
 - **Icons & Brand Logos:** Custom macOS SVG icons, Lucide React, local SVGs (`public/svgs` via `svgls`), with optional Brandfetch Logo API fallback
@@ -41,18 +43,27 @@ An interactive macOS-inspired desktop portfolio for **Dede Fernanda (`ddfrnnd`)*
 ├── public/
 │   ├── img/                 # Portrait & project preview images
 │   └── svgs/                # Local brand/tool SVG icons
+├── supabase/
+│   └── schema.sql           # Ready-to-run SQL for table, RLS & storage bucket
 └── src/
     ├── app/
+    │   ├── admin/           # Backoffice CMS route (/admin)
+    │   ├── api/admin/       # Auth, content CRUD, image upload & seed APIs
     │   ├── fonts/           # Self-hosted Inter & JetBrains Mono woff2
     │   ├── globals.css      # Theme tokens, glass dock, scrollbars & masks
     │   ├── layout.tsx       # Root metadata & font configuration
-    │   └── page.tsx         # Entry route rendering <DesktopOS />
+    │   └── page.tsx         # Dynamic entry route loading CMS content into <DesktopOS />
     ├── components/
+    │   ├── admin/           # macOS System Settings backoffice editors
     │   ├── apps/            # Projects, About, Terminal, Resume, Gallery, Music, Contact, Trash
     │   ├── os/              # DesktopOS, MenuBar, MacDock, MacIcons, OSWindow, GrasioUI, MobileOS, PixelCat
     │   └── ui/              # BrandLogo & BrandLogoMarquee
-    ├── data/portfolio.ts    # Centralized profile, projects, stack & desktop layout data
-    ├── lib/svgls.ts         # Brand icon registry & optional Brandfetch fallback helper
+    ├── context/             # PortfolioProvider & usePortfolio() React context
+    ├── data/portfolio.ts    # Default seed profile, projects, stack & desktop layout data
+    ├── lib/
+    │   ├── admin-auth.ts    # HMAC-SHA256 signed HTTP-only cookie auth
+    │   ├── supabase.ts      # Supabase repository & content normalizer
+    │   └── svgls.ts         # Brand icon registry & optional Brandfetch fallback helper
     └── types/os.ts          # Shared TypeScript interfaces
 ```
 
@@ -68,13 +79,25 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Optional Environment Variable
+### Backoffice CMS & Environment Variables
 
-Most tool logos load locally from `public/svgs/`. For brands without a local SVG (such as Construct 2), you can optionally provide a Brandfetch Client ID in `.env.local`:
+Copy `.env.example` to `.env.local` (or configure the same variables in Vercel Project Settings -> Environment Variables):
 
 ```env
+# Supabase (Dashboard -> Project Settings -> API)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+
+# Admin login password for /admin
+ADMIN_PASSWORD=your-strong-password
+ADMIN_SESSION_SECRET=optional-random-32-char-secret
+
+# Optional Brandfetch Client ID fallback for icons not in public/svgs/
 NEXT_PUBLIC_BRANDFETCH_CLIENT_ID=your_brandfetch_client_id
 ```
+
+Then run [`supabase/schema.sql`](supabase/schema.sql) once inside **Supabase Dashboard -> SQL Editor**, open `/admin`, log in, and edit any portfolio content or upload images directly. Without Supabase configured, the site automatically renders the default seed data from `src/data/portfolio.ts`.
 
 ### Scripts
 
@@ -87,7 +110,8 @@ npm run lint   # Run ESLint checks
 
 ## Customization
 
-Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to update personal info, portrait path, project case studies, tech stack items, and desktop icon coordinates.
+- **Live via Backoffice:** Open `/admin` to edit profile info, upload portrait/project thumbnails, manage case studies, reorder tech stack, adjust desktop icon coordinates, or export/import JSON backups.
+- **Default Seed Data:** Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to customize the built-in fallback data.
 
 ## Connect
 

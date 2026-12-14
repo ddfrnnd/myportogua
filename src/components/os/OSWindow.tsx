@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion, useDragControls } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useDragControls, useMotionValue } from "framer-motion";
 import { Minus, Plus, X } from "lucide-react";
 import { ThemeMode, WindowState } from "@/types/os";
 
@@ -35,9 +35,26 @@ export default function OSWindow({
   onToggleMaximize,
 }: OSWindowProps) {
   const dragControls = useDragControls();
+  const dragX = useMotionValue(0);
+  const dragY = useMotionValue(0);
+  const savedDragRef = useRef({ x: 0, y: 0 });
+  const prevMaximizedRef = useRef(win.isMaximized);
   const [controlsHovered, setControlsHovered] = useState(false);
   const [viewport, setViewport] = useState({ w: 1440, h: 900 });
   const isDark = theme === "dark";
+
+  // Reset drag offset to (0, 0) on maximize and restore it cleanly on unmaximize
+  useEffect(() => {
+    if (win.isMaximized && !prevMaximizedRef.current) {
+      savedDragRef.current = { x: dragX.get(), y: dragY.get() };
+      dragX.set(0);
+      dragY.set(0);
+    } else if (!win.isMaximized && prevMaximizedRef.current) {
+      dragX.set(savedDragRef.current.x);
+      dragY.set(savedDragRef.current.y);
+    }
+    prevMaximizedRef.current = win.isMaximized;
+  }, [win.isMaximized, dragX, dragY]);
 
   useEffect(() => {
     const update = () =>
@@ -74,21 +91,23 @@ export default function OSWindow({
       dragMomentum={false}
       dragElastic={0.04}
       dragConstraints={dragConstraints}
-      initial={{ opacity: 0, scale: 0.94, y: 14 }}
+      initial={{ opacity: 0, scale: 0.94 }}
       animate={
         win.isMinimized
-          ? { opacity: 0, scale: 0.65, y: 260, pointerEvents: "none" as const }
-          : { opacity: 1, scale: 1, y: 0, pointerEvents: "auto" as const }
+          ? { opacity: 0, scale: 0.65, pointerEvents: "none" as const }
+          : { opacity: 1, scale: 1, pointerEvents: "auto" as const }
       }
-      exit={{ opacity: 0, scale: 0.94, y: 12 }}
+      exit={{ opacity: 0, scale: 0.94 }}
       transition={{ type: "spring", stiffness: 400, damping: 32 }}
       onPointerDown={onFocus}
       style={
         win.isMaximized
           ? {
+              x: dragX,
+              y: dragY,
               zIndex: win.zIndex,
               position: "fixed",
-              top: 36,
+              top: 38,
               left: 12,
               right: 12,
               bottom: 88,
@@ -96,6 +115,8 @@ export default function OSWindow({
               height: "auto",
             }
           : {
+              x: dragX,
+              y: dragY,
               zIndex: win.zIndex,
               position: "fixed",
               top: clampedY,
@@ -193,8 +214,8 @@ export default function OSWindow({
         )}
       </div>
 
-      {/* Window Body */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      {/* Window Body — @container enables true window-size responsive layouts when maximized */}
+      <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">
         {children}
       </div>
     </motion.section>

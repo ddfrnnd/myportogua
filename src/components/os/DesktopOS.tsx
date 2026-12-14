@@ -1,10 +1,18 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Folder } from "lucide-react";
-import { DESKTOP_ITEMS, PROFILE, PROJECTS } from "@/data/portfolio";
-import { AppId, ThemeMode, WindowId, WindowState } from "@/types/os";
+import { usePortfolio } from "@/context/PortfolioContext";
+import {
+  AppId,
+  DesktopItemConfig,
+  ProfileData,
+  ProjectItem,
+  ThemeMode,
+  WindowId,
+  WindowState,
+} from "@/types/os";
 import MenuBar from "./MenuBar";
 import NotificationBanner from "./NotificationBanner";
 import DesktopIcon from "./DesktopIcon";
@@ -12,130 +20,169 @@ import MacDock from "./MacDock";
 import OSWindow from "./OSWindow";
 import PixelCat from "./PixelCat";
 import MobileOS from "./MobileOS";
+import GrasioPortraitWallpaper from "./GrasioPortraitWallpaper";
+import { GitHubAppIcon, SpotifyAppIcon } from "./MacIcons";
 import ProjectsApp from "@/components/apps/ProjectsApp";
 import AboutApp from "@/components/apps/AboutApp";
 import TerminalApp from "@/components/apps/TerminalApp";
 import ResumeApp from "@/components/apps/ResumeApp";
 import GalleryApp from "@/components/apps/GalleryApp";
 import MusicApp from "@/components/apps/MusicApp";
+import GitHubApp from "@/components/apps/GitHubApp";
 import ContactApp from "@/components/apps/ContactApp";
 import TrashApp from "@/components/apps/TrashApp";
 
-const INITIAL_WINDOWS: Record<AppId, WindowState> = {
-  projects: {
-    id: "projects",
-    title: "Projects",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 180, y: 86 },
-    defaultSize: { width: 960, height: 610 },
-  },
-  about: {
-    id: "about",
-    title: "About Me",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 240, y: 78 },
-    defaultSize: { width: 760, height: 590 },
-  },
-  terminal: {
-    id: "terminal",
-    title: "ddfrnnd — skill package@2.6 — 86×30",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 295, y: 96 },
-    defaultSize: { width: 740, height: 520 },
-  },
-  resume: {
-    id: "resume",
-    title: "Resume — Dede Fernanda.notes",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 215, y: 84 },
-    defaultSize: { width: 800, height: 560 },
-  },
-  gallery: {
-    id: "gallery",
-    title: "Design Explore",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 210, y: 72 },
-    defaultSize: { width: 840, height: 590 },
-  },
-  music: {
-    id: "music",
-    title: "Studio Radio",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 520, y: 150 },
-    defaultSize: { width: 410, height: 420 },
-  },
-  contact: {
-    id: "contact",
-    title: "New Message — Dede Fernanda",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 340, y: 88 },
-    defaultSize: { width: 620, height: 560 },
-  },
-  trash: {
-    id: "trash",
-    title: "Bin of Ideas",
-    isOpen: false,
-    isMinimized: false,
-    isMaximized: false,
-    zIndex: 100,
-    defaultPos: { x: 310, y: 120 },
-    defaultSize: { width: 680, height: 430 },
-  },
-};
-
-const INITIAL_PROJECT_WINDOWS: Record<WindowId, WindowState> = PROJECTS.reduce(
-  (acc, project, idx) => {
-    const winId: WindowId = `project:${project.id}`;
-    acc[winId] = {
-      id: winId,
-      title: project.title,
+function buildBaseWindows(profile: ProfileData): Record<AppId, WindowState> {
+  return {
+    projects: {
+      id: "projects",
+      title: "Projects",
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 100,
-      defaultPos: { x: 170 + idx * 28, y: 74 + idx * 20 },
-      defaultSize: { width: 920, height: 610 },
-    };
-    return acc;
-  },
-  {} as Record<WindowId, WindowState>
-);
+      defaultPos: { x: 180, y: 86 },
+      defaultSize: { width: 960, height: 610 },
+    },
+    about: {
+      id: "about",
+      title: "About Me",
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 240, y: 78 },
+      defaultSize: { width: 760, height: 590 },
+    },
+    terminal: {
+      id: "terminal",
+      title: `${profile.shortName} — skill package@2.6 — 86×30`,
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 295, y: 96 },
+      defaultSize: { width: 740, height: 520 },
+    },
+    resume: {
+      id: "resume",
+      title: `Resume — ${profile.name}.notes`,
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 215, y: 84 },
+      defaultSize: { width: 800, height: 560 },
+    },
+    gallery: {
+      id: "gallery",
+      title: "Design Explore",
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 210, y: 72 },
+      defaultSize: { width: 840, height: 590 },
+    },
+    music: {
+      id: "music",
+      title: "Spotify",
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 490, y: 105 },
+      defaultSize: { width: 440, height: 530 },
+    },
+    github: {
+      id: "github",
+      title: `GitHub — @${(profile.githubUsername || "ddfrnnd").replace(/^@/, "")}`,
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 220, y: 74 },
+      defaultSize: { width: 820, height: 595 },
+    },
+    contact: {
+      id: "contact",
+      title: `New Message — ${profile.name}`,
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 340, y: 88 },
+      defaultSize: { width: 620, height: 560 },
+    },
+    trash: {
+      id: "trash",
+      title: "Bin of Ideas",
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      zIndex: 100,
+      defaultPos: { x: 310, y: 120 },
+      defaultSize: { width: 680, height: 430 },
+    },
+  };
+}
 
-const ALL_INITIAL_WINDOWS: Record<WindowId, WindowState> = {
-  ...INITIAL_WINDOWS,
-  ...INITIAL_PROJECT_WINDOWS,
-};
+function buildInitialWindows(
+  profile: ProfileData,
+  projects: ProjectItem[]
+): Record<WindowId, WindowState> {
+  const base = buildBaseWindows(profile);
+  const projectWindows: Record<WindowId, WindowState> = projects.reduce(
+    (acc, project, idx) => {
+      const winId: WindowId = `project:${project.id}`;
+      acc[winId] = {
+        id: winId,
+        title: project.title,
+        isOpen: false,
+        isMinimized: false,
+        isMaximized: false,
+        zIndex: 100,
+        defaultPos: { x: 170 + (idx % 6) * 28, y: 74 + (idx % 6) * 20 },
+        defaultSize: { width: 920, height: 610 },
+      };
+      return acc;
+    },
+    {} as Record<WindowId, WindowState>
+  );
+
+  return {
+    ...base,
+    ...projectWindows,
+  };
+}
+
+const APP_IDS: AppId[] = [
+  "projects",
+  "about",
+  "terminal",
+  "resume",
+  "gallery",
+  "music",
+  "github",
+  "contact",
+  "trash",
+];
 
 export default function DesktopOS() {
+  const { profile, projects, desktopItems } = usePortfolio();
+
   const [theme, setTheme] = useState<ThemeMode>("light");
-  const [windows, setWindows] = useState<Record<WindowId, WindowState>>(
-    ALL_INITIAL_WINDOWS
+  const [windows, setWindows] = useState<Record<WindowId, WindowState>>(() =>
+    buildInitialWindows(profile, projects)
   );
   const topZRef = useRef(110);
   const [focusedWindow, setFocusedWindow] = useState<WindowId | null>(null);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(PROJECTS[0].id);
-  const [selectedDesktopId, setSelectedDesktopId] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    projects[0]?.id ?? ""
+  );
+  const [selectedDesktopId, setSelectedDesktopId] = useState<string | null>(
+    null
+  );
   const [layoutKey, setLayoutKey] = useState(0);
   const [notifVisible, setNotifVisible] = useState(true);
   const [unreadMail, setUnreadMail] = useState(true);
@@ -181,61 +228,109 @@ export default function DesktopOS() {
       topZRef.current += 1;
       const nextZ = topZRef.current;
       setWindows((prev) => {
-        const target = prev[targetWinId];
-        if (!target) return prev;
-        return {
-          ...prev,
-          [targetWinId]: {
-            ...target,
-            isOpen: true,
-            isMinimized: false,
-            zIndex: nextZ,
-          },
-        };
+        const existing = prev[targetWinId];
+        if (existing) {
+          return {
+            ...prev,
+            [targetWinId]: {
+              ...existing,
+              isOpen: true,
+              isMinimized: false,
+              zIndex: nextZ,
+            },
+          };
+        }
+
+        // Support opening newly added CMS project windows dynamically
+        if (projectId) {
+          const proj = projects.find((p) => p.id === projectId);
+          if (proj) {
+            return {
+              ...prev,
+              [targetWinId]: {
+                id: targetWinId,
+                title: proj.title,
+                isOpen: true,
+                isMinimized: false,
+                isMaximized: false,
+                zIndex: nextZ,
+                defaultPos: { x: 190, y: 84 },
+                defaultSize: { width: 920, height: 610 },
+              },
+            };
+          }
+        }
+        return prev;
       });
       setFocusedWindow(targetWinId);
     },
-    []
+    [projects]
   );
 
   const focusWindow = useCallback((id: WindowId) => {
     topZRef.current += 1;
     const nextZ = topZRef.current;
-    setWindows((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], zIndex: nextZ, isMinimized: false },
-    }));
+    setWindows((prev) => {
+      const target = prev[id];
+      if (!target) return prev;
+      return {
+        ...prev,
+        [id]: { ...target, zIndex: nextZ, isMinimized: false },
+      };
+    });
     setFocusedWindow(id);
   }, []);
 
   const closeWindow = useCallback((id: WindowId) => {
-    setWindows((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], isOpen: false, isMinimized: false, isMaximized: false },
-    }));
+    setWindows((prev) => {
+      const target = prev[id];
+      if (!target) return prev;
+      return {
+        ...prev,
+        [id]: {
+          ...target,
+          isOpen: false,
+          isMinimized: false,
+          isMaximized: false,
+        },
+      };
+    });
     setFocusedWindow((curr) => (curr === id ? null : curr));
   }, []);
 
   const minimizeWindow = useCallback((id: WindowId) => {
-    setWindows((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], isMinimized: true },
-    }));
+    setWindows((prev) => {
+      const target = prev[id];
+      if (!target) return prev;
+      return {
+        ...prev,
+        [id]: { ...target, isMinimized: true },
+      };
+    });
     setFocusedWindow((curr) => (curr === id ? null : curr));
   }, []);
 
   const toggleMaximizeWindow = useCallback((id: WindowId) => {
-    setWindows((prev) => ({
-      ...prev,
-      [id]: { ...prev[id], isMaximized: !prev[id].isMaximized },
-    }));
+    setWindows((prev) => {
+      const target = prev[id];
+      if (!target) return prev;
+      return {
+        ...prev,
+        [id]: { ...target, isMaximized: !target.isMaximized },
+      };
+    });
   }, []);
 
   const closeAllWindows = useCallback(() => {
     setWindows((prev) => {
       const next = { ...prev };
       (Object.keys(next) as WindowId[]).forEach((key) => {
-        next[key] = { ...next[key], isOpen: false, isMinimized: false, isMaximized: false };
+        next[key] = {
+          ...next[key],
+          isOpen: false,
+          isMinimized: false,
+          isMaximized: false,
+        };
       });
       return next;
     });
@@ -253,23 +348,32 @@ export default function DesktopOS() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [focusedWindow, closeWindow]);
 
-  const activeProject =
-    PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
+  const resolvedDesktopItems: DesktopItemConfig[] = useMemo(() => {
+    return desktopItems.map((item) => {
+      if (item.kind === "project" && item.projectId) {
+        const linked = projects.find((p) => p.id === item.projectId);
+        if (linked && !item.thumbnail) {
+          return { ...item, thumbnail: linked.image };
+        }
+      }
+      return item;
+    });
+  }, [desktopItems, projects]);
 
-  const anyProjectWindowOpen = PROJECTS.some(
+  const activeProject =
+    projects.find((p) => p.id === selectedProjectId) ?? projects[0];
+
+  const anyProjectWindowOpen = projects.some(
     (p) => windows[`project:${p.id}`]?.isOpen
   );
 
-  const openAppsMap = (Object.keys(INITIAL_WINDOWS) as AppId[]).reduce(
-    (acc, key) => {
-      acc[key] =
-        key === "projects"
-          ? windows.projects.isOpen || anyProjectWindowOpen
-          : windows[key].isOpen;
-      return acc;
-    },
-    {} as Record<AppId, boolean>
-  );
+  const openAppsMap = APP_IDS.reduce((acc, key) => {
+    acc[key] =
+      key === "projects"
+        ? Boolean(windows.projects?.isOpen) || anyProjectWindowOpen
+        : Boolean(windows[key]?.isOpen);
+    return acc;
+  }, {} as Record<AppId, boolean>);
 
   const focusedMenuApp: AppId | null = focusedWindow
     ? focusedWindow.startsWith("project:")
@@ -324,6 +428,8 @@ export default function DesktopOS() {
         );
       case "music":
         return <MusicApp theme={theme} />;
+      case "github":
+        return <GitHubApp theme={theme} />;
       case "contact":
         return <ContactApp theme={theme} />;
       case "trash":
@@ -335,46 +441,12 @@ export default function DesktopOS() {
 
   return (
     <div
-      className={`relative h-screen w-screen overflow-hidden transition-colors duration-500 ${
+      className={`relative h-screen w-screen overflow-hidden select-none transition-colors duration-500 ${
         isDark ? "bg-[#121418] text-white" : "bg-[#D9DCE1] text-slate-900"
       }`}
     >
-      {/* Grasio-Style Blurred Studio Portrait Backdrop (using Dede Fernanda's real photo) */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Seamless neutral studio backdrop gradient */}
-        <div
-          className={`absolute inset-0 transition-opacity duration-500 ${
-            isDark
-              ? "bg-[radial-gradient(ellipse_at_50%_40%,#242832_0%,#15171D_56%,#0C0D11_100%)]"
-              : "bg-[radial-gradient(ellipse_at_50%_42%,#E8EAEF_0%,#D8DBE0_54%,#C9CDD4_100%)]"
-          }`}
-        />
-
-        {/* Centered optical-blur personal portrait melting seamlessly into studio backdrop */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative h-[106vh] aspect-[2/3] grasio-portrait-mask flex items-center justify-center">
-            <img
-              src={PROFILE.portrait}
-              alt=""
-              className={`h-full w-full object-cover object-top transition-all duration-700 ${
-                isDark
-                  ? "blur-[10px] scale-[1.04] brightness-[0.42] contrast-[1.16] saturate-[0.82] opacity-90"
-                  : "blur-[9px] scale-[1.04] brightness-[1.01] contrast-[0.98] opacity-95"
-              }`}
-              draggable={false}
-            />
-          </div>
-        </div>
-
-        {/* Soft radial studio airbrush melt matching backdrop color */}
-        <div
-          className={`absolute inset-0 transition-opacity duration-500 ${
-            isDark
-              ? "bg-[radial-gradient(ellipse_at_50%_46%,transparent_24%,rgba(18,20,24,0.68)_54%,#121418_78%)]"
-              : "bg-[radial-gradient(ellipse_at_50%_46%,transparent_26%,rgba(216,219,224,0.52)_56%,#D8DBE0_82%)]"
-          }`}
-        />
-      </div>
+      {/* Grasio-Style Studio Portrait Wallpaper (seamless feather + subtle optical parallax) */}
+      <GrasioPortraitWallpaper portrait={profile.portrait} theme={theme} />
 
       {/* Top macOS Menu Bar */}
       <MenuBar
@@ -390,17 +462,17 @@ export default function DesktopOS() {
 
       {/* Desktop Top-Left Studio Caption (Grasio Justin inspired quiet presence) */}
       <div
-        className={`fixed top-12 left-5 z-[20] hidden md:block pointer-events-none max-w-[270px] transition-colors ${
+        className={`fixed top-12 left-5 z-[15] hidden md:block pointer-events-none max-w-[270px] transition-colors ${
           isDark
             ? "text-white/75 desktop-label-dark"
             : "text-slate-800/85 desktop-label-light"
         }`}
       >
         <p className="text-[12px] font-semibold tracking-[-0.01em]">
-          {PROFILE.role}
+          {profile.role}
         </p>
         <p className="text-[11px] opacity-80 mt-0.5 leading-snug">
-          Brebes, ID · Drag icons or click any app
+          {profile.location} · Drag icons or click any app
         </p>
       </div>
 
@@ -421,11 +493,11 @@ export default function DesktopOS() {
               setSelectedDesktopId(null);
             }
           }}
-          className="hidden md:block relative z-10 w-full h-full pt-8 pb-24"
+          className="hidden md:block relative w-full h-full pt-8 pb-24"
           aria-label="Interactive Portfolio Desktop"
         >
           {/* Curated Draggable Desktop Icons & Project Previews */}
-          {DESKTOP_ITEMS.map((item) => (
+          {resolvedDesktopItems.map((item) => (
             <DesktopIcon
               key={item.id}
               item={item}
@@ -455,10 +527,14 @@ export default function DesktopOS() {
                         size={15}
                         className="text-[#38BDF8] fill-[#38BDF8]"
                       />
+                    ) : win.id === "music" ? (
+                      <SpotifyAppIcon className="w-4 h-4" />
+                    ) : win.id === "github" ? (
+                      <GitHubAppIcon className="w-4 h-4" />
                     ) : undefined
                   }
                   headerTitle={
-                    win.id === "projects" ? (
+                    win.id === "projects" && activeProject ? (
                       <span
                         className={`text-[13px] font-semibold truncate tracking-[-0.015em] ${
                           isDark ? "text-[#F5F5F7]" : "text-[#1D1D1F]"
@@ -485,9 +561,15 @@ export default function DesktopOS() {
         <MobileOS
           theme={theme}
           activeApp={
-            focusedWindow && windows[focusedWindow]?.isOpen ? focusedWindow : null
+            focusedWindow && windows[focusedWindow]?.isOpen
+              ? focusedWindow
+              : null
           }
-          activeAppTitle={focusedWindow ? windows[focusedWindow].title : ""}
+          activeAppTitle={
+            focusedWindow && windows[focusedWindow]
+              ? windows[focusedWindow].title
+              : ""
+          }
           unreadMail={unreadMail}
           onToggleTheme={toggleTheme}
           onOpenApp={openApp}
@@ -504,7 +586,7 @@ export default function DesktopOS() {
       />
 
       {/* Bottom-Right Subtle Signature Pill */}
-      <div className="fixed bottom-4 right-4 z-[850] hidden xl:flex items-center">
+      <div className="fixed bottom-4 right-4 z-[50] hidden xl:flex items-center">
         <button
           type="button"
           onClick={() => openApp("about")}
@@ -520,13 +602,15 @@ export default function DesktopOS() {
       </div>
 
       {/* Bottom-Center Authentic macOS Magnification Dock + Theme Switch */}
-      <MacDock
-        theme={theme}
-        openApps={openAppsMap}
-        unreadMail={unreadMail}
-        onOpenApp={(id) => openApp(id)}
-        onToggleTheme={toggleTheme}
-      />
+      {isDesktop && (
+        <MacDock
+          theme={theme}
+          openApps={openAppsMap}
+          unreadMail={unreadMail}
+          onOpenApp={(id) => openApp(id)}
+          onToggleTheme={toggleTheme}
+        />
+      )}
     </div>
   );
 }

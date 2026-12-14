@@ -104,7 +104,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
               left: pos.x,
               top: pos.y,
             }}
-            className="fixed z-[540] hidden md:flex flex-col items-center cursor-pointer bg-transparent border-0 p-0 select-none"
+            className="fixed z-[55] hidden md:flex flex-col items-center cursor-pointer bg-transparent border-0 p-0 select-none"
           >
             <AnimatePresence>
               {bubble && (
@@ -180,7 +180,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
       </AnimatePresence>
 
       {/* Bottom-left MyOS-style Easter Egg Toggle Pill */}
-      <div className="fixed bottom-[90px] xl:bottom-4 left-4 z-[850] hidden md:flex items-center">
+      <div className="fixed bottom-[90px] xl:bottom-4 left-4 z-[50] hidden md:flex items-center">
         <button
           type="button"
           role="switch"

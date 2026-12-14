@@ -3,16 +3,18 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, Moon, Sun } from "lucide-react";
-import { PROFILE, PROJECTS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode, WindowId } from "@/types/os";
+import GlassSurface from "@/components/ui/GlassSurface";
 import { AppleRocketEmote, AppleWaveEmote } from "./AppleEmotes";
 import {
   AboutProfileIcon,
   FinderProjectsIcon,
+  GitHubAppIcon,
   MailAppIcon,
-  MusicAppIcon,
   NotesResumeIcon,
   PhotosGalleryIcon,
+  SpotifyAppIcon,
   TerminalAppIcon,
   TrashBinIcon,
 } from "./MacIcons";
@@ -38,6 +40,7 @@ export default function MobileOS({
   onCloseApp,
   renderAppContent,
 }: MobileOSProps) {
+  const { profile, projects } = usePortfolio();
   const isDark = theme === "dark";
 
   const quickApps: { id: AppId; label: string; icon: React.ReactNode }[] = [
@@ -45,7 +48,8 @@ export default function MobileOS({
     { id: "terminal", label: "Terminal", icon: <TerminalAppIcon /> },
     { id: "resume", label: "Resume", icon: <NotesResumeIcon /> },
     { id: "gallery", label: "Gallery", icon: <PhotosGalleryIcon /> },
-    { id: "music", label: "Radio", icon: <MusicAppIcon /> },
+    { id: "music", label: "Spotify", icon: <SpotifyAppIcon /> },
+    { id: "github", label: "GitHub", icon: <GitHubAppIcon /> },
     { id: "projects", label: "Projects", icon: <FinderProjectsIcon /> },
     { id: "contact", label: "Mail", icon: <MailAppIcon /> },
     { id: "trash", label: "Ideas", icon: <TrashBinIcon /> },
@@ -76,7 +80,7 @@ export default function MobileOS({
               isDark ? "text-slate-300" : "text-slate-600"
             }`}
           >
-            {PROFILE.role} · {PROFILE.location}
+            {profile.role} · {profile.location}
           </p>
         </div>
         <ArrowUpRight size={15} className="opacity-70 flex-shrink-0" />
@@ -91,7 +95,13 @@ export default function MobileOS({
             onClick={() => onOpenApp(app.id)}
             className="os-focus flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
           >
-            <div className="relative w-14 h-14 rounded-[14px] shadow-lg">
+            <div
+              className={`relative w-14 h-14 ${
+                app.id === "music" || app.id === "github"
+                  ? "rounded-full"
+                  : "rounded-[14px]"
+              } shadow-lg`}
+            >
               {app.icon}
               {app.id === "contact" && unreadMail && (
                 <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
@@ -139,7 +149,7 @@ export default function MobileOS({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          {PROJECTS.map((project) => (
+          {projects.map((project) => (
             <button
               key={project.id}
               type="button"
@@ -174,31 +184,52 @@ export default function MobileOS({
         </div>
       </div>
 
-      {/* Bottom Floating Mobile Dock */}
+      {/* Bottom Floating Mobile Dock with Liquid GlassSurface */}
       <div className="fixed bottom-3 inset-x-4 z-[850] flex justify-center pointer-events-none">
-        <div
-          className={`pointer-events-auto h-16 px-4 rounded-[22px] backdrop-blur-2xl flex items-center gap-4 ${
-            isDark ? "mac-dock-dark" : "mac-dock-light"
-          }`}
-        >
-          {(
-            [
-              { id: "projects", icon: <FinderProjectsIcon /> },
-              { id: "about", icon: <AboutProfileIcon /> },
-              { id: "terminal", icon: <TerminalAppIcon /> },
-              { id: "contact", icon: <MailAppIcon /> },
-            ] as { id: AppId; icon: React.ReactNode }[]
-          ).map((dockItem) => (
-            <button
-              key={dockItem.id}
-              type="button"
-              onClick={() => onOpenApp(dockItem.id)}
-              aria-label={`Open ${dockItem.id}`}
-              className="w-11 h-11 rounded-[12px] active:scale-90 transition-transform cursor-pointer"
-            >
-              {dockItem.icon}
-            </button>
-          ))}
+        <div className="pointer-events-auto relative h-16 px-4 rounded-[22px] flex items-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 rounded-[22px]"
+          >
+            <GlassSurface
+              width="100%"
+              height="100%"
+              renderer="mirror"
+              borderRadius={22}
+              borderWidth={0.09}
+              brightness={50}
+              opacity={0.93}
+              blur={11}
+              displace={2.6}
+              distortionScale={-140}
+              redOffset={0}
+              greenOffset={10}
+              blueOffset={20}
+              backgroundOpacity={isDark ? 0.24 : 0.16}
+              saturation={isDark ? 1.8 : 1.9}
+              style={{ colorScheme: isDark ? "dark" : "light" }}
+            />
+          </div>
+          <div data-glass-lens="" className="relative z-10 flex items-center gap-4">
+            {(
+              [
+                { id: "projects", icon: <FinderProjectsIcon /> },
+                { id: "about", icon: <AboutProfileIcon /> },
+                { id: "terminal", icon: <TerminalAppIcon /> },
+                { id: "contact", icon: <MailAppIcon /> },
+              ] as { id: AppId; icon: React.ReactNode }[]
+            ).map((dockItem) => (
+              <button
+                key={dockItem.id}
+                type="button"
+                onClick={() => onOpenApp(dockItem.id)}
+                aria-label={`Open ${dockItem.id}`}
+                className="w-11 h-11 rounded-[12px] active:scale-90 transition-transform cursor-pointer drop-shadow-[0_4px_10px_rgba(0,0,0,0.24)]"
+              >
+                {dockItem.icon}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -236,7 +267,7 @@ export default function MobileOS({
               </span>
               <span className="w-16" />
             </div>
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">
               {renderAppContent(activeApp)}
             </div>
           </motion.div>

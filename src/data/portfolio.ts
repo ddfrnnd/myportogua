@@ -1,12 +1,14 @@
 import {
   DesktopItemConfig,
+  PortfolioContent,
+  ProfileData,
   ProjectItem,
   SocialChannel,
   StackTool,
   TrashIdeaItem,
 } from "@/types/os";
 
-export const PROFILE = {
+export const PROFILE: ProfileData = {
   name: "Dede Fernanda",
   shortName: "ddfrnnd",
   role: "UI/UX Designer & Flutter Developer",
@@ -17,8 +19,10 @@ export const PROFILE = {
     "My technical toolkit spans Figma, Framer, Flutter, Dart, HTML, CSS, JavaScript, Unity, Python, and modern design systems—turning high-fidelity concepts into responsive, production-ready web and mobile products.",
   location: "Brebes, Indonesia",
   availability: "Available for work",
-  portrait: "/img/Foto Nanda.png",
+  portrait: "/img/foto-nanda-cutout.png",
   email: "ddfrnnda@gmail.com",
+  spotifyUrl: "",
+  githubUsername: "ddfrnnd",
   socials: {
     dribbble: "https://dribbble.com/ddfrnnd",
     instagram: "https://www.instagram.com/ddfrnnd_/",
@@ -592,7 +596,7 @@ export const DESKTOP_ITEMS: DesktopItemConfig[] = [
   // Lower center below collar
   {
     id: "desk-music",
-    label: "Studio Radio",
+    label: "Spotify",
     kind: "app",
     appId: "music",
     iconKey: "music",
@@ -643,3 +647,12 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     accent: "#0284c7",
   },
 ];
+
+export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
+  profile: PROFILE,
+  projects: PROJECTS,
+  stackTools: STACK_TOOLS,
+  socialChannels: SOCIAL_CHANNELS,
+  desktopItems: DESKTOP_ITEMS,
+  trashIdeas: TRASH_IDEAS,
+};

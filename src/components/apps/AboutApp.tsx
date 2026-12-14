@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Briefcase, GraduationCap, MapPin } from "lucide-react";
-import { PROFILE, SOCIAL_CHANNELS, STACK_TOOLS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo, BrandLogoMarquee } from "@/components/ui/BrandLogo";
@@ -16,6 +16,7 @@ interface AboutAppProps {
 type AboutTab = "profile" | "services" | "background";
 
 export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
+  const { profile, socialChannels, stackTools } = usePortfolio();
   const [tab, setTab] = useState<AboutTab>("profile");
   const isDark = theme === "dark";
 
@@ -37,26 +38,31 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
       {/* Inset Rounded Content Area */}
       <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-5 space-y-5 ${
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
           }`}
         >
+          <div className="max-w-5xl mx-auto w-full space-y-5">
           {tab === "profile" && (
             <>
-              <div className="flex flex-col sm:flex-row gap-5 items-start">
+              <div className="flex flex-col @xl:flex-row gap-5 @4xl:gap-7 items-start">
                 <div
-                  className={`w-36 h-44 sm:w-40 sm:h-48 rounded-[12px] overflow-hidden flex-shrink-0 border ${
+                  className={`w-36 h-44 @xl:w-40 @xl:h-48 @4xl:w-48 @4xl:h-56 rounded-[12px] overflow-hidden flex-shrink-0 border ${
                     isDark
-                      ? "border-white/10 bg-[#1E1F25]"
-                      : "border-black/10 bg-white"
+                      ? "border-white/10 bg-[radial-gradient(ellipse_at_50%_35%,#2A2F3D_0%,#1C1F28_65%,#13151C_100%)]"
+                      : "border-black/10 bg-[radial-gradient(ellipse_at_50%_35%,#ECEFF4_0%,#D9DEE7_65%,#C9CFD9_100%)]"
                   }`}
                 >
                   <img
-                    src={PROFILE.portrait}
-                    alt={PROFILE.name}
-                    className="w-full h-full object-cover object-top"
+                    src={profile.portrait}
+                    alt={profile.name}
+                    className={`w-full h-full object-cover object-[50%_22%] ${
+                      isDark
+                        ? "drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)]"
+                        : "drop-shadow-[0_10px_18px_rgba(15,23,42,0.14)]"
+                    }`}
                   />
                 </div>
 
@@ -70,11 +76,11 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                       }`}
                     >
                       <span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" />
-                      {PROFILE.availability}
+                      {profile.availability}
                     </span>
 
                     <div className="flex items-center gap-1.5">
-                      {SOCIAL_CHANNELS.map((s) => (
+                      {socialChannels.map((s) => (
                         <a
                           key={s.id}
                           href={s.href}
@@ -103,20 +109,20 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                   </div>
 
                   <div>
-                    <h1 className="text-[22px] font-bold tracking-[-0.02em] leading-tight">
-                      {PROFILE.name}
+                    <h1 className="text-[22px] @4xl:text-[26px] font-bold tracking-[-0.02em] leading-tight">
+                      {profile.name}
                     </h1>
-                    <p className="text-[13px] font-semibold text-[#007AFF] mt-0.5">
-                      {PROFILE.role}
+                    <p className="text-[13px] @4xl:text-[14px] font-semibold text-[#007AFF] mt-0.5">
+                      {profile.role}
                     </p>
                   </div>
 
                   <p
-                    className={`text-[13px] leading-relaxed ${
+                    className={`text-[13px] @4xl:text-[13.5px] leading-relaxed max-w-2xl ${
                       isDark ? "text-slate-300" : "text-[#3A3A3C]"
                     }`}
                   >
-                    {PROFILE.bio}
+                    {profile.bio}
                   </p>
 
                   <span
@@ -125,13 +131,13 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                     }`}
                   >
                     <MapPin size={13} />
-                    {PROFILE.location}
+                    {profile.location}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {PROFILE.disciplines.map((skill) => (
+                {profile.disciplines.map((skill) => (
                   <span
                     key={skill}
                     className={`px-3 py-1 rounded-full text-[12px] font-medium border ${
@@ -165,7 +171,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                 </div>
                 <BrandLogoMarquee
                   theme={theme}
-                  items={STACK_TOOLS.map((t) => ({
+                  items={stackTools.map((t) => ({
                     name: t.name,
                     icon: t.icon,
                     role: t.role,
@@ -177,8 +183,8 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
           )}
 
           {tab === "services" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PROFILE.services.map((service) => (
+            <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4 gap-3 @4xl:gap-4">
+              {profile.services.map((service) => (
                 <div
                   key={service.title}
                   className={`p-4 rounded-[10px] border space-y-2 ${
@@ -228,7 +234,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
           )}
 
           {tab === "background" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 @xl:grid-cols-2 gap-3 @4xl:gap-4">
               <div
                 className={`p-4 rounded-[10px] border space-y-3 ${
                   isDark
@@ -240,8 +246,8 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                   <Briefcase size={14} className="text-[#007AFF]" />
                   <span>Experience</span>
                 </div>
-                {PROFILE.experience.map((exp) => (
-                  <div key={exp.role} className="space-y-0.5">
+                {profile.experience.map((exp, idx) => (
+                  <div key={`${exp.role}-${idx}`} className="space-y-0.5">
                     <p className="text-[13px] font-semibold">{exp.role}</p>
                     <p
                       className={`text-[11.5px] tabular-nums ${
@@ -265,8 +271,8 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                   <GraduationCap size={14} className="text-[#34C759]" />
                   <span>Education</span>
                 </div>
-                {PROFILE.education.map((edu) => (
-                  <div key={edu.institution} className="space-y-0.5">
+                {profile.education.map((edu, idx) => (
+                  <div key={`${edu.institution}-${idx}`} className="space-y-0.5">
                     <p className="text-[13px] font-semibold">{edu.degree}</p>
                     <p
                       className={`text-[11.5px] ${
@@ -280,6 +286,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Grasio Signature Bottom-Right Button Row */}

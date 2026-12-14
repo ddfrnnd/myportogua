@@ -1,8 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, CheckCircle2, Copy, Send } from "lucide-react";
-import { PROFILE, SOCIAL_CHANNELS } from "@/data/portfolio";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  Send,
+} from "lucide-react";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -21,24 +28,77 @@ const SCOPES = [
 ];
 
 export default function ContactApp({ theme }: ContactAppProps) {
+  const { profile, socialChannels } = usePortfolio();
   const [tab, setTab] = useState<ContactTab>("compose");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [scope, setScope] = useState("Web Design");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const isDark = theme === "dark";
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
-    setSubmitted(true);
+    if (sending) return;
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length < 2) {
+      setSubmitError("Please enter your name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setSubmitError("Please enter a valid email address.");
+      return;
+    }
+    if (cleanMessage.length < 5) {
+      setSubmitError("Please write a short project brief (at least 5 characters).");
+      return;
+    }
+
+    setSending(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          scope,
+          message: cleanMessage,
+          website,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !json.ok) {
+        setSubmitError(
+          json.error || "Failed to send message. Please try again."
+        );
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setSubmitError(
+        "Network error while sending your message. Please check your connection and try again."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleCopyLinkedIn = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.socials.linkedin);
+      await navigator.clipboard.writeText(profile.socials.linkedin);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
@@ -63,14 +123,14 @@ export default function ContactApp({ theme }: ContactAppProps) {
       {/* Inset Rounded Mail Viewport */}
       <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 md:p-5 ${
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
           }`}
         >
           {tab === "socials" ? (
-            <div className="space-y-3">
+            <div className="max-w-4xl mx-auto w-full space-y-3">
               <p
                 className={`text-[12.5px] ${
                   isDark ? "text-slate-300" : "text-[#48484A]"
@@ -78,8 +138,8 @@ export default function ContactApp({ theme }: ContactAppProps) {
               >
                 Reach out directly on any platform below — usually replies within 24 hours (WIB).
               </p>
-              <div className="grid grid-cols-1 gap-2.5">
-                {SOCIAL_CHANNELS.map((ch) => (
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-2.5 @4xl:gap-3">
+                {socialChannels.map((ch) => (
                   <a
                     key={ch.id}
                     href={ch.href}
@@ -123,7 +183,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                 <CheckCircle2 size={26} />
               </div>
               <h3 className="text-[17px] font-bold tracking-[-0.02em]">
-                Brief ready to send!
+                Message sent!
               </h3>
               <p
                 className={`text-[13px] leading-relaxed ${
@@ -131,14 +191,16 @@ export default function ContactApp({ theme }: ContactAppProps) {
                 }`}
               >
                 Thanks, <span className="font-semibold">{name}</span>. Your{" "}
-                <span className="font-semibold">{scope}</span> message is ready.
-                You can also connect directly on LinkedIn for the fastest reply.
+                <span className="font-semibold">{scope}</span> inquiry has been
+                delivered to <span className="font-semibold">{profile.shortName}</span>.
+                Usually replies within 24 hours (WIB).
               </p>
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
+                    setSubmitError(null);
                     setMessage("");
                   }}
                   className={macButtonClass("secondary", theme)}
@@ -146,7 +208,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                   Write Another
                 </button>
                 <a
-                  href={PROFILE.socials.linkedin}
+                  href={profile.socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={macButtonClass("primary", theme)}
@@ -156,8 +218,43 @@ export default function ContactApp({ theme }: ContactAppProps) {
               </div>
             </div>
           ) : (
-            <form id="contact-mail-form" onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <form
+              id="contact-mail-form"
+              onSubmit={handleSubmit}
+              className="max-w-3xl mx-auto w-full space-y-3.5"
+            >
+              {/* Hidden honeypot field against automated spam */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className={`rounded-[10px] border px-3 py-2.5 flex items-start gap-2 text-[12px] leading-snug ${
+                    isDark
+                      ? "bg-rose-500/12 border-rose-500/30 text-rose-200"
+                      : "bg-rose-50 border-rose-200 text-rose-800"
+                  }`}
+                >
+                  <AlertCircle
+                    size={15}
+                    className="text-rose-500 flex-shrink-0 mt-0.5"
+                  />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 @lg:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label
                     htmlFor="contact-name"
@@ -171,6 +268,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     id="contact-name"
                     type="text"
                     required
+                    disabled={sending}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Pratama"
@@ -195,6 +293,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     id="contact-email"
                     type="email"
                     required
+                    disabled={sending}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@studio.com"
@@ -250,6 +349,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                 <textarea
                   id="contact-message"
                   required
+                  disabled={sending}
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -288,14 +388,24 @@ export default function ContactApp({ theme }: ContactAppProps) {
             <button
               type="submit"
               form="contact-mail-form"
-              className={macButtonClass("primary", theme)}
+              disabled={sending}
+              className={`${macButtonClass("primary", theme)} disabled:opacity-60 disabled:cursor-not-allowed`}
             >
-              <Send size={13} />
-              <span>Send Message</span>
+              {sending ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" />
+                  <span>Sending...</span>
+                </>
+              ) : (
+                <>
+                  <Send size={13} />
+                  <span>Send Message</span>
+                </>
+              )}
             </button>
           ) : (
             <a
-              href={PROFILE.socials.linkedin}
+              href={profile.socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className={macButtonClass("primary", theme)}

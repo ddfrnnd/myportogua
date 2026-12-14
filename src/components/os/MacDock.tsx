@@ -11,17 +11,17 @@ import {
 } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { AppId, ThemeMode } from "@/types/os";
-import { PROFILE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
+import GlassSurface from "@/components/ui/GlassSurface";
 import {
   AboutProfileIcon,
-  FigmaAppIcon,
   FinderProjectsIcon,
-  FramerAppIcon,
+  GitHubAppIcon,
   InstagramAppIcon,
   MailAppIcon,
-  MusicAppIcon,
   NotesResumeIcon,
   PhotosGalleryIcon,
+  SpotifyAppIcon,
   TerminalAppIcon,
   TrashBinIcon,
 } from "./MacIcons";
@@ -164,6 +164,7 @@ export default function MacDock({
   onOpenApp,
   onToggleTheme,
 }: MacDockProps) {
+  const { profile } = usePortfolio();
   const mouseX = useMotionValue(Infinity);
   const isDark = theme === "dark";
 
@@ -173,18 +174,6 @@ export default function MacDock({
       label: "Projects",
       appId: "projects",
       icon: <FinderProjectsIcon />,
-    },
-    {
-      id: "framer",
-      label: "Framer",
-      href: PROFILE.socials.framer,
-      icon: <FramerAppIcon />,
-    },
-    {
-      id: "figma",
-      label: "Figma & Dribbble",
-      href: PROFILE.socials.dribbble,
-      icon: <FigmaAppIcon />,
     },
     {
       id: "terminal",
@@ -213,14 +202,20 @@ export default function MacDock({
     },
     {
       id: "music",
-      label: "Studio Radio",
+      label: "Spotify",
       appId: "music",
-      icon: <MusicAppIcon />,
+      icon: <SpotifyAppIcon />,
+    },
+    {
+      id: "github",
+      label: "GitHub",
+      appId: "github",
+      icon: <GitHubAppIcon />,
     },
     {
       id: "instagram",
       label: "Instagram",
-      href: PROFILE.socials.instagram,
+      href: profile.socials.instagram,
       icon: <InstagramAppIcon />,
     },
     {
@@ -232,76 +227,105 @@ export default function MacDock({
   ];
 
   return (
-    <div className="fixed bottom-3.5 inset-x-0 z-[880] hidden md:flex justify-center pointer-events-none px-4">
+    <div className="fixed bottom-3.5 inset-x-0 z-[8800] hidden md:flex justify-center pointer-events-none px-4">
       <nav
         aria-label="Applications Dock"
         onMouseMove={(e) => mouseX.set(e.pageX)}
         onMouseLeave={() => mouseX.set(Infinity)}
-        className={`pointer-events-auto h-[66px] px-3 pb-2.5 pt-2 rounded-[22px] backdrop-blur-2xl flex items-end gap-1.5 lg:gap-2 transition-colors duration-300 ${
-          isDark ? "mac-dock-dark" : "mac-dock-light"
-        }`}
+        className="pointer-events-auto relative h-[68px] px-3.5 pb-2.5 pt-2 rounded-[24px] flex items-end"
       >
-        {mainApps.map((app) => (
-          <DockIconButton
-            key={app.id}
-            item={app}
-            mouseX={mouseX}
-            isOpen={app.appId ? openApps[app.appId] : false}
-            isDark={isDark}
-            onClick={() => app.appId && onOpenApp(app.appId)}
-          />
-        ))}
-
-        {/* Vertical macOS Dock Separator */}
+        {/* Liquid Glass Surface Backdrop (separate layer so magnified icons & tooltips never clip) */}
         <div
-          className={`self-center h-9 w-px mx-1 ${
-            isDark ? "bg-white/18" : "bg-black/14"
-          }`}
-        />
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 rounded-[24px]"
+        >
+          <GlassSurface
+            width="100%"
+            height="100%"
+            renderer="mirror"
+            borderRadius={24}
+            borderWidth={0.09}
+            brightness={50}
+            opacity={0.93}
+            blur={11}
+            displace={2.6}
+            distortionScale={-140}
+            redOffset={0}
+            greenOffset={10}
+            blueOffset={20}
+            backgroundOpacity={isDark ? 0.24 : 0.16}
+            saturation={isDark ? 1.8 : 1.9}
+            style={{ colorScheme: isDark ? "dark" : "light" }}
+          />
+        </div>
 
-        {/* Bin of Ideas (macOS Trash) */}
-        <DockIconButton
-          item={{
-            id: "trash",
-            label: "Bin of Ideas",
-            appId: "trash",
-            icon: <TrashBinIcon />,
-          }}
-          mouseX={mouseX}
-          isOpen={openApps.trash}
-          isDark={isDark}
-          onClick={() => onOpenApp("trash")}
-        />
+        {/* Interactive Dock Foreground (excluded from glass mirror via data-glass-lens) */}
+        <div
+          data-glass-lens=""
+          className="relative z-10 flex items-end gap-1.5 lg:gap-2"
+        >
+          {mainApps.map((app) => (
+            <DockIconButton
+              key={app.id}
+              item={app}
+              mouseX={mouseX}
+              isOpen={app.appId ? openApps[app.appId] : false}
+              isDark={isDark}
+              onClick={() => app.appId && onOpenApp(app.appId)}
+            />
+          ))}
 
-        {/* Authentic iOS / macOS Green Light/Dark Appearance Switch (Grasio signature) */}
-        <div className="self-center pl-1 pr-0.5">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={!isDark}
-            aria-label={isDark ? "Switch to light appearance" : "Switch to dark appearance"}
-            onClick={onToggleTheme}
-            title={isDark ? "Light appearance" : "Dark appearance"}
-            className={`os-focus relative w-[52px] h-[30px] rounded-full p-[3px] transition-colors duration-300 cursor-pointer flex items-center ${
-              isDark
-                ? "bg-[#3A3A3C] ring-1 ring-white/15"
-                : "bg-[#34C759] ring-1 ring-black/8"
+          {/* Vertical macOS Dock Separator */}
+          <div
+            className={`self-center h-9 w-px mx-1 ${
+              isDark ? "bg-white/22" : "bg-black/16"
             }`}
-          >
-            <motion.span
-              layout
-              transition={{ type: "spring", stiffness: 520, damping: 34 }}
-              className={`w-[24px] h-[24px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22)] flex items-center justify-center ${
-                isDark ? "translate-x-0" : "translate-x-[22px]"
+          />
+
+          {/* Bin of Ideas (macOS Trash) */}
+          <DockIconButton
+            item={{
+              id: "trash",
+              label: "Bin of Ideas",
+              appId: "trash",
+              icon: <TrashBinIcon />,
+            }}
+            mouseX={mouseX}
+            isOpen={openApps.trash}
+            isDark={isDark}
+            onClick={() => onOpenApp("trash")}
+          />
+
+          {/* Authentic iOS / macOS Green Light/Dark Appearance Switch (Grasio signature) */}
+          <div className="self-center pl-1 pr-0.5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!isDark}
+              aria-label={isDark ? "Switch to light appearance" : "Switch to dark appearance"}
+              onClick={onToggleTheme}
+              title={isDark ? "Light appearance" : "Dark appearance"}
+              className={`os-focus relative w-[52px] h-[30px] rounded-full p-[3px] transition-colors duration-300 cursor-pointer flex items-center ${
+                isDark
+                  ? "bg-[#3A3A3C] ring-1 ring-white/15"
+                  : "bg-[#34C759] ring-1 ring-black/8"
               }`}
             >
-              {isDark ? (
-                <Moon size={13} className="text-slate-800" strokeWidth={2.4} />
-              ) : (
-                <Sun size={13.5} className="text-slate-900" strokeWidth={2.3} />
-              )}
-            </motion.span>
-          </button>
+              <motion.span
+                layout
+                transition={{ type: "spring", stiffness: 520, damping: 34 }}
+                className={`w-[24px] h-[24px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.22)] flex items-center justify-center ${
+                  isDark ? "translate-x-0" : "translate-x-[22px]"
+                }`}
+              >
+                {isDark ? (
+                  <Moon size={13} className="text-slate-800" strokeWidth={2.4} />
+                ) : (
+                  <Sun size={13.5} className="text-slate-900" strokeWidth={2.3} />
+                )}
+              </motion.span>
+            </button>
+          </div>
         </div>
       </nav>
     </div>

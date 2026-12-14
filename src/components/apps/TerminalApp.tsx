@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { PROFILE, PROJECTS, STACK_TOOLS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -41,6 +41,7 @@ export default function TerminalApp({
   onToggleTheme,
   onToggleCat,
 }: TerminalAppProps) {
+  const { profile, projects, stackTools } = usePortfolio();
   const [activeTab, setActiveTab] = useState<TerminalTab>("shell");
   const [showExtraTab, setShowExtraTab] = useState(false);
   const [input, setInput] = useState("");
@@ -83,11 +84,11 @@ export default function TerminalApp({
         output = [
           "DedeOS Skill & Command Reference:",
           "  whoami        — Profile summary & availability",
-          "  projects      — List all 5 featured works",
-          "  stack         — List 12 design & engineering tools",
+          `  projects      — List all ${projects.length} featured works`,
+          `  stack         — List ${stackTools.length} design & engineering tools`,
           "  edu           — Education & freelance timeline",
           "  contact       — Open Mail composer & socials",
-          "  open <target> — Launch app/project (heal, rembugan, dya, maze, alysa, about, resume, gallery, music, mail)",
+          "  open <target> — Launch app/project (e.g. open heal, open about, open resume, open mail)",
           "  theme         — Toggle Light / Dark appearance",
           "  cat           — Toggle desktop pixel cat companion",
           "  neofetch      — System specs",
@@ -97,11 +98,11 @@ export default function TerminalApp({
       case "whoami":
       case "about":
         output = [
-          `${PROFILE.name} (@${PROFILE.shortName})`,
-          `Role     : ${PROFILE.role}`,
-          `Location : ${PROFILE.location}`,
-          `Status   : ${PROFILE.availability}`,
-          `Focus    : ${PROFILE.disciplines.join(" · ")}`,
+          `${profile.name} (@${profile.shortName})`,
+          `Role     : ${profile.role}`,
+          `Location : ${profile.location}`,
+          `Status   : ${profile.availability}`,
+          `Focus    : ${profile.disciplines.join(" · ")}`,
         ];
         accent = "success";
         break;
@@ -109,38 +110,47 @@ export default function TerminalApp({
       case "ls":
         output = [
           "Projects in ~/portfolio/projects:",
-          ...PROJECTS.map(
+          ...projects.map(
             (p, idx) =>
-              `  0${idx + 1}. ${p.shortName.padEnd(15)} [${p.category}]  ${p.liveUrl ? `→ ${p.liveUrl}` : "(case study)"}`
+              `  ${String(idx + 1).padStart(2, "0")}. ${p.shortName.padEnd(15)} [${p.category}]  ${p.liveUrl ? `→ ${p.liveUrl}` : "(case study)"}`
           ),
-          "Tip: run `open heal` or `open rembugan` to open the project window.",
+          "Tip: run `open <project-name>` to open the project window.",
         ];
         break;
-      case "stack":
+      case "stack": {
+        const designNames = stackTools
+          .filter((t) => t.category === "design")
+          .map((t) => t.name)
+          .join(", ");
+        const devNames = stackTools
+          .filter((t) => t.category === "engineering")
+          .map((t) => t.name)
+          .join(", ");
         output = [
-          "Design & Web : Figma, Framer, Canva, HTML 5, CSS 3, Notion",
-          "Mobile & Dev : Flutter, Dart, Git & GitHub, Unity (C#), Python (AI/OCR), ChatGPT",
+          `Design & Web : ${designNames || "—"}`,
+          `Mobile & Dev : ${devNames || "—"}`,
         ];
-        stackChips = STACK_TOOLS.map((t) => ({
+        stackChips = stackTools.map((t) => ({
           name: t.name,
           icon: t.icon,
           accent: t.accent,
         }));
         break;
+      }
       case "edu":
       case "experience":
         output = [
           "Experience:",
-          ...PROFILE.experience.map((e) => `  • ${e.role} (${e.period})`),
+          ...profile.experience.map((e) => `  • ${e.role} (${e.period})`),
           "Education:",
-          ...PROFILE.education.map((e) => `  • ${e.degree} — ${e.institution}`),
+          ...profile.education.map((e) => `  • ${e.degree} — ${e.institution}`),
         ];
         break;
       case "contact":
         output = [
-          `LinkedIn  : ${PROFILE.socials.linkedin}`,
-          `Dribbble  : ${PROFILE.socials.dribbble}`,
-          `Instagram : ${PROFILE.socials.instagram}`,
+          `LinkedIn  : ${profile.socials.linkedin}`,
+          `Dribbble  : ${profile.socials.dribbble}`,
+          `Instagram : ${profile.socials.instagram}`,
           "Opening Mail composer...",
         ];
         accent = "success";
@@ -159,19 +169,19 @@ export default function TerminalApp({
       case "neofetch":
         output = [
           "  ____  ____   ___  ____    ",
-          " |  _ \\|  _ \\ / _ \\/ ___|   user@ddfrnnd-os",
+          ` |  _ \\|  _ \\ / _ \\/ ___|   user@${profile.shortName}-os`,
           " | | | | | | | | | \\___ \\   ---------------",
           " | |_| | |_| | |_| |___) |  OS      : DedeOS 2.6 (macOS Edition)",
-          " |____/|____/ \\___/|____/   Host    : Brebes, Indonesia",
+          ` |____/|____/ \\___/|____/   Host    : ${profile.location}`,
           "                            Design  : Figma + Framer",
           "                            Mobile  : Flutter + Dart",
-          "                            Status  : Open for freelance & product work",
+          `                            Status  : ${profile.availability}`,
         ];
         accent = "success";
         break;
       case "open": {
         const target = arg;
-        const projMatch = PROJECTS.find(
+        const projMatch = projects.find(
           (p) =>
             p.id === target ||
             (p.shortName.toLowerCase().startsWith(target) && target.length > 1)
@@ -180,13 +190,20 @@ export default function TerminalApp({
           onOpenApp("projects", projMatch.id);
           output = [`Opening ${projMatch.title}...`];
           accent = "success";
+        } else if (target === "spotify" || target === "music") {
+          onOpenApp("music");
+          output = ["Launching Spotify.app..."];
+          accent = "success";
+        } else if (target === "github" || target === "gh") {
+          onOpenApp("github");
+          output = ["Launching GitHub.app..."];
+          accent = "success";
         } else if (
           [
             "about",
             "projects",
             "resume",
             "gallery",
-            "music",
             "contact",
             "trash",
           ].includes(target)
@@ -200,7 +217,7 @@ export default function TerminalApp({
           accent = "success";
         } else {
           output = [
-            `Unknown target '${target || ""}'. Try: open heal, open rembugan, open about, open resume`,
+            `Unknown target '${target || ""}'. Try: open heal, open github, open spotify, open about`,
           ];
           accent = "error";
         }
@@ -234,8 +251,8 @@ export default function TerminalApp({
       : []),
   ];
 
-  const designTools = STACK_TOOLS.filter((t) => t.category === "design");
-  const devTools = STACK_TOOLS.filter((t) => t.category === "engineering");
+  const designTools = stackTools.filter((t) => t.category === "design");
+  const devTools = stackTools.filter((t) => t.category === "engineering");
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
@@ -266,8 +283,9 @@ export default function TerminalApp({
             <div
               ref={scrollRef}
               onClick={() => inputRef.current?.focus()}
-              className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 font-mono text-[12.5px] leading-relaxed space-y-3"
+              className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5 font-mono text-[12.5px] leading-relaxed"
             >
+              <div className="max-w-5xl mx-auto w-full space-y-3">
               {/* Grasio-inspired Amber Status Line */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <button
@@ -280,7 +298,12 @@ export default function TerminalApp({
                     isDark ? "text-[#E5C07B]" : "text-[#9A6700]"
                   }`}
                 >
-                  12 skills loaded: Figma, Flutter, Framer · /help
+                  {stackTools.length} skills loaded:{" "}
+                  {stackTools
+                    .slice(0, 3)
+                    .map((t) => t.name)
+                    .join(", ")}{" "}
+                  · /help
                 </button>
               </div>
 
@@ -367,7 +390,7 @@ export default function TerminalApp({
                             isDark ? "text-sky-300" : "text-[#007AFF]"
                           }
                         >
-                          ddfrnnd
+                          {profile.shortName}
                         </span>
                         <span className="opacity-45">~</span>
                         <span className="font-semibold">{entry.command}</span>
@@ -417,11 +440,13 @@ export default function TerminalApp({
                   ))}
                 </div>
               )}
+              </div>
             </div>
           )}
 
           {(activeTab === "design" || activeTab === "engineering") && (
-            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 space-y-3">
+            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5">
+              <div className="max-w-6xl mx-auto w-full space-y-3">
               <div className="flex items-center justify-between font-mono text-[11.5px]">
                 <span className={isDark ? "text-[#E5C07B]" : "text-[#9A6700]"}>
                   ~/skills/
@@ -435,7 +460,7 @@ export default function TerminalApp({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-2.5 @4xl:gap-3">
                 {(activeTab === "design" ? designTools : devTools).map(
                   (tool) => (
                     <div
@@ -492,11 +517,13 @@ export default function TerminalApp({
                   )
                 )}
               </div>
+              </div>
             </div>
           )}
 
           {activeTab === "notes" && (
-            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 space-y-3">
+            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5">
+              <div className="max-w-6xl mx-auto w-full space-y-3">
               <p
                 className={`font-mono text-[11.5px] ${
                   isDark ? "text-[#E5C07B]" : "text-[#9A6700]"
@@ -504,7 +531,7 @@ export default function TerminalApp({
               >
                 ~/workflow/process.md
               </p>
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 @4xl:grid-cols-3 gap-2.5 @4xl:gap-3">
                 {[
                   {
                     step: "01 · Discover & Frame",
@@ -576,6 +603,7 @@ export default function TerminalApp({
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           )}

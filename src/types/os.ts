@@ -7,6 +7,7 @@ export type AppId =
   | "resume"
   | "gallery"
   | "music"
+  | "github"
   | "contact"
   | "trash";
 
@@ -25,6 +26,53 @@ export interface WindowState {
   defaultSize: { width: number; height: number };
 }
 
+export interface ProfileSocials {
+  dribbble: string;
+  instagram: string;
+  linkedin: string;
+  framer: string;
+}
+
+export interface EducationItem {
+  degree: string;
+  institution: string;
+  period: string;
+  focus: string;
+}
+
+export interface ExperienceItem {
+  role: string;
+  org: string;
+  period: string;
+  summary: string;
+}
+
+export interface ServiceItem {
+  title: string;
+  summary: string;
+  tools: string[];
+}
+
+export interface ProfileData {
+  name: string;
+  shortName: string;
+  role: string;
+  tagline: string;
+  bio: string;
+  stackSummary: string;
+  location: string;
+  availability: string;
+  portrait: string;
+  email: string;
+  spotifyUrl?: string;
+  githubUsername?: string;
+  socials: ProfileSocials;
+  disciplines: string[];
+  education: EducationItem[];
+  experience: ExperienceItem[];
+  services: ServiceItem[];
+}
+
 export interface ProjectTechItem {
   name: string;
   icon: BrandIconKey;
@@ -37,7 +85,7 @@ export interface ProjectItem {
   shortName: string;
   title: string;
   subtitle: string;
-  category: "Web Design" | "Mobile Design" | "2D Game";
+  category: string;
   client: string;
   duration: string;
   year: string;
@@ -92,9 +140,34 @@ export interface DesktopItemConfig {
   appId: AppId;
   projectId?: string;
   thumbnail?: string;
-  iconKey?: "about" | "resume" | "terminal" | "music" | "gallery";
+  iconKey?: "about" | "resume" | "terminal" | "music" | "gallery" | "github";
   /** Percentage positions on desktop viewport for balanced studio layout */
   xPct: number;
   yPct: number;
   badge?: string;
+}
+
+export interface PortfolioContent {
+  profile: ProfileData;
+  projects: ProjectItem[];
+  stackTools: StackTool[];
+  socialChannels: SocialChannel[];
+  desktopItems: DesktopItemConfig[];
+  trashIdeas: TrashIdeaItem[];
+}
+
+export type EmailDeliveryStatus = "sent" | "skipped" | "failed";
+
+export type EmailProviderType = "resend" | "smtp" | "none";
+
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  scope: string;
+  message: string;
+  is_read: boolean;
+  email_status: EmailDeliveryStatus;
+  email_error: string | null;
+  created_at: string;
 }

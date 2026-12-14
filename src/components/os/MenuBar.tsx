@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Dribbble,
@@ -8,13 +9,14 @@ import {
   Linkedin,
   Moon,
   RotateCcw,
+  SlidersHorizontal,
   Sun,
   X,
   LayoutGrid,
   Sparkles,
 } from "lucide-react";
 import { AppId, ThemeMode } from "@/types/os";
-import { PROFILE } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 interface MenuBarProps {
   theme: ThemeMode;
@@ -65,6 +67,7 @@ export default function MenuBar({
   onCloseAll,
   onToggleCat,
 }: MenuBarProps) {
+  const { profile } = usePortfolio();
   const clockText = useSyncExternalStore(
     subscribeClock,
     formatNow,
@@ -87,7 +90,7 @@ export default function MenuBar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 h-8 px-3 md:px-4 z-[900] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-300 border-b ${
+      className={`fixed top-0 inset-x-0 h-8 px-3 md:px-4 z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-300 border-b ${
         isDark
           ? "bg-black/45 text-white/92 border-white/10"
           : "bg-white/65 text-slate-900 border-slate-900/8"
@@ -121,7 +124,7 @@ export default function MenuBar({
               DF
             </span>
             <span className="font-semibold tracking-[-0.01em]">
-              {PROFILE.name}
+              {profile.name}
             </span>
           </button>
 
@@ -225,6 +228,21 @@ export default function MenuBar({
                   <X size={13} />
                   <span>Close All Windows</span>
                 </button>
+
+                <div
+                  className={`my-1.5 h-px ${
+                    isDark ? "bg-white/10" : "bg-slate-900/10"
+                  }`}
+                />
+
+                <Link
+                  href="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left text-[12px] cursor-pointer transition-colors hover:bg-blue-600 hover:text-white"
+                >
+                  <SlidersHorizontal size={13} />
+                  <span>Backoffice CMS</span>
+                </Link>
               </motion.div>
             )}
           </AnimatePresence>
@@ -262,7 +280,7 @@ export default function MenuBar({
       <div className="flex items-center gap-2.5 md:gap-3">
         <div className="hidden sm:flex items-center gap-1.5">
           <a
-            href={PROFILE.socials.linkedin}
+            href={profile.socials.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -275,7 +293,7 @@ export default function MenuBar({
             <Linkedin size={13} strokeWidth={2} />
           </a>
           <a
-            href={PROFILE.socials.dribbble}
+            href={profile.socials.dribbble}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Dribbble"
@@ -288,7 +306,7 @@ export default function MenuBar({
             <Dribbble size={13} strokeWidth={2} />
           </a>
           <a
-            href={PROFILE.socials.instagram}
+            href={profile.socials.instagram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"

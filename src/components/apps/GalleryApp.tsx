@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import { PROFILE, PROJECTS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { ProjectItem, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { PhotosGalleryIcon } from "@/components/os/MacIcons";
@@ -13,20 +13,25 @@ interface GalleryAppProps {
   onOpenProjectCase: (projectId: string) => void;
 }
 
-type GalleryFilter = "All" | "Web Design" | "Mobile Design" | "2D Game";
-
 export default function GalleryApp({
   theme,
   onOpenProjectCase,
 }: GalleryAppProps) {
-  const [filter, setFilter] = useState<GalleryFilter>("All");
+  const { profile, projects } = usePortfolio();
+  const [filter, setFilter] = useState<string>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const isDark = theme === "dark";
 
+  const categories = Array.from(
+    new Set(projects.map((p) => p.category).filter(Boolean))
+  );
+  const effectiveFilter =
+    filter === "All" || categories.includes(filter) ? filter : "All";
+
   const items =
-    filter === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+    effectiveFilter === "All"
+      ? projects
+      : projects.filter((p) => p.category === effectiveFilter);
 
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
@@ -34,11 +39,9 @@ export default function GalleryApp({
       <GrasioTabBar
         tabs={[
           { id: "All", label: "All Shots" },
-          { id: "Web Design", label: "Web Design" },
-          { id: "Mobile Design", label: "Mobile Design" },
-          { id: "2D Game", label: "2D Game" },
+          ...categories.map((cat) => ({ id: cat, label: cat })),
         ]}
-        activeTab={filter}
+        activeTab={effectiveFilter}
         onSelect={setFilter}
         theme={theme}
         layoutGroupId="gallery"
@@ -47,12 +50,13 @@ export default function GalleryApp({
       {/* Inset Rounded Content Frame (matches Grasio Design Explore!) */}
       <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 space-y-4 ${
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-5 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
           }`}
         >
+          <div className="max-w-6xl mx-auto w-full space-y-4">
           {/* Grasio Beyond The Canvas Header with Apple Photos Icon */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 flex-shrink-0 drop-shadow-sm">
@@ -73,7 +77,7 @@ export default function GalleryApp({
           </div>
 
           {/* Curated Visual Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 gap-3 @4xl:gap-4">
             {items.map((project, idx) => (
               <motion.button
                 key={project.id}
@@ -83,8 +87,8 @@ export default function GalleryApp({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, delay: idx * 0.03 }}
                 onClick={() => setSelected(project)}
-                className={`os-focus group text-left rounded-[12px] overflow-hidden border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
-                  idx === 0 && filter === "All" ? "sm:col-span-2" : ""
+                className={`os-focus group text-left rounded-[12px] overflow-hidden border transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex flex-col ${
+                  idx === 0 && effectiveFilter === "All" ? "@xl:col-span-2" : ""
                 } ${
                   isDark
                     ? "bg-[#1C1D24] border-white/[0.08] hover:border-white/20"
@@ -93,8 +97,8 @@ export default function GalleryApp({
               >
                 <div
                   className={`w-full overflow-hidden relative bg-[#F4F6FA] ${
-                    idx === 0 && filter === "All"
-                      ? "aspect-[16/9]"
+                    idx === 0 && effectiveFilter === "All"
+                      ? "aspect-[16/9] max-h-[360px]"
                       : "aspect-[16/10]"
                   }`}
                 >
@@ -125,12 +129,13 @@ export default function GalleryApp({
               </motion.button>
             ))}
           </div>
+          </div>
         </div>
 
         {/* Grasio Signature Bottom-Right Button Row (See on Dribbble + Open Framer Site) */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <a
-            href={PROFILE.socials.dribbble}
+            href={profile.socials.dribbble}
             target="_blank"
             rel="noopener noreferrer"
             className={macButtonClass("secondary", theme)}
@@ -138,7 +143,7 @@ export default function GalleryApp({
             See on Dribbble
           </a>
           <a
-            href={PROFILE.socials.framer}
+            href={profile.socials.framer}
             target="_blank"
             rel="noopener noreferrer"
             className={macButtonClass("primary", theme)}

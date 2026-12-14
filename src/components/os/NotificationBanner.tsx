@@ -29,7 +29,7 @@ export default function NotificationBanner({
           animate={{ opacity: 1, x: 0, scale: 1 }}
           exit={{ opacity: 0, x: 30, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 360, damping: 30, delay: 0.2 }}
-          className="fixed top-11 right-4 z-[620] hidden md:block group"
+          className="fixed top-11 right-4 z-[40] hidden md:block group"
           aria-label="Availability notification"
         >
           {/* Authentic macOS Notification hover dismiss circle */}

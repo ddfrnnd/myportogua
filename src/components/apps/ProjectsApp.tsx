@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Maximize2, X } from "lucide-react";
-import { PROJECTS } from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ProjectItem, ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -24,20 +24,31 @@ export default function ProjectsApp({
   onOpenApp,
   showProjectTabs = true,
 }: ProjectsAppProps) {
+  const { projects } = usePortfolio();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isDark = theme === "dark";
 
-  const activeProject: ProjectItem =
-    PROJECTS.find((p) => p.id === selectedProjectId) ?? PROJECTS[0];
+  const activeProject: ProjectItem | undefined =
+    projects.find((p) => p.id === selectedProjectId) ?? projects[0];
 
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [activeProject.id]);
+  }, [activeProject?.id]);
 
-  const projectTabs = PROJECTS.map((p) => ({
+  if (!activeProject) {
+    return (
+      <div className="flex-1 min-h-0 flex items-center justify-center p-6 text-center">
+        <p className="text-[13px] opacity-70">
+          Belum ada project yang ditampilkan. Tambahkan melalui Backoffice CMS.
+        </p>
+      </div>
+    );
+  }
+
+  const projectTabs = projects.map((p) => ({
     id: p.id,
     label: p.shortName,
   }));
@@ -72,52 +83,68 @@ export default function ProjectsApp({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="p-3.5 md:p-4 space-y-4"
+              className="max-w-6xl mx-auto w-full p-3.5 @3xl:p-5 space-y-4 @4xl:space-y-5"
             >
-              {/* Full-Width Showcase Image Frame (Grasio style) */}
-              <div
-                className={`group relative rounded-[10px] overflow-hidden border ${
-                  isDark
-                    ? "bg-[#0F1014] border-white/[0.08]"
-                    : "bg-white border-black/[0.06]"
-                }`}
-              >
-                <div className="aspect-[16/9] w-full overflow-hidden flex items-center justify-center bg-[#F4F6FA]">
-                  <img
-                    src={activeProject.image}
-                    alt={activeProject.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(true)}
-                  aria-label="Enlarge project preview"
-                  className="os-focus absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium bg-black/68 hover:bg-black/85 text-white backdrop-blur-md transition-colors cursor-pointer"
-                >
-                  <Maximize2 size={12} />
-                  <span>Enlarge</span>
-                </button>
-              </div>
-
-              {/* Grasio-Style Summary Banner Card */}
-              <div
-                className={`rounded-[10px] p-4 space-y-2 border ${
-                  isDark
-                    ? "bg-[#1E1F26] border-white/[0.07]"
-                    : "bg-[#EAEAEF]/85 border-black/[0.05]"
-                }`}
-              >
-                <h2 className="text-[16px] md:text-[17px] font-bold tracking-[-0.02em]">
-                  {activeProject.title}
-                </h2>
-                <p
-                  className={`text-[13px] leading-relaxed ${
-                    isDark ? "text-slate-300" : "text-[#3A3A3C]"
+              {/* Showcase Image + Summary Banner (side-by-side when maximized!) */}
+              <div className="grid grid-cols-1 @5xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-4 items-stretch">
+                {/* Full-Width Showcase Image Frame (Grasio style) */}
+                <div
+                  className={`group relative rounded-[10px] overflow-hidden border ${
+                    isDark
+                      ? "bg-[#0F1014] border-white/[0.08]"
+                      : "bg-white border-black/[0.06]"
                   }`}
                 >
-                  {activeProject.overview}
-                </p>
+                  <div className="aspect-[16/9] max-h-[420px] w-full h-full overflow-hidden flex items-center justify-center bg-[#F4F6FA]">
+                    <img
+                      src={activeProject.image}
+                      alt={activeProject.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="Enlarge project preview"
+                    className="os-focus absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] text-[11.5px] font-medium bg-black/68 hover:bg-black/85 text-white backdrop-blur-md transition-colors cursor-pointer"
+                  >
+                    <Maximize2 size={12} />
+                    <span>Enlarge</span>
+                  </button>
+                </div>
+
+                {/* Grasio-Style Summary Banner Card */}
+                <div
+                  className={`rounded-[10px] p-4 @4xl:p-5 flex flex-col justify-center space-y-2.5 border ${
+                    isDark
+                      ? "bg-[#1E1F26] border-white/[0.07]"
+                      : "bg-[#EAEAEF]/85 border-black/[0.05]"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                      isDark
+                        ? "bg-white/[0.08] text-slate-200"
+                        : "bg-white/80 text-[#3A3A3C]"
+                    }`}
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: activeProject.accent }}
+                    />
+                    {activeProject.category} · {activeProject.year}
+                  </span>
+                  <h2 className="text-[16px] @3xl:text-[18px] @5xl:text-[21px] font-bold tracking-[-0.02em] leading-snug">
+                    {activeProject.title}
+                  </h2>
+                  <p
+                    className={`text-[13px] @4xl:text-[13.5px] leading-relaxed ${
+                      isDark ? "text-slate-300" : "text-[#3A3A3C]"
+                    }`}
+                  >
+                    {activeProject.overview}
+                  </p>
+                </div>
               </div>
 
               {/* Grasio-Style PROJECT INFORMATION Strip */}
@@ -135,7 +162,7 @@ export default function ProjectsApp({
                 >
                   Project Information
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12.5px]">
+                <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-3 text-[12.5px]">
                   <div>
                     <span className="block text-[11px] opacity-60">Client</span>
                     <span className="font-semibold">{activeProject.client}</span>
@@ -207,7 +234,7 @@ export default function ProjectsApp({
               </div>
 
               {/* Case Study Narrative Cards (Approach / Vision / Challenges / Solution) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4 gap-3">
                 {[
                   { label: "APPROACH", text: activeProject.approach },
                   { label: "VISION", text: activeProject.vision },
@@ -255,7 +282,7 @@ export default function ProjectsApp({
                 >
                   Key Features
                 </p>
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-2.5">
                   {activeProject.features.map((feat) => (
                     <div key={feat.title} className="flex items-start gap-2.5">
                       <CheckCircle2

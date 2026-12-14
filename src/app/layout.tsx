@@ -34,7 +34,7 @@ export default function RootLayout({
       data-theme="light"
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased overflow-hidden select-none">
+      <body className="font-sans antialiased">
         {children}
       </body>
     </html>

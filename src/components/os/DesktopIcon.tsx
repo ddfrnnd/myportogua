@@ -5,8 +5,9 @@ import { motion } from "framer-motion";
 import { DesktopItemConfig, ThemeMode } from "@/types/os";
 import {
   AboutProfileIcon,
-  MusicAppIcon,
+  GitHubAppIcon,
   PhotosGalleryIcon,
+  SpotifyAppIcon,
   TerminalAppIcon,
 } from "./MacIcons";
 
@@ -69,7 +70,9 @@ export default function DesktopIcon({
       case "terminal":
         return <TerminalAppIcon />;
       case "music":
-        return <MusicAppIcon />;
+        return <SpotifyAppIcon />;
+      case "github":
+        return <GitHubAppIcon />;
       case "gallery":
         return <PhotosGalleryIcon />;
       default:
@@ -102,7 +105,7 @@ export default function DesktopIcon({
         pointerDownPos.current = null;
       }}
       whileHover={{ scale: 1.05, y: -2 }}
-      whileDrag={{ scale: 1.07, zIndex: 120 }}
+      whileDrag={{ scale: 1.07, zIndex: 35 }}
       transition={{ type: "spring", stiffness: 420, damping: 28 }}
       style={{
         left: `${item.xPct}%`,
@@ -146,9 +149,13 @@ export default function DesktopIcon({
           <ResumeDocumentThumbnail />
         </div>
       ) : (
-        /* Authentic macOS / iOS glossy squircle app icon */
+        /* Authentic macOS / iOS glossy app icon */
         <div
-          className={`w-[62px] h-[62px] rounded-[15px] transition-all duration-200 ${
+          className={`w-[62px] h-[62px] ${
+            item.iconKey === "music" || item.iconKey === "github"
+              ? "rounded-full"
+              : "rounded-[15px]"
+          } transition-all duration-200 ${
             isSelected
               ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_28px_rgba(0,0,0,0.35)]"
               : isDark

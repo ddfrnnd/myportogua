@@ -7,6 +7,7 @@
 }
 
 :root {
+  color-scheme: light;
   --os-accent: #007aff;
   --os-accent-soft: rgba(0, 122, 255, 0.12);
   --os-selection-bg: rgba(0, 122, 255, 0.22);
@@ -16,6 +17,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --os-accent: #0a84ff;
   --os-accent-soft: rgba(10, 132, 255, 0.18);
   --os-selection-bg: rgba(10, 132, 255, 0.35);
@@ -145,6 +147,40 @@ body {
   );
 }
 
+/* Transparent cutout mask: smoothly feathers cropped outer sleeves & bottom hem */
+.grasio-cutout-mask {
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 1) 15%,
+      rgba(0, 0, 0, 1) 85%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 74%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0) 0%,
+      rgba(0, 0, 0, 1) 15%,
+      rgba(0, 0, 0, 1) 85%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 74%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  mask-composite: intersect;
+}
+
 /* Seamless horizontal logo marquee with edge fade & pause-on-hover */
 .bf-marquee-fade {
   -webkit-mask-image: linear-gradient(
@@ -180,8 +216,120 @@ body {
   }
 }
 
+/* macOS Liquid Aurora Wallpaper GPU-composited organic motion */
+@keyframes aurora-drift-1 {
+  0% {
+    transform: translate3d(-16%, -12%, 0) scale(0.96) rotate(-22deg);
+  }
+  33% {
+    transform: translate3d(14%, 6%, 0) scale(1.14) rotate(8deg);
+  }
+  66% {
+    transform: translate3d(4%, 16%, 0) scale(1.04) rotate(-8deg);
+  }
+  100% {
+    transform: translate3d(-14%, 10%, 0) scale(1.08) rotate(-26deg);
+  }
+}
+
+@keyframes aurora-drift-2 {
+  0% {
+    transform: translate3d(16%, 12%, 0) scale(1.06) rotate(20deg);
+  }
+  33% {
+    transform: translate3d(-12%, -8%, 0) scale(0.94) rotate(-10deg);
+  }
+  66% {
+    transform: translate3d(-18%, 10%, 0) scale(1.12) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(12%, -14%, 0) scale(1.02) rotate(26deg);
+  }
+}
+
+@keyframes aurora-drift-3 {
+  0% {
+    transform: translate3d(-14%, 10%, 0) scale(0.95) rotate(-14deg);
+  }
+  50% {
+    transform: translate3d(18%, -12%, 0) scale(1.18) rotate(16deg);
+  }
+  100% {
+    transform: translate3d(-10%, -14%, 0) scale(1.02) rotate(-6deg);
+  }
+}
+
+@keyframes aurora-wave-flow {
+  0% {
+    transform: translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0%, 0);
+  }
+}
+
+@keyframes aurora-wave-flow-reverse {
+  0% {
+    transform: translate3d(-50%, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes aurora-mote-float {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(18px, -28px, 0) scale(1.18);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(-12px, -54px, 0) scale(0.9);
+    opacity: 0.2;
+  }
+}
+
+.aurora-blob-1 {
+  animation: aurora-drift-1 11s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.aurora-blob-2 {
+  animation: aurora-drift-2 13.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.aurora-blob-3 {
+  animation: aurora-drift-3 9.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.aurora-wave-track {
+  animation: aurora-wave-flow 16s linear infinite;
+  will-change: transform;
+}
+
+.aurora-wave-track-reverse {
+  animation: aurora-wave-flow-reverse 22s linear infinite;
+  will-change: transform;
+}
+
+.aurora-mote {
+  animation: aurora-mote-float 9s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bf-marquee-track {
+  .bf-marquee-track,
+  .aurora-blob-1,
+  .aurora-blob-2,
+  .aurora-blob-3,
+  .aurora-wave-track,
+  .aurora-wave-track-reverse,
+  .aurora-mote {
     animation: none;
   }
   *,

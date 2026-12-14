@@ -2,12 +2,7 @@
 
 import React, { useState } from "react";
 import { Check, Copy, ExternalLink, MapPin } from "lucide-react";
-import {
-  PROFILE,
-  PROJECTS,
-  SOCIAL_CHANNELS,
-  STACK_TOOLS,
-} from "@/data/portfolio";
+import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
 import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -19,21 +14,24 @@ interface ResumeAppProps {
 type NoteSectionId = "cv" | "experience" | "education" | "stack";
 
 export default function ResumeApp({ theme }: ResumeAppProps) {
+  const { profile, projects, socialChannels, stackTools } = usePortfolio();
   const [selectedNote, setSelectedNote] = useState<NoteSectionId>("cv");
   const [copied, setCopied] = useState(false);
   const isDark = theme === "dark";
 
   const copySummary = async () => {
+    const topExp = profile.experience[0];
+    const topEdu = profile.education[0];
     const summary = [
-      `${PROFILE.name} — ${PROFILE.role}`,
-      `Location: ${PROFILE.location}`,
-      `Status: ${PROFILE.availability}`,
+      `${profile.name} — ${profile.role}`,
+      `Location: ${profile.location}`,
+      `Status: ${profile.availability}`,
       "",
-      `Experience: Freelance Web Developer (2025 - Present)`,
-      `Education: Bachelor of Informatics Engineering — Harkat Negeri University`,
-      `Core Stack: ${STACK_TOOLS.map((t) => t.name).join(", ")}`,
-      `LinkedIn: ${PROFILE.socials.linkedin}`,
-      `Dribbble: ${PROFILE.socials.dribbble}`,
+      ...(topExp ? [`Experience: ${topExp.role} (${topExp.period})`] : []),
+      ...(topEdu ? [`Education: ${topEdu.degree} — ${topEdu.institution}`] : []),
+      `Core Stack: ${stackTools.map((t) => t.name).join(", ")}`,
+      `LinkedIn: ${profile.socials.linkedin}`,
+      `Dribbble: ${profile.socials.dribbble}`,
     ].join("\n");
 
     try {
@@ -64,13 +62,13 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
       {/* Inset Rounded Resume Sheet */}
       <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-5 md:p-6 ${
+          className={`flex-1 min-h-0 rounded-[12px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F8F8F9] border-black/[0.06]"
           }`}
         >
-          <div className="max-w-2xl space-y-5">
+          <div className="max-w-5xl mx-auto w-full space-y-5">
             {selectedNote === "cv" && (
               <div className="space-y-4">
                 <div className="space-y-1">
@@ -79,20 +77,20 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                       isDark ? "text-slate-400" : "text-[#636366]"
                     }`}
                   >
-                    Updated December 2026 · {PROFILE.location}
+                    Updated 2026 · {profile.location}
                   </p>
                   <h2 className="text-[22px] font-bold tracking-[-0.02em]">
-                    {PROFILE.name}
+                    {profile.name}
                   </h2>
                   <p className="text-[13.5px] font-semibold text-[#007AFF]">
-                    {PROFILE.role}
+                    {profile.role}
                   </p>
                   <p
                     className={`inline-flex items-center gap-1.5 text-[12px] ${
                       isDark ? "text-slate-400" : "text-[#636366]"
                     }`}
                   >
-                    <MapPin size={12} /> {PROFILE.location} · {PROFILE.availability}
+                    <MapPin size={12} /> {profile.location} · {profile.availability}
                   </p>
                 </div>
 
@@ -101,10 +99,10 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                     isDark ? "text-slate-300" : "text-[#3A3A3C]"
                   }`}
                 >
-                  {PROFILE.bio}
+                  {profile.bio}
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-1 @xl:grid-cols-2 gap-3 @4xl:gap-4 pt-1">
                   <div
                     className={`p-4 rounded-[10px] border space-y-2 ${
                       isDark
@@ -116,7 +114,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                       Core Strengths
                     </h3>
                     <ul className="space-y-1.5 text-[12.5px]">
-                      {PROFILE.disciplines.map((d) => (
+                      {profile.disciplines.map((d) => (
                         <li key={d} className="flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#007AFF]" />
                           <span>{d}</span>
@@ -136,7 +134,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                       Verified Profiles
                     </h3>
                     <div className="space-y-2 text-[12.5px]">
-                      {SOCIAL_CHANNELS.map((link) => (
+                      {socialChannels.map((link) => (
                         <a
                           key={link.id}
                           href={link.href}
@@ -170,10 +168,11 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                 <h2 className="text-[18px] font-bold tracking-[-0.02em]">
                   Experience &amp; Shipped Work
                 </h2>
+                <div className="grid grid-cols-1 @4xl:grid-cols-2 gap-4 items-start">
                 <div className="space-y-3">
-                  {PROFILE.experience.map((exp) => (
+                  {profile.experience.map((exp, idx) => (
                     <div
-                      key={exp.role}
+                      key={`${exp.role}-${idx}`}
                       className={`p-4 rounded-[10px] border space-y-1.5 ${
                         isDark
                           ? "bg-[#1C1D24] border-white/[0.07]"
@@ -221,7 +220,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                     Selected Case Studies
                   </h3>
                   <div className="divide-y divide-current/10">
-                    {PROJECTS.map((p) => (
+                    {projects.map((p) => (
                       <div
                         key={p.id}
                         className="py-2.5 flex items-center justify-between gap-3 text-[12.5px]"
@@ -243,6 +242,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                     ))}
                   </div>
                 </div>
+                </div>
               </div>
             )}
 
@@ -251,10 +251,10 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                 <h2 className="text-[18px] font-bold tracking-[-0.02em]">
                   Education
                 </h2>
-                <div className="space-y-3">
-                  {PROFILE.education.map((edu) => (
+                <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-3">
+                  {profile.education.map((edu, idx) => (
                     <div
-                      key={edu.institution}
+                      key={`${edu.institution}-${idx}`}
                       className={`p-4 rounded-[10px] border space-y-1.5 ${
                         isDark
                           ? "bg-[#1C1D24] border-white/[0.07]"
@@ -301,12 +301,12 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                     isDark ? "text-slate-300" : "text-[#48484A]"
                   }`}
                 >
-                  {PROFILE.stackSummary}
+                  {profile.stackSummary}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {STACK_TOOLS.map((tool) => (
+                <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4 gap-2.5">
+                  {stackTools.map((tool, idx) => (
                     <div
-                      key={tool.name}
+                      key={`${tool.name}-${idx}`}
                       className={`p-3 rounded-[10px] border flex items-center justify-between gap-2 ${
                         isDark
                           ? "bg-[#1C1D24] border-white/[0.07]"
@@ -372,7 +372,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
             )}
           </button>
           <a
-            href={PROFILE.socials.linkedin}
+            href={profile.socials.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className={macButtonClass("primary", theme)}
