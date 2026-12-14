@@ -19,12 +19,33 @@ const jetbrainsMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ddfrnnd.cv"),
+  alternates: {
+    canonical: "/",
+  },
   applicationName: "Dede Fernanda",
   title: "Dede Fernanda — Portfolio",
   description:
     "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer & Flutter Developer crafting intuitive mobile apps, design systems, and web products.",
+  keywords: [
+    "Dede Fernanda",
+    "ddfrnnd",
+    "Dede Fernanda Portfolio",
+    "UI/UX Designer",
+    "Flutter Developer",
+    "Product Designer Indonesia",
+  ],
   authors: [{ name: "Dede Fernanda", url: "https://ddfrnnd.cv" }],
   creator: "Dede Fernanda",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     url: "https://ddfrnnd.cv",
