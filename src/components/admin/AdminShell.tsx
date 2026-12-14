@@ -270,7 +270,7 @@ export default function AdminShell({
               isDark ? "text-slate-400" : "text-[#636366]"
             }`}
           >
-            DedeOS Backoffice
+            Portfolio Admin
           </p>
         </div>
       </div>

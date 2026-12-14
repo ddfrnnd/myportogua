@@ -153,7 +153,7 @@ export default function MenuBar({
                   }`}
                 >
                   <Sparkles size={13} />
-                  <span>About DedeOS</span>
+                  <span>About Me</span>
                 </button>
                 <button
                   type="button"
@@ -164,7 +164,7 @@ export default function MenuBar({
                   className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left text-[12px] cursor-pointer transition-colors hover:bg-blue-600 hover:text-white"
                 >
                   <LayoutGrid size={13} />
-                  <span>Open Projects Finder</span>
+                  <span>View Projects</span>
                 </button>
 
                 <div

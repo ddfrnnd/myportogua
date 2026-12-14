@@ -95,7 +95,7 @@ export default function AdminLogin({
                 {ownerName}
               </h1>
               <p className="text-[12.5px] text-[#636366] mt-0.5">
-                DedeOS Backoffice CMS
+                Portfolio Admin
               </p>
             </div>
           </div>

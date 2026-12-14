@@ -358,7 +358,7 @@ export default function InboxPanel({
               const isBusy = busyId === msg.id;
               const isConfirmingDelete = confirmDeleteId === msg.id;
               const replyHref = `mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent(
-                `Re: ${msg.scope} — DedeOS Portfolio`
+                `Re: ${msg.scope} — Dede Fernanda Portfolio`
               )}`;
 
               return (

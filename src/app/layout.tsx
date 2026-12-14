@@ -17,9 +17,27 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Dede Fernanda — macOS Interactive Portfolio",
+  metadataBase: new URL("https://ddfrnnd.cv"),
+  applicationName: "Dede Fernanda",
+  title: "Dede Fernanda — Portfolio",
   description:
-    "Interactive macOS-inspired portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer & Flutter Developer based in Brebes, Indonesia.",
+    "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer & Flutter Developer crafting intuitive mobile apps, design systems, and web products.",
+  authors: [{ name: "Dede Fernanda", url: "https://ddfrnnd.cv" }],
+  creator: "Dede Fernanda",
+  openGraph: {
+    type: "website",
+    url: "https://ddfrnnd.cv",
+    siteName: "Dede Fernanda",
+    title: "Dede Fernanda — Portfolio",
+    description:
+      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer & Flutter Developer crafting intuitive mobile apps, design systems, and web products.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Dede Fernanda — Portfolio",
+    description:
+      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer & Flutter Developer.",
+  },
 };
 
 export default function RootLayout({

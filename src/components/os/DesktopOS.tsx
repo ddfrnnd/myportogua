@@ -494,7 +494,7 @@ export default function DesktopOS() {
             }
           }}
           className="hidden md:block relative w-full h-full pt-8 pb-24"
-          aria-label="Interactive Portfolio Desktop"
+          aria-label={`${profile.name} Portfolio`}
         >
           {/* Curated Draggable Desktop Icons & Project Previews */}
           {resolvedDesktopItems.map((item) => (
@@ -597,7 +597,7 @@ export default function DesktopOS() {
           }`}
         >
           <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>DedeOS · 2026</span>
+          <span>{profile.name} · Portfolio</span>
         </button>
       </div>
 

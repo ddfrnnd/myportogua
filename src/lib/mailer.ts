@@ -47,7 +47,7 @@ function buildEmailContent(input: ContactNotificationInput) {
   const safeName = sanitizeHeaderValue(input.name);
   const safeScope = sanitizeHeaderValue(input.scope || "General Inquiry");
   const safeEmail = sanitizeHeaderValue(input.email);
-  const subject = `[DedeOS Portfolio] ${safeScope} — dari ${safeName}`;
+  const subject = `[Portfolio] ${safeScope} — dari ${safeName}`;
 
   const timestamp = new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
@@ -56,7 +56,7 @@ function buildEmailContent(input: ContactNotificationInput) {
   }).format(new Date());
 
   const text = [
-    `Pesan baru masuk dari DedeOS Portfolio`,
+    `Pesan baru masuk dari Portfolio Dede Fernanda`,
     ``,
     `Nama    : ${safeName}`,
     `Email   : ${safeEmail}`,
@@ -81,7 +81,7 @@ function buildEmailContent(input: ContactNotificationInput) {
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e5e5ea;overflow:hidden;">
       <tr>
         <td style="padding:20px 24px;background:#1d1d1f;color:#ffffff;">
-          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#a1a1aa;font-weight:600;">DedeOS Portfolio · Mail Me</div>
+          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#a1a1aa;font-weight:600;">Dede Fernanda · Portfolio</div>
           <div style="font-size:18px;font-weight:700;margin-top:4px;">Pesan Baru dari ${escapeHtml(safeName)}</div>
         </td>
       </tr>
@@ -147,7 +147,7 @@ export async function sendContactNotification(
     const apiKey = process.env.RESEND_API_KEY!.trim();
     const from =
       process.env.CONTACT_FROM_EMAIL?.trim() ||
-      "DedeOS Portfolio <onboarding@resend.dev>";
+      "Dede Fernanda Portfolio <onboarding@resend.dev>";
 
     try {
       const res = await fetch("https://api.resend.com/emails", {
@@ -205,7 +205,7 @@ export async function sendContactNotification(
       ? process.env.SMTP_SECURE.trim().toLowerCase() === "true"
       : port === 465;
   const from =
-    process.env.CONTACT_FROM_EMAIL?.trim() || `DedeOS Portfolio <${user}>`;
+    process.env.CONTACT_FROM_EMAIL?.trim() || `Dede Fernanda Portfolio <${user}>`;
 
   try {
     const transporter = nodemailer.createTransport({

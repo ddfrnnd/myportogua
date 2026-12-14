@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Backoffice CMS — DedeOS",
+  title: "Admin — Dede Fernanda",
   description: "Kelola konten portofolio Dede Fernanda secara langsung.",
   robots: {
     index: false,

@@ -82,7 +82,7 @@ export default function TerminalApp({
       case "help":
       case "/doctor":
         output = [
-          "DedeOS Skill & Command Reference:",
+          `${profile.name} — Portfolio Commands:`,
           "  whoami        — Profile summary & availability",
           `  projects      — List all ${projects.length} featured works`,
           `  stack         — List ${stackTools.length} design & engineering tools`,
@@ -169,9 +169,9 @@ export default function TerminalApp({
       case "neofetch":
         output = [
           "  ____  ____   ___  ____    ",
-          ` |  _ \\|  _ \\ / _ \\/ ___|   user@${profile.shortName}-os`,
+          ` |  _ \\|  _ \\ / _ \\/ ___|   visitor@${profile.shortName}.cv`,
           " | | | | | | | | | \\___ \\   ---------------",
-          " | |_| | |_| | |_| |___) |  OS      : DedeOS 2.6 (macOS Edition)",
+          " | |_| | |_| | |_| |___) |  Site    : ddfrnnd.cv — Portfolio",
           ` |____/|____/ \\___/|____/   Host    : ${profile.location}`,
           "                            Design  : Figma + Framer",
           "                            Mobile  : Flutter + Dart",
