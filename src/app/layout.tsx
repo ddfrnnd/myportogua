@@ -14,6 +14,7 @@ const jetbrainsMono = localFont({
   weight: "400 600",
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

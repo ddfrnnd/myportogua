@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import React, { useEffect, useRef } from "react";
 import { ThemeMode } from "@/types/os";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
@@ -15,39 +14,55 @@ const STATIC_GRAIN_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 /**
  * Grasio Justin–inspired Studio Editorial Portrait Wallpaper.
- * GPU-lightweight compositing: smooth radial gradients (no giant blur filters),
- * static tiled grain, and subtle spring cursor parallax on the portrait layer.
+ * Zero framer-motion dependency: pure CSS gradients + native rAF desktop cursor parallax
+ * that automatically sleeps when settled (and never attaches on mobile touch screens).
  */
 export default function GrasioPortraitWallpaper({
   portrait,
   theme,
 }: GrasioPortraitWallpaperProps) {
   const isDark = theme === "dark";
-
-  // Zero-rerender spring cursor tracking for subtle Apple Depth / studio parallax
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const smoothX = useSpring(rawX, { stiffness: 65, damping: 28, mass: 1.1 });
-  const smoothY = useSpring(rawY, { stiffness: 65, damping: 28, mass: 1.1 });
-
-  const portraitX = useTransform(smoothX, [-1, 1], [-10, 10]);
-  const portraitY = useTransform(smoothY, [-1, 1], [-6, 6]);
+  const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
     if (reduced.matches || !finePointer.matches) return;
 
+    let targetX = 0;
+    let targetY = 0;
+    let currX = 0;
+    let currY = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      rafId = 0;
+      currX += (targetX - currX) * 0.1;
+      currY += (targetY - currY) * 0.1;
+      if (layerRef.current) {
+        layerRef.current.style.transform = `translate3d(${currX.toFixed(2)}px, ${currY.toFixed(2)}px, 0)`;
+      }
+      if (Math.abs(targetX - currX) > 0.08 || Math.abs(targetY - currY) > 0.08) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const wake = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
-      rawX.set((e.clientX / w) * 2 - 1);
-      rawY.set((e.clientY / h) * 2 - 1);
+      targetX = ((e.clientX / w) * 2 - 1) * 10;
+      targetY = ((e.clientY / h) * 2 - 1) * 6;
+      wake();
     };
 
     const onPointerLeave = () => {
-      rawX.set(0);
-      rawY.set(0);
+      targetX = 0;
+      targetY = 0;
+      wake();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -55,8 +70,9 @@ export default function GrasioPortraitWallpaper({
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
+      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [rawX, rawY]);
+  }, []);
 
   return (
     <div
@@ -84,9 +100,9 @@ export default function GrasioPortraitWallpaper({
         }}
       />
 
-      {/* 2. Centered Transparent Cutout Portrait (Dreamy Grasio Out-of-Focus Silhouette) */}
-      <motion.div
-        style={{ x: portraitX, y: portraitY }}
+      {/* 2. Centered Transparent Cutout Portrait (Dreamy Grasio Out-of-Focus Silhouette — LCP Hero) */}
+      <div
+        ref={layerRef}
         className="absolute inset-0 flex items-end justify-center will-change-transform"
       >
         <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] grasio-cutout-mask flex items-end justify-center">
@@ -94,8 +110,9 @@ export default function GrasioPortraitWallpaper({
             src={portrait}
             alt=""
             priority
-            quality={75}
-            sizes="(max-width: 768px) 66vw, 48vw"
+            fetchPriority="high"
+            quality={68}
+            sizes="(max-width: 768px) 360px, 420px"
             className={`object-contain object-bottom transition-[filter,opacity] duration-500 ${
               isDark
                 ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
@@ -104,7 +121,7 @@ export default function GrasioPortraitWallpaper({
             draggable={false}
           />
         </div>
-      </motion.div>
+      </div>
 
       {/* 3. Subtle Outer Studio Vignette */}
       <div

@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence } from "framer-motion";
 import { Folder } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import {
@@ -15,14 +14,17 @@ import {
   WindowState,
 } from "@/types/os";
 import MenuBar from "./MenuBar";
-import NotificationBanner from "./NotificationBanner";
 import DesktopIcon from "./DesktopIcon";
-import MacDock from "./MacDock";
-import OSWindow from "./OSWindow";
-import PixelCat from "./PixelCat";
 import MobileOS from "./MobileOS";
 import GrasioPortraitWallpaper from "./GrasioPortraitWallpaper";
 import { GitHubAppIcon, SpotifyAppIcon } from "./MacIcons";
+
+const NotificationBanner = dynamic(() => import("./NotificationBanner"), {
+  ssr: false,
+});
+const MacDock = dynamic(() => import("./MacDock"), { ssr: false });
+const PixelCat = dynamic(() => import("./PixelCat"), { ssr: false });
+const OSWindow = dynamic(() => import("./OSWindow"), { ssr: false });
 
 function AppWindowFallback() {
   return (
@@ -516,13 +518,15 @@ export default function DesktopOS() {
         </p>
       </div>
 
-      {/* Top-Right macOS Availability Notification Banner */}
-      <NotificationBanner
-        theme={theme}
-        visible={notifVisible}
-        onOpenContact={() => openApp("contact")}
-        onDismiss={() => setNotifVisible(false)}
-      />
+      {/* Top-Right Availability Notification Banner (desktop only) */}
+      {isDesktop && (
+        <NotificationBanner
+          theme={theme}
+          visible={notifVisible}
+          onOpenContact={() => openApp("contact")}
+          onDismiss={() => setNotifVisible(false)}
+        />
+      )}
 
       {/* DESKTOP CANVAS (md+) — SSR-rendered for instant desktop paint, unmounted on mobile after hydration */}
       {showDesktopShell && (
@@ -554,48 +558,46 @@ export default function DesktopOS() {
           ))}
 
           {/* Floating Multi-Window Layer */}
-          <AnimatePresence>
-            {(Object.values(windows) as WindowState[])
-              .filter((w) => w.isOpen)
-              .map((win) => (
-                <OSWindow
-                  key={win.id}
-                  win={win}
-                  theme={theme}
-                  isFocused={focusedWindow === win.id}
-                  dragConstraints={desktopRef}
-                  titleIcon={
-                    win.id === "terminal" ? (
-                      <Folder
-                        size={15}
-                        className="text-[#38BDF8] fill-[#38BDF8]"
-                      />
-                    ) : win.id === "music" ? (
-                      <SpotifyAppIcon className="w-4 h-4" />
-                    ) : win.id === "github" ? (
-                      <GitHubAppIcon className="w-4 h-4" />
-                    ) : undefined
-                  }
-                  headerTitle={
-                    win.id === "projects" && activeProject ? (
-                      <span
-                        className={`text-[13px] font-semibold truncate tracking-[-0.015em] ${
-                          isDark ? "text-[#F5F5F7]" : "text-[#1D1D1F]"
-                        }`}
-                      >
-                        {activeProject.title}
-                      </span>
-                    ) : undefined
-                  }
-                  onFocus={() => focusWindow(win.id)}
-                  onClose={() => closeWindow(win.id)}
-                  onMinimize={() => minimizeWindow(win.id)}
-                  onToggleMaximize={() => toggleMaximizeWindow(win.id)}
-                >
-                  {renderWindowContent(win.id)}
-                </OSWindow>
-              ))}
-          </AnimatePresence>
+          {(Object.values(windows) as WindowState[])
+            .filter((w) => w.isOpen)
+            .map((win) => (
+              <OSWindow
+                key={win.id}
+                win={win}
+                theme={theme}
+                isFocused={focusedWindow === win.id}
+                dragConstraints={desktopRef}
+                titleIcon={
+                  win.id === "terminal" ? (
+                    <Folder
+                      size={15}
+                      className="text-[#38BDF8] fill-[#38BDF8]"
+                    />
+                  ) : win.id === "music" ? (
+                    <SpotifyAppIcon className="w-4 h-4" />
+                  ) : win.id === "github" ? (
+                    <GitHubAppIcon className="w-4 h-4" />
+                  ) : undefined
+                }
+                headerTitle={
+                  win.id === "projects" && activeProject ? (
+                    <span
+                      className={`text-[13px] font-semibold truncate tracking-[-0.015em] ${
+                        isDark ? "text-[#F5F5F7]" : "text-[#1D1D1F]"
+                      }`}
+                    >
+                      {activeProject.title}
+                    </span>
+                  ) : undefined
+                }
+                onFocus={() => focusWindow(win.id)}
+                onClose={() => closeWindow(win.id)}
+                onMinimize={() => minimizeWindow(win.id)}
+                onToggleMaximize={() => toggleMaximizeWindow(win.id)}
+              >
+                {renderWindowContent(win.id)}
+              </OSWindow>
+            ))}
         </main>
       )}
 

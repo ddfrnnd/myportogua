@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   Dribbble,
   Instagram,
@@ -128,15 +127,10 @@ export default function MenuBar({
             </span>
           </button>
 
-          <AnimatePresence>
-            {menuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                transition={{ duration: 0.14 }}
-                role="menu"
-                className={`absolute left-0 top-full mt-1.5 w-56 rounded-xl p-1.5 backdrop-blur-2xl border shadow-2xl ${
+          {menuOpen && (
+            <div
+              role="menu"
+              className={`absolute left-0 top-full mt-1.5 w-56 rounded-xl p-1.5 backdrop-blur-2xl border shadow-2xl ${
                   isDark
                     ? "bg-[#171921]/95 border-white/14 text-slate-100"
                     : "bg-white/95 border-slate-900/12 text-slate-800"
@@ -243,9 +237,8 @@ export default function MenuBar({
                   <SlidersHorizontal size={13} />
                   <span>Backoffice CMS</span>
                 </Link>
-              </motion.div>
-            )}
-          </AnimatePresence>
+            </div>
+          )}
         </div>
 
         <nav

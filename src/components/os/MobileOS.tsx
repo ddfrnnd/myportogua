@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, Moon, Sun } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode, WindowId } from "@/types/os";
@@ -181,7 +180,7 @@ export default function MobileOS({
                 <OptimizedImage
                   src={project.image}
                   alt={project.title}
-                  priority={idx < 2}
+                  eager={idx < 2}
                   sizes="(max-width: 768px) 46vw, 200px"
                   className="object-cover"
                 />
@@ -246,45 +245,41 @@ export default function MobileOS({
       </div>
 
       {/* Full-Screen iOS App Sheet when an app is open */}
-      <AnimatePresence>
-        {activeApp && (
-          <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 360, damping: 34 }}
-            className={`fixed inset-0 top-8 z-[890] flex flex-col rounded-t-2xl overflow-hidden shadow-2xl border-t ${
+      {activeApp && (
+        <div
+          role="dialog"
+          aria-label={activeAppTitle}
+          className={`fixed inset-0 top-8 z-[890] flex flex-col rounded-t-2xl overflow-hidden shadow-2xl border-t ${
+            isDark
+              ? "bg-[#15171E] text-slate-100 border-white/12"
+              : "bg-white text-slate-900 border-slate-900/12"
+          }`}
+        >
+          <div
+            className={`h-12 px-3 flex items-center justify-between border-b flex-shrink-0 ${
               isDark
-                ? "bg-[#15171E] text-slate-100 border-white/12"
-                : "bg-white text-slate-900 border-slate-900/12"
+                ? "bg-[#1D202A] border-white/8"
+                : "bg-[#F5F6F8] border-slate-900/8"
             }`}
           >
-            <div
-              className={`h-12 px-3 flex items-center justify-between border-b flex-shrink-0 ${
-                isDark
-                  ? "bg-[#1D202A] border-white/8"
-                  : "bg-[#F5F6F8] border-slate-900/8"
-              }`}
+            <button
+              type="button"
+              onClick={onCloseApp}
+              className="os-focus inline-flex items-center gap-1 text-[13px] font-semibold text-blue-500 cursor-pointer px-1.5 py-1 rounded-md"
             >
-              <button
-                type="button"
-                onClick={onCloseApp}
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue-500 cursor-pointer px-1.5 py-1"
-              >
-                <ChevronLeft size={17} />
-                <span>Desktop</span>
-              </button>
-              <span className="text-[13px] font-bold truncate">
-                {activeAppTitle}
-              </span>
-              <span className="w-16" />
-            </div>
-            <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">
-              {renderAppContent(activeApp)}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <ChevronLeft size={17} aria-hidden="true" />
+              <span>Desktop</span>
+            </button>
+            <span className="text-[13px] font-bold truncate">
+              {activeAppTitle}
+            </span>
+            <span className="w-16" />
+          </div>
+          <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">
+            {renderAppContent(activeApp)}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

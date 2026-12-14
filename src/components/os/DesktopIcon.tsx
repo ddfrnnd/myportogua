@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 import { DesktopItemConfig, ThemeMode } from "@/types/os";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import {
@@ -22,7 +21,7 @@ interface DesktopIconProps {
   onActivate: () => void;
 }
 
-/** Grasio-style miniature macOS PDF resume paper preview */
+/** Grasio-style miniature PDF resume paper preview */
 function ResumeDocumentThumbnail() {
   return (
     <div className="w-[74px] h-[96px] rounded-[6px] bg-white p-2 flex flex-col justify-between text-left select-none overflow-hidden ring-1 ring-black/10 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.28)]">
@@ -60,9 +59,116 @@ export default function DesktopIcon({
   onSelect,
   onActivate,
 }: DesktopIconProps) {
-  const pointerDownPos = useRef<{ x: number; y: number } | null>(null);
-  const wasDragged = useRef(false);
+  const elRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef({ x: 0, y: 0 });
+  const dragStartRef = useRef<{
+    pointerId: number;
+    clientX: number;
+    clientY: number;
+    originX: number;
+    originY: number;
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+  } | null>(null);
+  const wasDraggedRef = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const isDark = theme === "dark";
+
+  // Reset dragged position whenever layoutKey increments (Reset Layout / viewport change)
+  useEffect(() => {
+    offsetRef.current = { x: 0, y: 0 };
+    if (elRef.current) {
+      elRef.current.style.transform = "";
+    }
+  }, [layoutKey]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    onSelect();
+    wasDraggedRef.current = false;
+
+    const el = elRef.current;
+    const container = dragConstraints.current;
+    let minX = -2000;
+    let maxX = 2000;
+    let minY = -2000;
+    let maxY = 2000;
+
+    if (el && container) {
+      const cRect = container.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const baseLeft = eRect.left - offsetRef.current.x;
+      const baseTop = eRect.top - offsetRef.current.y;
+      minX = cRect.left + 8 - baseLeft;
+      maxX = cRect.right - eRect.width - 8 - baseLeft;
+      minY = cRect.top + 8 - baseTop;
+      maxY = cRect.bottom - eRect.height - 8 - baseTop;
+    }
+
+    dragStartRef.current = {
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      originX: offsetRef.current.x,
+      originY: offsetRef.current.y,
+      minX,
+      maxX,
+      minY,
+      maxY,
+    };
+
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore pointer capture failure
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.clientX;
+    const dy = e.clientY - start.clientY;
+    if (!wasDraggedRef.current && Math.hypot(dx, dy) < 6) return;
+
+    if (!wasDraggedRef.current) {
+      wasDraggedRef.current = true;
+      setDragging(true);
+    }
+
+    const nextX = Math.min(start.maxX, Math.max(start.minX, start.originX + dx));
+    const nextY = Math.min(start.maxY, Math.max(start.minY, start.originY + dy));
+    offsetRef.current = { x: nextX, y: nextY };
+    if (elRef.current) {
+      elRef.current.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(1.06)`;
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStartRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    dragStartRef.current = null;
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+
+    if (wasDraggedRef.current) {
+      setDragging(false);
+      if (elRef.current) {
+        const { x, y } = offsetRef.current;
+        elRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+    } else {
+      onActivate();
+    }
+  };
 
   const renderAppIcon = () => {
     switch (item.iconKey) {
@@ -82,32 +188,12 @@ export default function DesktopIcon({
   };
 
   return (
-    <motion.div
-      key={`${item.id}-${layoutKey}`}
-      drag
-      dragConstraints={dragConstraints}
-      dragElastic={0.08}
-      dragMomentum={false}
-      onDragStart={() => {
-        wasDragged.current = true;
-      }}
-      onPointerDown={(e) => {
-        pointerDownPos.current = { x: e.clientX, y: e.clientY };
-        wasDragged.current = false;
-        onSelect();
-      }}
-      onPointerUp={(e) => {
-        if (!pointerDownPos.current) return;
-        const dx = Math.abs(e.clientX - pointerDownPos.current.x);
-        const dy = Math.abs(e.clientY - pointerDownPos.current.y);
-        if (dx < 6 && dy < 6 && !wasDragged.current) {
-          onActivate();
-        }
-        pointerDownPos.current = null;
-      }}
-      whileHover={{ scale: 1.05, y: -2 }}
-      whileDrag={{ scale: 1.07, zIndex: 35 }}
-      transition={{ type: "spring", stiffness: 420, damping: 28 }}
+    <div
+      ref={elRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       style={{
         left: `${item.xPct}%`,
         top: `${item.yPct}%`,
@@ -121,12 +207,16 @@ export default function DesktopIcon({
           onActivate();
         }
       }}
-      className="os-focus absolute flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group z-10 rounded-xl p-1.5"
+      className={`os-focus absolute flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group rounded-xl p-1.5 touch-none ${
+        dragging
+          ? "z-[35]"
+          : "z-10 transition-transform duration-150 hover:scale-[1.05] hover:-translate-y-0.5"
+      }`}
     >
       {item.kind === "project" && item.thumbnail ? (
-        /* Authentic Grasio-style macOS Preview desktop file thumbnail */
+        /* Authentic Grasio-style desktop file thumbnail */
         <div
-          className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white transition-all duration-200 ${
+          className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white transition-shadow duration-200 ${
             isSelected
               ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_30px_rgba(0,0,0,0.34)]"
               : isDark
@@ -144,20 +234,20 @@ export default function DesktopIcon({
         </div>
       ) : item.iconKey === "resume" ? (
         <div
-          className={`rounded-[7px] transition-all duration-200 ${
+          className={`rounded-[7px] transition-shadow duration-200 ${
             isSelected ? "ring-[2.5px] ring-[#007AFF]" : ""
           }`}
         >
           <ResumeDocumentThumbnail />
         </div>
       ) : (
-        /* Authentic macOS / iOS glossy app icon */
+        /* Glossy app icon */
         <div
           className={`w-[62px] h-[62px] ${
             item.iconKey === "music" || item.iconKey === "github"
               ? "rounded-full"
               : "rounded-[15px]"
-          } transition-all duration-200 ${
+          } transition-shadow duration-200 ${
             isSelected
               ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_28px_rgba(0,0,0,0.35)]"
               : isDark
@@ -169,7 +259,7 @@ export default function DesktopIcon({
         </div>
       )}
 
-      {/* High-legibility macOS Finder file label */}
+      {/* High-legibility Finder file label */}
       <span
         className={`px-2 py-0.5 rounded-[6px] text-[11.5px] font-semibold tracking-[-0.01em] leading-tight text-center max-w-[138px] truncate transition-colors ${
           isSelected
@@ -181,6 +271,6 @@ export default function DesktopIcon({
       >
         {item.label}
       </span>
-    </motion.div>
+    </div>
   );
 }

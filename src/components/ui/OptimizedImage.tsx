@@ -9,6 +9,8 @@ interface OptimizedImageProps {
   sizes: string;
   className?: string;
   priority?: boolean;
+  eager?: boolean;
+  fetchPriority?: "high" | "low" | "auto";
   draggable?: boolean;
   quality?: number;
 }
@@ -36,9 +38,13 @@ export default function OptimizedImage({
   sizes,
   className = "",
   priority = false,
+  eager = false,
+  fetchPriority,
   draggable = false,
   quality = 78,
 }: OptimizedImageProps) {
+  const resolvedFetchPriority = fetchPriority ?? (priority ? "high" : undefined);
+
   if (isNextOptimizable(src)) {
     return (
       <Image
@@ -48,6 +54,8 @@ export default function OptimizedImage({
         sizes={sizes}
         quality={quality}
         priority={priority}
+        loading={priority || eager ? "eager" : "lazy"}
+        fetchPriority={resolvedFetchPriority}
         draggable={draggable}
         className={className}
       />
@@ -59,7 +67,8 @@ export default function OptimizedImage({
     <img
       src={src}
       alt={alt}
-      loading={priority ? "eager" : "lazy"}
+      loading={priority || eager ? "eager" : "lazy"}
+      fetchPriority={resolvedFetchPriority}
       decoding="async"
       draggable={draggable}
       className={`w-full h-full ${className}`}
