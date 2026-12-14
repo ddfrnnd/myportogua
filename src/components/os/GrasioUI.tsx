@@ -44,7 +44,7 @@ export function GrasioTabBar<T extends string>({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelect(tab.id)}
-              className={`os-focus relative flex-1 min-w-[92px] px-3.5 py-1.5 rounded-full text-[12.5px] font-medium tracking-[-0.01em] transition-colors cursor-pointer whitespace-nowrap truncate ${
+              className={`os-focus relative flex-1 min-w-[92px] min-h-[34px] px-3.5 py-1.5 rounded-full text-[12.5px] font-medium tracking-[-0.01em] transition-[color,transform] duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap truncate ${
                 isActive
                   ? isDark
                     ? "text-white font-semibold"
@@ -97,9 +97,9 @@ export function macButtonClass(
 ): string {
   const isDark = theme === "dark";
   if (variant === "primary") {
-    return "os-focus inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-[8px] text-[13px] font-semibold tracking-[-0.01em] bg-[#007AFF] hover:bg-[#0069E0] active:bg-[#0058C4] text-white shadow-[0_1px_2px_rgba(0,122,255,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all cursor-pointer";
+    return "os-focus inline-flex items-center justify-center gap-1.5 px-4 min-h-[36px] py-1.5 rounded-[8px] text-[13px] font-semibold tracking-[-0.01em] bg-[#007AFF] hover:bg-[#0069E0] active:bg-[#0058C4] active:scale-[0.98] text-white shadow-[0_1px_2px_rgba(0,122,255,0.38),inset_0_1px_0_rgba(255,255,255,0.22)] transition-[background-color,transform] duration-150 cursor-pointer";
   }
   return isDark
-    ? "os-focus inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-[8px] text-[13px] font-medium tracking-[-0.01em] bg-[#2D2F38] hover:bg-[#383A46] active:bg-[#252730] text-slate-100 ring-1 ring-white/10 transition-all cursor-pointer"
-    : "os-focus inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-[8px] text-[13px] font-medium tracking-[-0.01em] bg-[#EAEAEF] hover:bg-[#DFDFE6] active:bg-[#D5D5DE] text-[#1D1D1F] transition-all cursor-pointer";
+    ? "os-focus inline-flex items-center justify-center gap-1.5 px-4 min-h-[36px] py-1.5 rounded-[8px] text-[13px] font-medium tracking-[-0.01em] bg-[#2D2F38] hover:bg-[#383A46] active:bg-[#252730] active:scale-[0.98] text-slate-100 ring-1 ring-white/10 transition-[background-color,transform] duration-150 cursor-pointer"
+    : "os-focus inline-flex items-center justify-center gap-1.5 px-4 min-h-[36px] py-1.5 rounded-[8px] text-[13px] font-medium tracking-[-0.01em] bg-[#EAEAEF] hover:bg-[#DFDFE6] active:bg-[#D5D5DE] active:scale-[0.98] text-[#1D1D1F] transition-[background-color,transform] duration-150 cursor-pointer";
 }

@@ -272,7 +272,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Pratama"
-                    className={`os-focus w-full px-3 py-2 rounded-[8px] text-[13px] border outline-none transition-colors ${
+                    className={`os-focus w-full px-3 py-2 rounded-[8px] text-[16px] md:text-[13px] border outline-none transition-colors ${
                       isDark
                         ? "bg-[#1C1D24] border-white/10 text-white placeholder:text-slate-500 focus:border-[#007AFF]"
                         : "bg-white border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF]"
@@ -297,7 +297,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="alex@studio.com"
-                    className={`os-focus w-full px-3 py-2 rounded-[8px] text-[13px] border outline-none transition-colors ${
+                    className={`os-focus w-full px-3 py-2 rounded-[8px] text-[16px] md:text-[13px] border outline-none transition-colors ${
                       isDark
                         ? "bg-[#1C1D24] border-white/10 text-white placeholder:text-slate-500 focus:border-[#007AFF]"
                         : "bg-white border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF]"
@@ -322,7 +322,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                         key={item}
                         type="button"
                         onClick={() => setScope(item)}
-                        className={`os-focus px-3 py-1 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer ${
+                        className={`os-focus px-3 min-h-[34px] py-1 rounded-full text-[12px] md:text-[11.5px] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                           active
                             ? "bg-[#007AFF] text-white"
                             : isDark
@@ -354,7 +354,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell me about what you're building, timeline, and goals..."
-                  className={`os-focus w-full px-3 py-2 rounded-[8px] text-[13px] border outline-none resize-none transition-colors ${
+                  className={`os-focus w-full px-3 py-2 rounded-[8px] text-[16px] md:text-[13px] border outline-none resize-none transition-colors ${
                     isDark
                       ? "bg-[#1C1D24] border-white/10 text-white placeholder:text-slate-500 focus:border-[#007AFF]"
                       : "bg-white border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF]"

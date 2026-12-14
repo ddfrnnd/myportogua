@@ -89,7 +89,7 @@ export default function MenuBar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 h-8 px-3 md:px-4 z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-300 border-b ${
+      className={`fixed top-0 inset-x-0 h-10 md:h-8 px-3 md:px-4 z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-300 border-b ${
         isDark
           ? "bg-black/45 text-white/92 border-white/10"
           : "bg-white/65 text-slate-900 border-slate-900/8"
@@ -101,7 +101,7 @@ export default function MenuBar({
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={`os-focus flex items-center gap-2 px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+            className={`os-focus flex items-center gap-2 px-2 py-1 md:py-0.5 min-h-[34px] md:min-h-0 rounded-md transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer ${
               menuOpen
                 ? isDark
                   ? "bg-white/15"
@@ -323,13 +323,17 @@ export default function MenuBar({
           type="button"
           onClick={onToggleTheme}
           aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-          className={`os-focus p-1.5 min-w-[26px] min-h-[26px] flex items-center justify-center rounded transition-colors cursor-pointer ${
+          className={`os-focus p-2 md:p-1.5 min-w-[36px] min-h-[36px] md:min-w-[26px] md:min-h-[26px] flex items-center justify-center rounded-md transition-[background-color,transform] duration-150 active:scale-95 cursor-pointer ${
             isDark
               ? "text-white/85 hover:text-white hover:bg-white/10"
               : "text-slate-700 hover:text-slate-950 hover:bg-slate-900/8"
           }`}
         >
-          {isDark ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
+          {isDark ? (
+            <Sun size={15} className="md:w-[13px] md:h-[13px]" aria-hidden="true" />
+          ) : (
+            <Moon size={15} className="md:w-[13px] md:h-[13px]" aria-hidden="true" />
+          )}
         </button>
 
         <span className="tabular-nums text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap">

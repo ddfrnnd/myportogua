@@ -483,7 +483,7 @@ export default function DesktopOS() {
 
   return (
     <div
-      className={`relative h-screen w-screen overflow-hidden select-none transition-colors duration-500 ${
+      className={`relative h-dvh w-screen overflow-hidden select-none transition-colors duration-500 ${
         isDark ? "bg-[#121418] text-white" : "bg-[#D9DCE1] text-slate-900"
       }`}
     >
@@ -618,7 +618,6 @@ export default function DesktopOS() {
               : ""
           }
           unreadMail={unreadMail}
-          onToggleTheme={toggleTheme}
           onOpenApp={openApp}
           onCloseApp={() => focusedWindow && closeWindow(focusedWindow)}
           renderAppContent={renderWindowContent}
