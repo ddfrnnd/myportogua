@@ -12,7 +12,7 @@ import {
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode, TrashIdeaItem } from "@/types/os";
 import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
-import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ReferenceLogo } from "@/components/ui/BrandLogo";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
 interface TrashAppProps {
@@ -228,22 +228,15 @@ export default function TrashApp({ theme }: TrashAppProps) {
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div
-                                className="w-8 h-8 rounded-[9px] flex items-center justify-center flex-shrink-0 border"
-                                style={{
-                                  backgroundColor: `${item.accent}18`,
-                                  borderColor: `${item.accent}33`,
-                                }}
-                              >
-                                <BrandLogo
-                                  icon={item.icon}
-                                  name={item.brandName || item.name}
-                                  size={18}
-                                  theme={theme}
-                                  accent={item.accent}
-                                  framed={false}
-                                />
-                              </div>
+                              <ReferenceLogo
+                                icon={item.icon}
+                                url={item.url || item.size}
+                                name={item.brandName || item.name}
+                                size={34}
+                                theme={theme}
+                                accent={item.accent}
+                                framed
+                              />
                               <div className="min-w-0">
                                 <p className="text-[13px] font-semibold tracking-[-0.015em] truncate">
                                   {item.name}

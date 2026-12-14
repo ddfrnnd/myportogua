@@ -144,12 +144,14 @@ export function BrandIconPicker({
   theme,
   allowNone = false,
   label = "Brand Icon",
+  noneLabel = "Tanpa icon",
 }: {
   value?: BrandIconKey;
   onChange: (next?: BrandIconKey) => void;
   theme: ThemeMode;
   allowNone?: boolean;
   label?: string;
+  noneLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const isDark = theme === "dark";
@@ -180,7 +182,7 @@ export function BrandIconPicker({
               <span className="truncate font-medium">{currentMeta.label}</span>
             </>
           ) : (
-            <span className="opacity-60">Tanpa icon</span>
+            <span className="opacity-70 truncate">{noneLabel}</span>
           )}
         </span>
         <span className="text-[11px] opacity-60">{open ? "Tutup" : "Pilih"}</span>
@@ -201,7 +203,7 @@ export function BrandIconPicker({
                 onChange(undefined);
                 setOpen(false);
               }}
-              className={`px-2 py-1.5 rounded-[8px] text-[11.5px] font-medium text-left cursor-pointer border transition-colors ${
+              className={`px-2 py-1.5 rounded-[8px] text-[11.5px] font-medium text-left cursor-pointer border transition-colors truncate ${
                 !value
                   ? "bg-[#007AFF] text-white border-[#007AFF]"
                   : isDark
@@ -209,7 +211,7 @@ export function BrandIconPicker({
                     : "bg-white border-black/8 text-slate-700 hover:border-black/20"
               }`}
             >
-              None
+              {noneLabel}
             </button>
           )}
           {ALL_BRAND_ICON_KEYS.map((key) => {

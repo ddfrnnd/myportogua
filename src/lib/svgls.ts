@@ -22,7 +22,8 @@ export type BrandIconKey =
   | "linkedin"
   | "dribbble"
   | "instagram"
-  | "construct2";
+  | "construct2"
+  | "svgl";
 
 interface SvglsIconEntry {
   /** Local SVG path for light backgrounds (from public/svgs via sujjeee/svgls) */
@@ -163,7 +164,74 @@ export const SVGLS_ICONS: Record<BrandIconKey, SvglsIconEntry> = {
     label: "Construct 2",
     accent: "#10b981",
   },
+  svgl: {
+    light: "/svgs/svgl.svg",
+    fullBleed: true,
+    label: "SVGL",
+    accent: "#18181b",
+  },
 };
+
+export function extractDomain(raw?: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  try {
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const host = new URL(withProtocol).hostname.toLowerCase().replace(/^www\./, "");
+    return host.includes(".") ? host : "";
+  } catch {
+    const cleaned = trimmed
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/^www\./, "")
+      .split("/")[0]
+      .split("?")[0]
+      .split("#")[0];
+    return cleaned.includes(".") ? cleaned : "";
+  }
+}
+
+const DOMAIN_TO_SVGL_KEY: Record<string, BrandIconKey> = {
+  "svgl.app": "svgl",
+  "figma.com": "figma",
+  "framer.com": "framer",
+  "canva.com": "canva",
+  "notion.so": "notion",
+  "notion.site": "notion",
+  "flutter.dev": "flutter",
+  "dart.dev": "dart",
+  "git-scm.com": "git",
+  "github.com": "github",
+  "unity.com": "unity",
+  "python.org": "python",
+  "openai.com": "openai",
+  "chatgpt.com": "openai",
+  "nextjs.org": "nextjs",
+  "tailwindcss.com": "tailwindcss",
+  "clerk.com": "clerk",
+  "vercel.com": "vercel",
+  "netlify.com": "netlify",
+  "linkedin.com": "linkedin",
+  "dribbble.com": "dribbble",
+  "instagram.com": "instagram",
+};
+
+/** Maps a reference URL/domain to a local SVGL icon key when an exact local SVG exists. */
+export function findSvglKeyByDomain(domainOrUrl?: string): BrandIconKey | undefined {
+  const domain = extractDomain(domainOrUrl);
+  if (!domain) return undefined;
+  return DOMAIN_TO_SVGL_KEY[domain];
+}
+
+export function buildFaviconFallbackUrl(domain: string, size = 128): string {
+  const cleanDomain = extractDomain(domain);
+  if (!cleanDomain) return "";
+  const clamped = Math.min(256, Math.max(32, Math.round(size)));
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(cleanDomain)}&sz=${clamped}`;
+}
 
 export function getBrandfetchClientId(): string {
   return process.env.NEXT_PUBLIC_BRANDFETCH_CLIENT_ID?.trim() ?? "";
@@ -178,12 +246,7 @@ export function buildBrandfetchFallbackUrl(
   size: number
 ): string {
   const clientId = getBrandfetchClientId();
-  const cleanDomain = domain
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .split("/")[0];
+  const cleanDomain = extractDomain(domain);
 
   if (!cleanDomain || !clientId) return "";
 

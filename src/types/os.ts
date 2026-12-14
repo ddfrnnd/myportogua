@@ -133,7 +133,8 @@ export interface TrashIdeaItem {
   deletedAt: string;
   note: string;
   brandName: string;
-  icon: BrandIconKey;
+  /** Optional SVGL icon override; omit to auto-resolve via SVGL / Brandfetch from url */
+  icon?: BrandIconKey;
   accent: string;
 }
 

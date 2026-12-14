@@ -4,7 +4,11 @@ import React, { useMemo, useState } from "react";
 import Image, { type ImageLoaderProps } from "next/image";
 import {
   BrandIconKey,
+  SVGLS_ICONS,
   buildBrandfetchFallbackUrl,
+  buildFaviconFallbackUrl,
+  extractDomain,
+  findSvglKeyByDomain,
   getBrandfetchClientId,
   getSvglsIcon,
 } from "@/lib/svgls";
@@ -94,16 +98,23 @@ function BrandfetchFallbackImage({
   framed: boolean;
   className: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  const isDark = theme === "dark";
   const hasClientId = getBrandfetchClientId().length > 0;
+  const [stage, setStage] = useState<"brandfetch" | "favicon" | "monogram">(
+    hasClientId ? "brandfetch" : "favicon"
+  );
+  const isDark = theme === "dark";
 
   const loader = useMemo(() => {
     return ({ src, width }: ImageLoaderProps) =>
       buildBrandfetchFallbackUrl(src, Math.max(size * 2, width));
   }, [size]);
 
-  if (!hasClientId || failed) {
+  const faviconUrl = useMemo(
+    () => buildFaviconFallbackUrl(domain, Math.max(64, size * 2)),
+    [domain, size]
+  );
+
+  if (stage === "monogram" || (stage === "favicon" && !faviconUrl)) {
     return (
       <BrandMonogram
         name={name}
@@ -118,27 +129,43 @@ function BrandfetchFallbackImage({
   const radiusClass =
     size >= 30 ? "rounded-[9px]" : size >= 20 ? "rounded-[6px]" : "rounded-[4px]";
 
+  const isFaviconStage = stage === "favicon";
+  const padding = isFaviconStage && framed ? (size >= 28 ? 4 : 2.5) : 0;
+
   return (
     <span
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, padding }}
       className={`inline-flex items-center justify-center flex-shrink-0 overflow-hidden select-none ${radiusClass} ${
         framed
           ? isDark
-            ? "bg-white/[0.07] ring-1 ring-white/[0.12]"
+            ? "bg-white/[0.08] ring-1 ring-white/[0.12]"
             : "bg-white ring-1 ring-black/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
           : ""
       } ${className}`}
     >
-      <Image
-        loader={loader}
-        src={domain}
-        alt={`${name} logo`}
-        width={size}
-        height={size}
-        referrerPolicy="strict-origin-when-cross-origin"
-        onError={() => setFailed(true)}
-        className="w-full h-full object-cover"
-      />
+      {stage === "brandfetch" ? (
+        <Image
+          loader={loader}
+          src={domain}
+          alt={`${name} logo`}
+          width={size}
+          height={size}
+          referrerPolicy="strict-origin-when-cross-origin"
+          onError={() => setStage("favicon")}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <Image
+          src={faviconUrl}
+          alt={`${name} logo`}
+          width={size}
+          height={size}
+          unoptimized
+          referrerPolicy="no-referrer"
+          onError={() => setStage("monogram")}
+          className="w-full h-full object-contain"
+        />
+      )}
     </span>
   );
 }
@@ -214,6 +241,94 @@ export function BrandLogo({
         className={`w-full h-full ${meta.fullBleed ? "object-cover" : "object-contain"}`}
       />
     </span>
+  );
+}
+
+export interface ReferenceLogoProps {
+  /** Optional explicit local SVGL icon override; omit to auto-resolve from URL */
+  icon?: BrandIconKey;
+  /** Reference URL or domain used for SVGL domain match & Brandfetch Logo API */
+  url?: string;
+  /** Display name for alt text & monogram fallback */
+  name: string;
+  size?: number;
+  theme?: ThemeMode;
+  accent?: string;
+  className?: string;
+  framed?: boolean;
+}
+
+/**
+ * Smart brand logo for curated references & bookmarks:
+ * 1. Explicit SVGL icon override (if set by admin)
+ * 2. Exact local SVGL SVG matched by domain (e.g. svgl.app, figma.com, github.com)
+ * 3. Brandfetch Logo API CDN by domain (mobbin.com, cosmos.so, godly.website, lucide.dev, etc.)
+ * 4. High-res site favicon fallback when Brandfetch has no entry
+ * 5. Styled monogram fallback
+ */
+export function ReferenceLogo({
+  icon,
+  url,
+  name,
+  size = 32,
+  theme = "light",
+  accent = "#007aff",
+  className = "",
+  framed = true,
+}: ReferenceLogoProps) {
+  if (icon && SVGLS_ICONS[icon]) {
+    return (
+      <BrandLogo
+        icon={icon}
+        name={name}
+        size={size}
+        theme={theme}
+        accent={accent}
+        className={className}
+        framed={framed}
+      />
+    );
+  }
+
+  const matchedSvgl = findSvglKeyByDomain(url);
+  if (matchedSvgl) {
+    return (
+      <BrandLogo
+        icon={matchedSvgl}
+        name={name}
+        size={size}
+        theme={theme}
+        accent={accent}
+        className={className}
+        framed={framed}
+      />
+    );
+  }
+
+  const domain = extractDomain(url);
+  if (domain) {
+    return (
+      <BrandfetchFallbackImage
+        key={`${domain}-${theme}`}
+        domain={domain}
+        name={name}
+        size={size}
+        theme={theme}
+        accent={accent}
+        framed={framed}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <BrandMonogram
+      name={name}
+      size={size}
+      accent={accent}
+      theme={theme}
+      className={className}
+    />
   );
 }
 

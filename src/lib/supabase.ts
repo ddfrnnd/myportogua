@@ -320,7 +320,10 @@ export function normalizePortfolioContent(raw: unknown): PortfolioContent {
           deletedAt: asString(idea?.deletedAt, "Saved"),
           note: asString(idea?.note, ""),
           brandName: asString(idea?.brandName, "Design"),
-          icon: coerceBrandKey(idea?.icon, "figma"),
+          icon:
+            typeof idea?.icon === "string" && VALID_BRAND_KEYS.has(idea.icon)
+              ? (idea.icon as BrandIconKey)
+              : undefined,
           accent: asString(idea?.accent, "#007aff"),
         };
       })

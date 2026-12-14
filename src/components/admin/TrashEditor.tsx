@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ExternalLink, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ReferenceLogo } from "@/components/ui/BrandLogo";
 import { TRASH_IDEAS } from "@/data/portfolio";
 import { SVGLS_ICONS } from "@/lib/svgls";
 import type { ThemeMode, TrashIdeaItem } from "@/types/os";
@@ -85,8 +85,7 @@ export default function TrashEditor({
                   size: "",
                   deletedAt: "Inspiration",
                   note: "Catatan singkat kenapa referensi ini menarik atau berguna.",
-                  brandName: "Figma",
-                  icon: "figma",
+                  brandName: "Reference",
                   accent: "#007aff",
                 },
                 ...trashIdeas,
@@ -113,12 +112,14 @@ export default function TrashEditor({
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <BrandLogo
+                <ReferenceLogo
                   icon={item.icon}
+                  url={item.url || item.size}
                   name={item.brandName || item.name || "Ref"}
-                  size={24}
+                  size={28}
                   theme={theme}
                   accent={item.accent}
+                  framed
                 />
                 <div className="min-w-0">
                   <span className="text-[13px] font-semibold truncate block">
@@ -216,9 +217,14 @@ export default function TrashEditor({
                 <BrandIconPicker
                   label="Ikon Kartu"
                   value={item.icon}
+                  allowNone
+                  noneLabel="Auto (SVGL / Brandfetch dari URL)"
                   theme={theme}
                   onChange={(icon) => {
-                    if (!icon) return;
+                    if (!icon) {
+                      updateIdea(idx, { icon: undefined });
+                      return;
+                    }
                     updateIdea(idx, {
                       icon,
                       brandName: SVGLS_ICONS[icon].label,

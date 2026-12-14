@@ -616,7 +616,6 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Mobile Flows",
     note: "Go-to library of real iOS, Android, and web user flows — essential when designing mobile screens and onboarding.",
     brandName: "Mobbin",
-    icon: "figma",
     accent: "#111827",
   },
   {
@@ -627,8 +626,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Web Inspiration",
     note: "Curated gallery of bold editorial web design, interactive portfolios, and high-craft layouts.",
     brandName: "Godly",
-    icon: "framer",
-    accent: "#0055FF",
+    accent: "#18181b",
   },
   {
     name: "Cosmos",
@@ -638,8 +636,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Moodboard",
     note: "Minimal visual bookmarking & creative archive for collecting art direction, typography, and color studies.",
     brandName: "Cosmos",
-    icon: "notion",
-    accent: "#334155",
+    accent: "#18181b",
   },
   {
     name: "Refero",
@@ -649,8 +646,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Product UI",
     note: "Clean SaaS & web app pattern library with granular filtering by component, page type, and UX state.",
     brandName: "Refero",
-    icon: "dribbble",
-    accent: "#EA4C89",
+    accent: "#2563EB",
   },
   {
     name: "React Bits",
@@ -660,8 +656,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Micro-Interactions",
     note: "Open-source animated React components, shaders, and interactive surfaces for expressive web interfaces.",
     brandName: "React Bits",
-    icon: "nextjs",
-    accent: "#6366F1",
+    accent: "#5227FF",
   },
   {
     name: "User Interface Wiki",
@@ -671,8 +666,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "UI Craft",
     note: "Practical craft rules for spring physics, concentric radii, timing curves, and tactile micro-interactions.",
     brandName: "UI Wiki",
-    icon: "tailwindcss",
-    accent: "#0EA5E9",
+    accent: "#18181b",
   },
   {
     name: "SVGL",
@@ -682,8 +676,8 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Brand SVGs",
     note: "Official, crisp brand SVG library with light and dark variants — my daily resource for clean product icons.",
     brandName: "SVGL",
-    icon: "github",
-    accent: "#10B981",
+    icon: "svgl",
+    accent: "#18181b",
   },
   {
     name: "Lucide Icons",
@@ -693,8 +687,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Icon System",
     note: "Consistent open-source icon set with refined stroke geometry that pairs cleanly with desktop-inspired UI.",
     brandName: "Lucide",
-    icon: "canva",
-    accent: "#F97316",
+    accent: "#F56565",
   },
   {
     name: "Fontshare",
@@ -704,8 +697,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     deletedAt: "Typefaces",
     note: "Free commercial-grade typefaces from Indian Type Foundry — great pairings beyond SF Pro and Inter.",
     brandName: "Fontshare",
-    icon: "figma",
-    accent: "#8B5CF6",
+    accent: "#111827",
   },
   {
     name: "Flutter Gems",
@@ -714,8 +706,7 @@ export const TRASH_IDEAS: TrashIdeaItem[] = [
     size: "fluttergems.dev",
     deletedAt: "Packages",
     note: "Visual, categorized catalog of curated Flutter & Dart packages for animations, state, and native APIs.",
-    brandName: "Flutter",
-    icon: "flutter",
+    brandName: "Flutter Gems",
     accent: "#0284C7",
   },
 ];
