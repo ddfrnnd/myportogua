@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { BrandIconKey } from "@/lib/svgls";
 
@@ -256,8 +256,8 @@ export default function TerminalApp({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Exact Grasio Pill Tab Bar + Circular '+' Button */}
-      <GrasioTabBar
+      {/* Pill Tab Bar + Circular '+' Button */}
+      <WindowTabBar
         tabs={tabs}
         activeTab={activeTab}
         onSelect={setActiveTab}
@@ -286,7 +286,7 @@ export default function TerminalApp({
               className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5 font-mono text-[12.5px] leading-relaxed"
             >
               <div className="max-w-5xl mx-auto w-full space-y-3">
-              {/* Grasio-inspired Amber Status Line */}
+              {/* Amber Status Line */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <button
                   type="button"
@@ -307,7 +307,7 @@ export default function TerminalApp({
                 </button>
               </div>
 
-              {/* Grasio-style Warm Highlighted Command Bar */}
+              {/* Warm Highlighted Command Bar */}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -609,19 +609,19 @@ export default function TerminalApp({
           )}
         </div>
 
-        {/* Grasio-Style Bottom Right Action Bar */}
+        {/* Bottom-Right Action Bar */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => onOpenApp("resume")}
-            className={macButtonClass("secondary", theme)}
+            className={windowButtonClass("secondary", theme)}
           >
             Open Resume
           </button>
           <button
             type="button"
             onClick={() => onOpenApp("contact")}
-            className={macButtonClass("primary", theme)}
+            className={windowButtonClass("primary", theme)}
           >
             Hire Dede
           </button>

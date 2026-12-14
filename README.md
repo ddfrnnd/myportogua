@@ -56,7 +56,7 @@ An interactive macOS-inspired desktop portfolio for **Dede Fernanda (`ddfrnnd`)*
     ├── components/
     │   ├── admin/           # macOS System Settings backoffice editors
     │   ├── apps/            # Projects, About, Terminal, Resume, Gallery, Music, Contact, Trash
-    │   ├── os/              # DesktopOS, MenuBar, MacDock, MacIcons, OSWindow, GrasioUI, MobileOS, PixelCat
+    │   ├── os/              # DesktopOS, MenuBar, MacDock, MacIcons, OSWindow, WindowUI, StudioPortraitWallpaper, MobileOS, PixelCat
     │   └── ui/              # BrandLogo & BrandLogoMarquee
     ├── context/             # PortfolioProvider & usePortfolio() React context
     ├── data/portfolio.ts    # Default seed profile, projects, stack & desktop layout data

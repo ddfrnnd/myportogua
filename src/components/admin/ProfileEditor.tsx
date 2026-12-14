@@ -37,7 +37,7 @@ export default function ProfileEditor({
     <div className="space-y-4">
       <AdminSectionCard
         title="Foto Portrait & Identitas Utama"
-        description="Foto ini dipakai sebagai wallpaper bergaya Grasio di Desktop OS dan foto profil di jendela About Me. Disarankan memakai PNG transparan tanpa background."
+        description="Foto ini dipakai sebagai wallpaper portrait studio di Desktop dan foto profil di jendela About Me. Disarankan memakai PNG transparan tanpa background."
         theme={theme}
       >
         <ImageUploaderField

@@ -148,7 +148,7 @@ export default function DesktopLayoutEditor({
       {/* Interactive Visual Preview */}
       <AdminSectionCard
         title="Pratinjau Kanvas Desktop (16:9)"
-        description="Klik pin di bawah untuk memilih icon, lalu atur posisi X/Y menggunakan slider. Area tengah memuat foto portrait Anda bergaya Grasio."
+        description="Klik pin di bawah untuk memilih icon, lalu atur posisi X/Y menggunakan slider. Area tengah memuat foto portrait studio Anda."
         action={
           <div className="flex items-center gap-2">
             <button
@@ -178,9 +178,9 @@ export default function DesktopLayoutEditor({
               : "bg-[#D9DCE1] border-black/10"
           }`}
         >
-          {/* Grasio-style studio cutout portrait in center */}
+          {/* Studio cutout portrait in center */}
           <div className="absolute inset-0 flex items-end justify-center pointer-events-none opacity-92">
-            <div className="h-[104%] aspect-[2/3] -mb-[3%] grasio-cutout-mask flex items-end justify-center">
+            <div className="h-[104%] aspect-[2/3] -mb-[3%] studio-cutout-mask flex items-end justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={portrait}

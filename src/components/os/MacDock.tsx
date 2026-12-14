@@ -356,7 +356,7 @@ export default function MacDock({
             onClick={() => onOpenApp("trash")}
           />
 
-          {/* Authentic iOS / macOS Green Light/Dark Appearance Switch (Grasio signature) */}
+          {/* Light/Dark Appearance Switch */}
           <div className="self-center pl-1 pr-0.5">
             <button
               type="button"

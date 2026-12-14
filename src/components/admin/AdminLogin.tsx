@@ -58,11 +58,11 @@ export default function AdminLogin({
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#D9DCE1] text-[#1D1D1F] flex flex-col items-center justify-center p-4">
-      {/* Soft Grasio studio portrait backdrop */}
+      {/* Soft studio portrait backdrop */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#E6E9EF_0%,#D6DAE2_55%,#C5CAD4_100%)]" />
         <div className="absolute inset-0 flex items-end justify-center opacity-60">
-          <div className="relative h-[104vh] aspect-[2/3] -mb-[3vh] grasio-cutout-mask flex items-end justify-center">
+          <div className="relative h-[104vh] aspect-[2/3] -mb-[3vh] studio-cutout-mask flex items-end justify-center">
             <img
               src={portrait}
               alt=""

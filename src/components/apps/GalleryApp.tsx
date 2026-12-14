@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ProjectItem, ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { PhotosGalleryIcon } from "@/components/os/MacIcons";
 
@@ -50,8 +50,8 @@ export default function GalleryApp({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
-      {/* Grasio Pill Filter Tabs */}
-      <GrasioTabBar
+      {/* Pill Filter Tabs */}
+      <WindowTabBar
         tabs={[
           { id: "All", label: "All Shots" },
           ...categories.map((cat) => ({ id: cat, label: cat })),
@@ -72,7 +72,7 @@ export default function GalleryApp({
           }`}
         >
           <div className="max-w-6xl mx-auto w-full space-y-4">
-          {/* Grasio Beyond The Canvas Header with Apple Photos Icon */}
+          {/* Beyond The Canvas Header with Photos Icon */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 flex-shrink-0 drop-shadow-sm">
               <PhotosGalleryIcon />
@@ -151,13 +151,13 @@ export default function GalleryApp({
           </div>
         </div>
 
-        {/* Grasio Signature Bottom-Right Button Row (See on Dribbble + Open Framer Site) */}
+        {/* Bottom-Right Action Bar (Dribbble + Framer Site) */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <a
             href={profile.socials.dribbble}
             target="_blank"
             rel="noopener noreferrer"
-            className={macButtonClass("secondary", theme)}
+            className={windowButtonClass("secondary", theme)}
           >
             See on Dribbble
           </a>
@@ -165,7 +165,7 @@ export default function GalleryApp({
             href={profile.socials.framer}
             target="_blank"
             rel="noopener noreferrer"
-            className={macButtonClass("primary", theme)}
+            className={windowButtonClass("primary", theme)}
           >
             Open Framer Site
           </a>
@@ -223,7 +223,7 @@ export default function GalleryApp({
                   href={selected.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={macButtonClass("secondary", "dark")}
+                  className={windowButtonClass("secondary", "dark")}
                 >
                   Live Website
                 </a>
@@ -235,7 +235,7 @@ export default function GalleryApp({
                   setSelected(null);
                   onOpenProjectCase(id);
                 }}
-                className={macButtonClass("primary", "dark")}
+                className={windowButtonClass("primary", "dark")}
               >
                 Open Case Study
               </button>

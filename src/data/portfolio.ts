@@ -502,7 +502,7 @@ export const SOCIAL_CHANNELS: SocialChannel[] = [
 ];
 
 export const DESKTOP_ITEMS: DesktopItemConfig[] = [
-  // Crown above portrait — Miniature ATS/CV Resume Sheet (Grasio signature placement)
+  // Crown above portrait — Miniature ATS/CV Resume Sheet
   {
     id: "desk-resume",
     label: "Resume.pdf",

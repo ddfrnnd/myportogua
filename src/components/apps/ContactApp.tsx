@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface ContactAppProps {
@@ -108,8 +108,8 @@ export default function ContactApp({ theme }: ContactAppProps) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Grasio Pill Tabs */}
-      <GrasioTabBar
+      {/* Pill Tabs */}
+      <WindowTabBar
         tabs={[
           { id: "compose", label: "New Message" },
           { id: "socials", label: "Direct Channels" },
@@ -203,7 +203,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                     setSubmitError(null);
                     setMessage("");
                   }}
-                  className={macButtonClass("secondary", theme)}
+                  className={windowButtonClass("secondary", theme)}
                 >
                   Write Another
                 </button>
@@ -211,7 +211,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
                   href={profile.socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={macButtonClass("primary", theme)}
+                  className={windowButtonClass("primary", theme)}
                 >
                   Message on LinkedIn
                 </a>
@@ -365,12 +365,12 @@ export default function ContactApp({ theme }: ContactAppProps) {
           )}
         </div>
 
-        {/* Grasio Signature Bottom-Right Button Row */}
+        {/* Bottom-Right Action Bar */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={handleCopyLinkedIn}
-            className={macButtonClass("secondary", theme)}
+            className={windowButtonClass("secondary", theme)}
           >
             {copiedLink ? (
               <>
@@ -389,7 +389,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
               type="submit"
               form="contact-mail-form"
               disabled={sending}
-              className={`${macButtonClass("primary", theme)} disabled:opacity-60 disabled:cursor-not-allowed`}
+              className={`${windowButtonClass("primary", theme)} disabled:opacity-60 disabled:cursor-not-allowed`}
             >
               {sending ? (
                 <>
@@ -408,7 +408,7 @@ export default function ContactApp({ theme }: ContactAppProps) {
               href={profile.socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className={macButtonClass("primary", theme)}
+              className={windowButtonClass("primary", theme)}
             >
               Open LinkedIn
             </a>

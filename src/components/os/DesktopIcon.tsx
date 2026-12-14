@@ -22,7 +22,7 @@ interface DesktopIconProps {
   onActivate: () => void;
 }
 
-/** Grasio-style miniature PDF resume paper preview */
+/** Miniature PDF resume paper preview */
 function ResumeDocumentThumbnail() {
   return (
     <div className="w-[74px] h-[96px] rounded-[6px] bg-white p-2 flex flex-col justify-between text-left select-none overflow-hidden ring-1 ring-black/10 shadow-[0_14px_28px_-8px_rgba(15,23,42,0.28)]">
@@ -224,7 +224,7 @@ export default function DesktopIcon({
         }`}
       >
         {item.kind === "project" && item.thumbnail ? (
-          /* Authentic Grasio-style desktop file thumbnail */
+          /* Desktop project preview thumbnail */
           <div
             className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white ${
               isSelected

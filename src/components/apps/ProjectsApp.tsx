@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Maximize2, X } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ProjectItem, ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
@@ -70,9 +70,9 @@ export default function ProjectsApp({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
-      {/* Grasio-Style Pill Project Tabs right under Titlebar (hidden for dedicated single-project windows) */}
+      {/* Pill Project Tabs right under Titlebar (hidden for dedicated single-project windows) */}
       {showProjectTabs && (
-        <GrasioTabBar
+        <WindowTabBar
           tabs={projectTabs}
           activeTab={activeProject.id}
           onSelect={onSelectProject}
@@ -81,7 +81,7 @@ export default function ProjectsApp({
         />
       )}
 
-      {/* Grasio-Style Inset Rounded Case Study Viewport (concentric with 20px window) */}
+      {/* Inset Rounded Case Study Viewport (concentric with 20px window) */}
       <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
           ref={scrollContainerRef}
@@ -102,7 +102,7 @@ export default function ProjectsApp({
             >
               {/* Showcase Image + Summary Banner (side-by-side when maximized!) */}
               <div className="grid grid-cols-1 @5xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-4 items-stretch">
-                {/* Full-Width Showcase Image Frame (Grasio style) */}
+                {/* Full-Width Showcase Image Frame */}
                 <div
                   className={`group relative rounded-[10px] overflow-hidden border ${
                     isDark
@@ -129,7 +129,7 @@ export default function ProjectsApp({
                   </button>
                 </div>
 
-                {/* Grasio-Style Summary Banner Card */}
+                {/* Summary Banner Card */}
                 <div
                   className={`rounded-[10px] p-4 @4xl:p-5 flex flex-col justify-center space-y-2.5 border ${
                     isDark
@@ -163,7 +163,7 @@ export default function ProjectsApp({
                 </div>
               </div>
 
-              {/* Grasio-Style PROJECT INFORMATION Strip */}
+              {/* PROJECT INFORMATION Strip */}
               <div
                 className={`rounded-[10px] p-4 border space-y-3 ${
                   isDark
@@ -321,12 +321,12 @@ export default function ProjectsApp({
           </AnimatePresence>
         </div>
 
-        {/* Grasio Signature Bottom-Right Button Row */}
+        {/* Bottom-Right Action Bar */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => onOpenApp("contact")}
-            className={macButtonClass("secondary", theme)}
+            className={windowButtonClass("secondary", theme)}
           >
             Discuss Similar Project
           </button>
@@ -335,7 +335,7 @@ export default function ProjectsApp({
               href={activeProject.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={macButtonClass("primary", theme)}
+              className={windowButtonClass("primary", theme)}
             >
               Live Website
             </a>
@@ -343,7 +343,7 @@ export default function ProjectsApp({
             <button
               type="button"
               onClick={() => onOpenApp("gallery")}
-              className={macButtonClass("primary", theme)}
+              className={windowButtonClass("primary", theme)}
             >
               Design Explore
             </button>

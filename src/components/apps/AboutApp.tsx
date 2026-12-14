@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Briefcase, GraduationCap, MapPin } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { AppId, ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo, BrandLogoMarquee } from "@/components/ui/BrandLogo";
 import { SERVICE_TOOL_BRAND_MAP } from "@/lib/svgls";
 
@@ -22,8 +22,8 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Grasio Pill Tabs */}
-      <GrasioTabBar
+      {/* Pill Tabs */}
+      <WindowTabBar
         tabs={[
           { id: "profile", label: "About Me" },
           { id: "services", label: "Services" },
@@ -289,19 +289,19 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
           </div>
         </div>
 
-        {/* Grasio Signature Bottom-Right Button Row */}
+        {/* Bottom-Right Action Bar */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => onOpenApp("resume")}
-            className={macButtonClass("secondary", theme)}
+            className={windowButtonClass("secondary", theme)}
           >
             View Resume
           </button>
           <button
             type="button"
             onClick={() => onOpenApp("contact")}
-            className={macButtonClass("primary", theme)}
+            className={windowButtonClass("primary", theme)}
           >
             Let&apos;s Connect
           </button>

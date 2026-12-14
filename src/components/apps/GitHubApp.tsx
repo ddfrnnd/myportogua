@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { GrasioTabBar } from "@/components/os/GrasioUI";
+import { WindowTabBar } from "@/components/os/WindowUI";
 import { ThemeMode } from "@/types/os";
 import type {
   GitHubApiResponse,
@@ -298,8 +298,8 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Grasio macOS Pill Tabs */}
-      <GrasioTabBar
+      {/* Pill Tabs */}
+      <WindowTabBar
         tabs={[
           { id: "overview", label: "Overview" },
           {

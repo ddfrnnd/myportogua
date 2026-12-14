@@ -118,7 +118,7 @@ export function AboutProfileIcon({ className = "w-full h-full" }: IconProps) {
   );
 }
 
-/** Authentic macOS Framer Dock Icon (matching Grasio Justin's dock) */
+/** Framer Dock Icon */
 export function FramerAppIcon({ className = "w-full h-full" }: IconProps) {
   const uid = useId();
   const bgId = `framer-bg-${uid}`;

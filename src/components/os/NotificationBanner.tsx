@@ -61,7 +61,7 @@ export default function NotificationBanner({
             <X size={11} strokeWidth={2.6} aria-hidden="true" />
           </button>
 
-          {/* Grasio Justin × macOS Sequoia Notification Card */}
+          {/* Desktop Availability Notification Card */}
           <button
             type="button"
             onClick={onOpenContact}

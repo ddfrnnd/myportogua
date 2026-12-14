@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
-import { GrasioTabBar, macButtonClass } from "@/components/os/GrasioUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface ResumeAppProps {
@@ -68,7 +68,10 @@ function resolveResumePdf(rawUrl: string | undefined): ResolvedResumePdf | null 
       : new URL(trimmed, "https://local.invalid");
     const lastSegment = parsed.pathname.split("/").filter(Boolean).pop();
     if (lastSegment && /\.pdf$/i.test(lastSegment)) {
-      fileLabel = decodeURIComponent(lastSegment);
+      const cleaned = decodeURIComponent(lastSegment)
+        .replace(/^\d{10,}-/, "")
+        .replace(/-[0-9a-f]{8}(?=\.pdf$)/i, "");
+      fileLabel = cleaned || "Resume.pdf";
     }
   } catch {
     // keep default label
@@ -123,8 +126,8 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* Grasio Pill Tabs */}
-      <GrasioTabBar
+      {/* Pill Tabs */}
+      <WindowTabBar
         tabs={[
           { id: "pdf", label: "Resume.pdf" },
           { id: "cv", label: "Overview" },
@@ -150,7 +153,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
           >
             {pdfInfo ? (
               <>
-                {/* Compact macOS Preview PDF Bar */}
+                {/* Compact Preview PDF File Header */}
                 <div
                   className={`px-3 py-2 border-b flex items-center justify-between gap-2 flex-shrink-0 ${
                     isDark
@@ -171,32 +174,6 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                     >
                       {pdfInfo.fileLabel}
                     </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <a
-                      href={pdfInfo.openUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] ${
-                        isDark
-                          ? "bg-white/[0.08] text-slate-200 hover:bg-white/[0.15]"
-                          : "bg-black/[0.06] text-[#1D1D1F] hover:bg-black/[0.11]"
-                      }`}
-                    >
-                      <span>Buka</span>
-                      <ExternalLink size={10.5} aria-hidden="true" />
-                    </a>
-                    <a
-                      href={pdfInfo.downloadUrl}
-                      download={!pdfInfo.isGoogleDrive}
-                      target={pdfInfo.isGoogleDrive ? "_blank" : undefined}
-                      rel={pdfInfo.isGoogleDrive ? "noopener noreferrer" : undefined}
-                      className="os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold bg-[#007AFF]/15 text-[#007AFF] hover:bg-[#007AFF]/24 transition-[background-color,transform] duration-150 active:scale-[0.96]"
-                    >
-                      <Download size={10.5} aria-hidden="true" />
-                      <span>Unduh</span>
-                    </a>
                   </div>
                 </div>
 
@@ -237,7 +214,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                       : "bg-white/90 border-black/[0.06] text-[#636366]"
                   }`}
                 >
-                  <span>Preview terbatas di browser HP? Tap Buka atau Unduh.</span>
+                  <span>Preview terbatas di browser HP? Tap Open Fullscreen atau Download PDF di bawah.</span>
                 </div>
               </>
             ) : (
@@ -268,7 +245,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                 <button
                   type="button"
                   onClick={() => setSelectedNote("cv")}
-                  className={macButtonClass("secondary", theme)}
+                  className={windowButtonClass("secondary", theme)}
                 >
                   Lihat Ringkasan Profil
                 </button>
@@ -568,7 +545,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
         </div>
         )}
 
-        {/* Grasio Signature Bottom-Right Button Row */}
+        {/* Bottom-Right Action Bar */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
           {selectedNote === "pdf" && pdfInfo ? (
             <>
@@ -576,7 +553,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                 href={pdfInfo.openUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={macButtonClass("secondary", theme)}
+                className={windowButtonClass("secondary", theme)}
               >
                 <ExternalLink size={14} aria-hidden="true" />
                 <span>Open Fullscreen</span>
@@ -586,7 +563,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                 download={!pdfInfo.isGoogleDrive}
                 target={pdfInfo.isGoogleDrive ? "_blank" : undefined}
                 rel={pdfInfo.isGoogleDrive ? "noopener noreferrer" : undefined}
-                className={macButtonClass("primary", theme)}
+                className={windowButtonClass("primary", theme)}
               >
                 <Download size={14} aria-hidden="true" />
                 <span>Download PDF</span>
@@ -597,7 +574,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
               <button
                 type="button"
                 onClick={copySummary}
-                className={macButtonClass("secondary", theme)}
+                className={windowButtonClass("secondary", theme)}
               >
                 {copied ? (
                   <>
@@ -617,7 +594,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                   download={!pdfInfo.isGoogleDrive}
                   target={pdfInfo.isGoogleDrive ? "_blank" : undefined}
                   rel={pdfInfo.isGoogleDrive ? "noopener noreferrer" : undefined}
-                  className={macButtonClass("primary", theme)}
+                  className={windowButtonClass("primary", theme)}
                 >
                   <Download size={14} aria-hidden="true" />
                   <span>Download PDF</span>
@@ -627,7 +604,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                   href={profile.socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={macButtonClass("primary", theme)}
+                  className={windowButtonClass("primary", theme)}
                 >
                   LinkedIn Profile
                 </a>

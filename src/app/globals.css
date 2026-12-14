@@ -153,8 +153,8 @@ body {
     0 0 0 0.75px rgba(255, 255, 255, 0.16);
 }
 
-/* Seamless Grasio-style soft studio portrait feather (zero hard vertical edges) */
-.grasio-portrait-mask {
+/* Seamless soft studio portrait feather (zero hard vertical edges) */
+.studio-portrait-mask {
   -webkit-mask-image: radial-gradient(
     ellipse 46% 64% at 50% 52%,
     rgba(0, 0, 0, 1) 34%,
@@ -172,7 +172,7 @@ body {
 }
 
 /* Transparent cutout mask: smoothly feathers cropped outer sleeves & bottom hem */
-.grasio-cutout-mask {
+.studio-cutout-mask {
   -webkit-mask-image:
     linear-gradient(
       to right,

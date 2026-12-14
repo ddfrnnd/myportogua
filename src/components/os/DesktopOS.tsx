@@ -16,7 +16,7 @@ import {
 import MenuBar from "./MenuBar";
 import DesktopIcon from "./DesktopIcon";
 import MobileOS from "./MobileOS";
-import GrasioPortraitWallpaper from "./GrasioPortraitWallpaper";
+import StudioPortraitWallpaper from "./StudioPortraitWallpaper";
 import { GitHubAppIcon, SpotifyAppIcon } from "./MacIcons";
 
 const NotificationBanner = dynamic(() => import("./NotificationBanner"), {
@@ -524,8 +524,8 @@ export default function DesktopOS() {
         isDark ? "bg-[#121418] text-white" : "bg-[#D9DCE1] text-slate-900"
       }`}
     >
-      {/* Grasio-Style Studio Portrait Wallpaper (seamless feather + subtle optical parallax) */}
-      <GrasioPortraitWallpaper portrait={profile.portrait} theme={theme} />
+      {/* Editorial Studio Portrait Wallpaper (seamless cutout + subtle optical parallax) */}
+      <StudioPortraitWallpaper portrait={profile.portrait} theme={theme} />
 
       {/* Top macOS Menu Bar */}
       <MenuBar
@@ -540,7 +540,7 @@ export default function DesktopOS() {
         onToggleCat={() => setCatEnabled((c) => !c)}
       />
 
-      {/* Desktop Top-Left Studio Caption (Grasio Justin inspired quiet presence) */}
+      {/* Desktop Top-Left Studio Caption */}
       <div
         className={`fixed top-12 left-5 z-[15] hidden md:block pointer-events-none max-w-[270px] transition-colors ${
           isDark

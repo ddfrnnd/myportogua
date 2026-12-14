@@ -152,7 +152,7 @@ export default function OSWindow({
           : "bg-white text-[#1D1D1F] mac-window-shadow-light"
       } ${!isFocused && !win.isMinimized ? "opacity-[0.97]" : ""}`}
     >
-      {/* Grasio-Style macOS Window Titlebar: Traffic Lights + Left-Aligned Title */}
+      {/* Window Titlebar: Traffic Lights + Left-Aligned Title */}
       <div
         onPointerDown={(e) => {
           onFocus();
@@ -216,7 +216,7 @@ export default function OSWindow({
             </button>
           </div>
 
-          {/* Left-Aligned Title right next to traffic lights (exact Grasio style) */}
+          {/* Left-Aligned Title right next to traffic lights */}
           <div className="flex items-center gap-2 min-w-0">
             {titleIcon && <span className="flex-shrink-0">{titleIcon}</span>}
             {headerTitle ?? (

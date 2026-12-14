@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import { ThemeMode } from "@/types/os";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
-interface GrasioPortraitWallpaperProps {
+interface StudioPortraitWallpaperProps {
   portrait: string;
   theme: ThemeMode;
 }
@@ -13,14 +13,14 @@ interface GrasioPortraitWallpaperProps {
 const STATIC_GRAIN_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 /**
- * Grasio Justin–inspired Studio Editorial Portrait Wallpaper.
+ * Editorial Studio Portrait Wallpaper.
  * Zero framer-motion dependency: pure CSS gradients + native rAF desktop cursor parallax
  * that automatically sleeps when settled (and never attaches on mobile touch screens).
  */
-export default function GrasioPortraitWallpaper({
+export default function StudioPortraitWallpaper({
   portrait,
   theme,
-}: GrasioPortraitWallpaperProps) {
+}: StudioPortraitWallpaperProps) {
   const isDark = theme === "dark";
   const layerRef = useRef<HTMLDivElement>(null);
 
@@ -82,7 +82,7 @@ export default function GrasioPortraitWallpaper({
     >
       {/* 1. Seamless Neutral Studio Cyclorama Backdrop + Built-in Soft Ambient Key-Light */}
       <div
-        className={`absolute inset-0 transition-opacity duration-200 ${
+        className={`absolute inset-0 transition-opacity duration-500 ${
           isDark ? "opacity-100" : "opacity-0"
         }`}
         style={{
@@ -91,7 +91,7 @@ export default function GrasioPortraitWallpaper({
         }}
       />
       <div
-        className={`absolute inset-0 transition-opacity duration-200 ${
+        className={`absolute inset-0 transition-opacity duration-500 ${
           isDark ? "opacity-0" : "opacity-100"
         }`}
         style={{
@@ -100,12 +100,12 @@ export default function GrasioPortraitWallpaper({
         }}
       />
 
-      {/* 2. Centered Transparent Cutout Portrait (Dreamy Grasio Out-of-Focus Silhouette — LCP Hero) */}
+      {/* 2. Centered Transparent Cutout Portrait (Soft Studio Depth-of-Field Silhouette — LCP Hero) */}
       <div
         ref={layerRef}
         className="absolute inset-0 flex items-end justify-center will-change-transform"
       >
-        <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] grasio-cutout-mask flex items-end justify-center">
+        <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] studio-cutout-mask flex items-end justify-center">
           <OptimizedImage
             src={portrait}
             alt=""
@@ -113,7 +113,7 @@ export default function GrasioPortraitWallpaper({
             fetchPriority="high"
             quality={68}
             sizes="(max-width: 768px) 360px, 420px"
-            className={`object-contain object-bottom transition-[filter,opacity] duration-200 ${
+            className={`object-contain object-bottom transition-[filter,opacity] duration-500 ${
               isDark
                 ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
                 : "blur-[6.5px] brightness-[1.02] contrast-[1.01] saturate-[0.94] opacity-[0.94]"
@@ -125,7 +125,7 @@ export default function GrasioPortraitWallpaper({
 
       {/* 3. Subtle Outer Studio Vignette */}
       <div
-        className={`absolute inset-0 transition-opacity duration-200 ${
+        className={`absolute inset-0 transition-opacity duration-500 ${
           isDark
             ? "bg-[radial-gradient(ellipse_at_50%_48%,transparent_44%,rgba(8,10,15,0.48)_78%,rgba(6,8,12,0.74)_100%)]"
             : "bg-[radial-gradient(ellipse_at_50%_48%,transparent_46%,rgba(192,198,210,0.28)_80%,rgba(176,183,196,0.5)_100%)]"
@@ -134,7 +134,7 @@ export default function GrasioPortraitWallpaper({
 
       {/* 4. Lightweight Static Tiled Film Grain */}
       <div
-        className={`absolute inset-0 transition-opacity duration-200 ${
+        className={`absolute inset-0 transition-opacity duration-500 ${
           isDark ? "opacity-[0.045]" : "opacity-[0.03]"
         }`}
         style={{

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
-import { macButtonClass } from "@/components/os/GrasioUI";
+import { windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface TrashAppProps {
@@ -140,7 +140,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
         </div>
       </div>
 
-      {/* Grasio Bottom-Right Action Row */}
+      {/* Bottom-Right Action Row */}
       <div className="pt-2.5 flex items-center justify-between gap-3">
         <span
           className={`tabular-nums text-[11.5px] ${
@@ -154,7 +154,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
         <button
           type="button"
           onClick={() => setEmptyNotice(true)}
-          className={macButtonClass("secondary", theme)}
+          className={windowButtonClass("secondary", theme)}
         >
           Empty Bin
         </button>
