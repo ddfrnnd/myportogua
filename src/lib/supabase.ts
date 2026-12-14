@@ -119,6 +119,7 @@ export function normalizePortfolioContent(raw: unknown): PortfolioContent {
     availability: asString(rawProfile.availability, def.profile.availability),
     portrait: asString(rawProfile.portrait, def.profile.portrait),
     email: asString(rawProfile.email, def.profile.email),
+    resumeUrl: asString(rawProfile.resumeUrl, def.profile.resumeUrl ?? "").trim(),
     spotifyUrl: asString(rawProfile.spotifyUrl, def.profile.spotifyUrl ?? ""),
     githubUsername: asString(
       rawProfile.githubUsername,

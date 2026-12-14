@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Folder } from "lucide-react";
+import { FileText, Folder } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import {
   AppId,
@@ -141,13 +141,13 @@ function buildBaseWindows(profile: ProfileData): Record<AppId, WindowState> {
     },
     resume: {
       id: "resume",
-      title: `Resume — ${profile.name}.notes`,
+      title: `Resume.pdf — ${profile.name}`,
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 100,
-      defaultPos: { x: 215, y: 84 },
-      defaultSize: { width: 800, height: 560 },
+      defaultPos: { x: 200, y: 68 },
+      defaultSize: { width: 840, height: 640 },
     },
     gallery: {
       id: "gallery",
@@ -615,6 +615,12 @@ export default function DesktopOS() {
                           size={15}
                           aria-hidden="true"
                           className="text-[#38BDF8] fill-[#38BDF8]"
+                        />
+                      ) : win.id === "resume" ? (
+                        <FileText
+                          size={15}
+                          aria-hidden="true"
+                          className="text-[#FF3B30]"
                         />
                       ) : win.id === "music" ? (
                         <SpotifyAppIcon className="w-4 h-4" />

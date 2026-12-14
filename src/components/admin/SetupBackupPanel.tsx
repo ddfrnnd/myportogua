@@ -63,8 +63,8 @@ create policy "Allow public read of portfolio content"
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'portfolio-media', 'portfolio-media', true, 5242880,
-  array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif']
+  'portfolio-media', 'portfolio-media', true, 10485760,
+  array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'application/pdf']
 )
 on conflict (id) do update
 set public = excluded.public,

@@ -21,6 +21,7 @@ export const PROFILE: ProfileData = {
   availability: "Available for work",
   portrait: "/img/foto-nanda-cutout.png",
   email: "ddfrnnda@gmail.com",
+  resumeUrl: "",
   spotifyUrl: "",
   githubUsername: "ddfrnnd",
   socials: {

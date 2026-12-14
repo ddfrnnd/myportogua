@@ -7,6 +7,7 @@ import {
   ChipListEditor,
   FieldLabel,
   ImageUploaderField,
+  PdfUploaderField,
   inputClass,
 } from "./AdminPrimitives";
 
@@ -142,6 +143,21 @@ export default function ProfileEditor({
             />
           </div>
         </div>
+      </AdminSectionCard>
+
+      <AdminSectionCard
+        title="Dokumen CV / Resume (PDF)"
+        description="Dokumen PDF ini langsung tampil saat pengunjung membuka ikon Resume.pdf di desktop maupun mobile, lengkap dengan tombol buka layar penuh dan download."
+        theme={theme}
+      >
+        <PdfUploaderField
+          label="File Resume.pdf"
+          value={profile.resumeUrl ?? ""}
+          onChange={(url) => update("resumeUrl", url)}
+          theme={theme}
+          supabaseReady={supabaseReady}
+          onNotify={onNotify}
+        />
       </AdminSectionCard>
 
       <AdminSectionCard

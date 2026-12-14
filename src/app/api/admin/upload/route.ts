@@ -12,7 +12,9 @@ type AllowedImageMime =
   | "image/gif"
   | "image/avif";
 
-const ALLOWED_MIME_TYPES = new Set<string>([
+type AllowedUploadMime = AllowedImageMime | "application/pdf";
+
+const ALLOWED_IMAGE_MIMES = new Set<string>([
   "image/png",
   "image/jpeg",
   "image/webp",
@@ -20,7 +22,24 @@ const ALLOWED_MIME_TYPES = new Set<string>([
   "image/avif",
 ]);
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALL_BUCKET_MIME_TYPES: AllowedUploadMime[] = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+  "application/pdf",
+];
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
+
+function detectPdfMime(buf: Buffer): "application/pdf" | null {
+  if (buf.length < 5) return null;
+  // Per PDF spec, %PDF- header must appear within the first 1024 bytes
+  const head = buf.subarray(0, Math.min(buf.length, 1024)).toString("latin1");
+  return head.includes("%PDF-") ? "application/pdf" : null;
+}
 
 function detectImageMime(buf: Buffer): AllowedImageMime | null {
   if (buf.length < 12) return null;
@@ -71,7 +90,7 @@ function detectImageMime(buf: Buffer): AllowedImageMime | null {
   return null;
 }
 
-function extensionForMime(mime: AllowedImageMime): string {
+function extensionForMime(mime: AllowedUploadMime): string {
   switch (mime) {
     case "image/png":
       return "png";
@@ -83,6 +102,8 @@ function extensionForMime(mime: AllowedImageMime): string {
       return "gif";
     case "image/avif":
       return "avif";
+    case "application/pdf":
+      return "pdf";
   }
 }
 
@@ -115,40 +136,62 @@ export async function POST(request: Request) {
 
   const file = formData.get("file");
   const rawFolder = formData.get("folder");
+  const isResumeUpload = rawFolder === "resume";
 
   if (!(file instanceof File)) {
     return NextResponse.json(
-      { error: "File gambar tidak ditemukan." },
-      { status: 400 }
-    );
-  }
-
-  if (file.type && !ALLOWED_MIME_TYPES.has(file.type)) {
-    return NextResponse.json(
       {
-        error:
-          "Format gambar tidak didukung. Gunakan PNG, JPG, WEBP, GIF, atau AVIF.",
+        error: isResumeUpload
+          ? "File PDF tidak ditemukan."
+          : "File gambar tidak ditemukan.",
       },
       { status: 400 }
     );
   }
 
-  if (file.size === 0 || file.size > MAX_BYTES) {
-    return NextResponse.json(
-      { error: "Ukuran file harus lebih dari 0 B dan maksimal 5 MB." },
-      { status: 400 }
-    );
+  if (isResumeUpload) {
+    if (file.type && file.type !== "application/pdf") {
+      return NextResponse.json(
+        { error: "Format dokumen tidak didukung. Gunakan file PDF (.pdf)." },
+        { status: 400 }
+      );
+    }
+    if (file.size === 0 || file.size > MAX_PDF_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran file PDF harus lebih dari 0 B dan maksimal 10 MB." },
+        { status: 400 }
+      );
+    }
+  } else {
+    if (file.type && !ALLOWED_IMAGE_MIMES.has(file.type)) {
+      return NextResponse.json(
+        {
+          error:
+            "Format gambar tidak didukung. Gunakan PNG, JPG, WEBP, GIF, atau AVIF.",
+        },
+        { status: 400 }
+      );
+    }
+    if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran file harus lebih dari 0 B dan maksimal 5 MB." },
+        { status: 400 }
+      );
+    }
   }
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const detectedMime = detectImageMime(buffer);
+  const detectedMime: AllowedUploadMime | null = isResumeUpload
+    ? detectPdfMime(buffer)
+    : detectImageMime(buffer);
 
   if (!detectedMime) {
     return NextResponse.json(
       {
-        error:
-          "Isi file tidak cocok dengan format gambar valid (PNG, JPG, WEBP, GIF, atau AVIF).",
+        error: isResumeUpload
+          ? "Isi file tidak valid sebagai dokumen PDF (%PDF-)."
+          : "Isi file tidak cocok dengan format gambar valid (PNG, JPG, WEBP, GIF, atau AVIF).",
       },
       { status: 400 }
     );
@@ -156,7 +199,7 @@ export async function POST(request: Request) {
 
   const folder =
     typeof rawFolder === "string" &&
-    ["projects", "portrait", "uploads"].includes(rawFolder)
+    ["projects", "portrait", "resume", "uploads"].includes(rawFolder)
       ? rawFolder
       : "uploads";
 
@@ -166,19 +209,45 @@ export async function POST(request: Request) {
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "image";
+      .slice(0, 40) || (isResumeUpload ? "resume" : "image");
 
   const ext = extensionForMime(detectedMime);
   const suffix = crypto.randomBytes(4).toString("hex");
   const storagePath = `${folder}/${Date.now()}-${baseName}-${suffix}.${ext}`;
 
-  const { error } = await client.storage
+  const uploadOptions = {
+    contentType: detectedMime,
+    cacheControl: "31536000",
+    upsert: false,
+  };
+
+  let { error } = await client.storage
     .from(PORTFOLIO_MEDIA_BUCKET)
-    .upload(storagePath, buffer, {
-      contentType: detectedMime,
-      cacheControl: "31536000",
-      upsert: false,
-    });
+    .upload(storagePath, buffer, uploadOptions);
+
+  // Auto-sync existing bucket MIME types & 10 MB limit when uploading a PDF for the first time
+  if (
+    error &&
+    isResumeUpload &&
+    /mime|type|size|exceeded|limit|unsupported|not allowed|invalid/i.test(
+      error.message
+    )
+  ) {
+    const { error: bucketErr } = await client.storage.updateBucket(
+      PORTFOLIO_MEDIA_BUCKET,
+      {
+        public: true,
+        fileSizeLimit: MAX_PDF_BYTES,
+        allowedMimeTypes: ALL_BUCKET_MIME_TYPES,
+      }
+    );
+    if (!bucketErr) {
+      const retry = await client.storage
+        .from(PORTFOLIO_MEDIA_BUCKET)
+        .upload(storagePath, buffer, uploadOptions);
+      error = retry.error;
+    }
+  }
 
   if (error) {
     const hint = error.message.toLowerCase().includes("bucket")

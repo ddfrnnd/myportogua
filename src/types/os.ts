@@ -64,6 +64,7 @@ export interface ProfileData {
   availability: string;
   portrait: string;
   email: string;
+  resumeUrl?: string;
   spotifyUrl?: string;
   githubUsername?: string;
   socials: ProfileSocials;

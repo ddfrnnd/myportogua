@@ -41,14 +41,14 @@ create policy "Allow public read of portfolio content"
   to anon, authenticated
   using (true);
 
--- 3. Create public Storage bucket for uploaded thumbnails & portrait photos
+-- 3. Create public Storage bucket for uploaded thumbnails, portraits & PDF resume
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'portfolio-media',
   'portfolio-media',
   true,
-  5242880, -- 5 MB max per file
-  array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif']
+  10485760, -- 10 MB max per file
+  array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'application/pdf']
 )
 on conflict (id) do update
 set

@@ -1,7 +1,16 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { ImagePlus, Loader2, Plus, Upload, X } from "lucide-react";
+import {
+  ExternalLink,
+  FileText,
+  ImagePlus,
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { SVGLS_ICONS, type BrandIconKey } from "@/lib/svgls";
 import type { ThemeMode } from "@/types/os";
@@ -387,6 +396,225 @@ export function ImageUploaderField({
           >
             Bisa upload langsung dari komputer atau tempel URL gambar / path lokal
             seperti <code className="font-mono">/img/heal.png</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function extractReadableFilename(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = /^https?:\/\//i.test(trimmed)
+      ? new URL(trimmed)
+      : new URL(trimmed, "https://local.invalid");
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    const last = segments[segments.length - 1];
+    return last ? decodeURIComponent(last) : trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
+export function PdfUploaderField({
+  label,
+  value,
+  onChange,
+  theme,
+  supabaseReady,
+  onNotify,
+}: {
+  label: string;
+  value: string;
+  onChange: (nextUrl: string) => void;
+  theme: ThemeMode;
+  supabaseReady: boolean;
+  onNotify: (type: "success" | "error", msg: string) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const isDark = theme === "dark";
+  const hasFile = Boolean(value.trim());
+  const displayName = hasFile ? extractReadableFilename(value) : "";
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "resume");
+
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const json = (await res.json()) as { url?: string; error?: string };
+
+      if (!res.ok || !json.url) {
+        onNotify("error", json.error || "Upload dokumen PDF gagal.");
+        return;
+      }
+
+      onChange(json.url);
+      onNotify(
+        "success",
+        "PDF CV berhasil diupload! Klik Simpan Perubahan untuk publish ke Resume.pdf."
+      );
+    } catch {
+      onNotify("error", "Terjadi kesalahan jaringan saat upload dokumen PDF.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <FieldLabel label={label} hint="Max 10 MB · PDF" theme={theme} />
+
+      <div className="flex flex-col sm:flex-row gap-3 items-start">
+        {/* PDF Status Tile */}
+        <div
+          className={`relative w-full sm:w-44 h-28 rounded-[11px] border p-3 flex flex-col justify-between flex-shrink-0 ${
+            hasFile
+              ? isDark
+                ? "bg-[#1A1D26] border-rose-500/30"
+                : "bg-rose-50/70 border-rose-500/20"
+              : isDark
+                ? "bg-[#161820] border-white/10"
+                : "bg-[#F2F2F7] border-black/10"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-[0.04em] ${
+                hasFile
+                  ? "bg-rose-500 text-white"
+                  : isDark
+                    ? "bg-white/10 text-slate-400"
+                    : "bg-black/8 text-slate-500"
+              }`}
+            >
+              <FileText size={11} aria-hidden="true" />
+              <span>PDF</span>
+            </span>
+            <span
+              className={`text-[10.5px] font-semibold ${
+                hasFile
+                  ? isDark
+                    ? "text-emerald-300"
+                    : "text-emerald-700"
+                  : isDark
+                    ? "text-slate-400"
+                    : "text-slate-500"
+              }`}
+            >
+              {hasFile ? "Terpasang" : "Kosong"}
+            </span>
+          </div>
+
+          <p
+            title={displayName || "Belum ada file PDF"}
+            className={`text-[11.5px] font-mono leading-snug line-clamp-2 break-all ${
+              hasFile
+                ? isDark
+                  ? "text-slate-100"
+                  : "text-[#1D1D1F]"
+                : isDark
+                  ? "text-slate-400"
+                  : "text-slate-500"
+            }`}
+          >
+            {displayName || "Belum ada dokumen CV"}
+          </p>
+
+          {uploading && (
+            <div className="absolute inset-0 rounded-[11px] bg-black/60 backdrop-blur-xs flex items-center justify-center text-white">
+              <Loader2 size={20} className="animate-spin" />
+            </div>
+          )}
+        </div>
+
+        {/* Upload Actions + Direct URL Input */}
+        <div className="flex-1 min-w-0 w-full space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => handleFile(e.target.files?.[0])}
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+              className={adminBtnClass("secondary", theme, true)}
+            >
+              {uploading ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                  <span>Mengupload...</span>
+                </>
+              ) : (
+                <>
+                  <Upload size={13} aria-hidden="true" />
+                  <span>{hasFile ? "Ganti PDF" : "Upload PDF ke Supabase"}</span>
+                </>
+              )}
+            </button>
+
+            {hasFile && (
+              <>
+                <a
+                  href={value.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={adminBtnClass("ghost", theme, true)}
+                >
+                  <span>Preview PDF</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onChange("")}
+                  className={adminBtnClass("danger", theme, true)}
+                >
+                  <Trash2 size={12} aria-hidden="true" />
+                  <span>Hapus</span>
+                </button>
+              </>
+            )}
+
+            {!supabaseReady && (
+              <span
+                className={`text-[11px] ${
+                  isDark ? "text-amber-300" : "text-amber-700"
+                }`}
+              >
+                Butuh koneksi Supabase untuk upload file
+              </span>
+            )}
+          </div>
+
+          <input
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="/resume.pdf, URL Supabase Storage, atau link Google Drive"
+            className={inputClass(theme)}
+          />
+          <p
+            className={`text-[11px] ${
+              isDark ? "text-slate-400" : "text-[#636366]"
+            }`}
+          >
+            Upload file CV PDF langsung dari komputer (maks. 10 MB), atau tempel
+            URL PDF / link share Google Drive / path lokal seperti{" "}
+            <code className="font-mono">/resume.pdf</code>.
           </p>
         </div>
       </div>
