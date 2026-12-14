@@ -191,13 +191,13 @@ function buildBaseWindows(profile: ProfileData): Record<AppId, WindowState> {
     },
     trash: {
       id: "trash",
-      title: "Bin of Ideas — References",
+      title: "Bin of Ideas — sites that make work easier",
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 100,
-      defaultPos: { x: 250, y: 84 },
-      defaultSize: { width: 780, height: 550 },
+      defaultPos: { x: 185, y: 74 },
+      defaultSize: { width: 880, height: 590 },
     },
   };
 }

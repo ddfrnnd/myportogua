@@ -7,6 +7,7 @@ import {
   StackTool,
   TrashIdeaItem,
 } from "@/types/os";
+import { BIN_OF_IDEAS_ITEMS } from "./binOfIdeas";
 
 export const PROFILE: ProfileData = {
   name: "Dede Fernanda",
@@ -607,109 +608,7 @@ export const DESKTOP_ITEMS: DesktopItemConfig[] = [
   },
 ];
 
-export const TRASH_IDEAS: TrashIdeaItem[] = [
-  {
-    name: "Mobbin",
-    type: "UI & Web",
-    url: "https://mobbin.com",
-    size: "mobbin.com",
-    deletedAt: "Mobile Flows",
-    note: "Go-to library of real iOS, Android, and web user flows — essential when designing mobile screens and onboarding.",
-    brandName: "Mobbin",
-    accent: "#111827",
-  },
-  {
-    name: "Godly",
-    type: "UI & Web",
-    url: "https://godly.website",
-    size: "godly.website",
-    deletedAt: "Web Inspiration",
-    note: "Curated gallery of bold editorial web design, interactive portfolios, and high-craft layouts.",
-    brandName: "Godly",
-    accent: "#18181b",
-  },
-  {
-    name: "Cosmos",
-    type: "UI & Web",
-    url: "https://www.cosmos.so",
-    size: "cosmos.so",
-    deletedAt: "Moodboard",
-    note: "Minimal visual bookmarking & creative archive for collecting art direction, typography, and color studies.",
-    brandName: "Cosmos",
-    accent: "#18181b",
-  },
-  {
-    name: "Refero",
-    type: "UI & Web",
-    url: "https://refero.design",
-    size: "refero.design",
-    deletedAt: "Product UI",
-    note: "Clean SaaS & web app pattern library with granular filtering by component, page type, and UX state.",
-    brandName: "Refero",
-    accent: "#2563EB",
-  },
-  {
-    name: "React Bits",
-    type: "Motion",
-    url: "https://reactbits.dev",
-    size: "reactbits.dev",
-    deletedAt: "Micro-Interactions",
-    note: "Open-source animated React components, shaders, and interactive surfaces for expressive web interfaces.",
-    brandName: "React Bits",
-    accent: "#5227FF",
-  },
-  {
-    name: "User Interface Wiki",
-    type: "Motion",
-    url: "https://userinterface.wiki",
-    size: "userinterface.wiki",
-    deletedAt: "UI Craft",
-    note: "Practical craft rules for spring physics, concentric radii, timing curves, and tactile micro-interactions.",
-    brandName: "UI Wiki",
-    accent: "#18181b",
-  },
-  {
-    name: "SVGL",
-    type: "Tools & Icons",
-    url: "https://svgl.app",
-    size: "svgl.app",
-    deletedAt: "Brand SVGs",
-    note: "Official, crisp brand SVG library with light and dark variants — my daily resource for clean product icons.",
-    brandName: "SVGL",
-    icon: "svgl",
-    accent: "#18181b",
-  },
-  {
-    name: "Lucide Icons",
-    type: "Tools & Icons",
-    url: "https://lucide.dev",
-    size: "lucide.dev",
-    deletedAt: "Icon System",
-    note: "Consistent open-source icon set with refined stroke geometry that pairs cleanly with desktop-inspired UI.",
-    brandName: "Lucide",
-    accent: "#F56565",
-  },
-  {
-    name: "Fontshare",
-    type: "Typography",
-    url: "https://www.fontshare.com",
-    size: "fontshare.com",
-    deletedAt: "Typefaces",
-    note: "Free commercial-grade typefaces from Indian Type Foundry — great pairings beyond SF Pro and Inter.",
-    brandName: "Fontshare",
-    accent: "#111827",
-  },
-  {
-    name: "Flutter Gems",
-    type: "Flutter & Dev",
-    url: "https://fluttergems.dev",
-    size: "fluttergems.dev",
-    deletedAt: "Packages",
-    note: "Visual, categorized catalog of curated Flutter & Dart packages for animations, state, and native APIs.",
-    brandName: "Flutter Gems",
-    accent: "#0284C7",
-  },
-];
+export const TRASH_IDEAS: TrashIdeaItem[] = BIN_OF_IDEAS_ITEMS;
 
 export const DEFAULT_PORTFOLIO_CONTENT: PortfolioContent = {
   profile: PROFILE,

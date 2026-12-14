@@ -150,6 +150,7 @@ function BrandfetchFallbackImage({
           alt={`${name} logo`}
           width={size}
           height={size}
+          loading="lazy"
           referrerPolicy="strict-origin-when-cross-origin"
           onError={() => setStage("favicon")}
           className="w-full h-full object-cover"
@@ -160,6 +161,7 @@ function BrandfetchFallbackImage({
           alt={`${name} logo`}
           width={size}
           height={size}
+          loading="lazy"
           unoptimized
           referrerPolicy="no-referrer"
           onError={() => setStage("monogram")}
