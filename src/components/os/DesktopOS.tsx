@@ -20,6 +20,7 @@ import DesktopIcon from "./DesktopIcon";
 import MacDock from "./MacDock";
 import OSWindow from "./OSWindow";
 import PixelCat from "./PixelCat";
+import MobileOS from "./MobileOS";
 import GrasioPortraitWallpaper from "./GrasioPortraitWallpaper";
 import { GitHubAppIcon, SpotifyAppIcon } from "./MacIcons";
 
@@ -31,7 +32,6 @@ function AppWindowFallback() {
   );
 }
 
-const MobileOS = dynamic(() => import("./MobileOS"), { ssr: false });
 const ProjectsApp = dynamic(() => import("@/components/apps/ProjectsApp"), {
   ssr: false,
   loading: AppWindowFallback,
@@ -224,15 +224,18 @@ export default function DesktopOS() {
   const [notifVisible, setNotifVisible] = useState(true);
   const [unreadMail, setUnreadMail] = useState(true);
   const [catEnabled, setCatEnabled] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(true);
+  const [viewportMode, setViewportMode] = useState<"ssr" | "desktop" | "mobile">("ssr");
+  const isDesktop = viewportMode === "desktop";
+  const showDesktopShell = viewportMode !== "mobile";
+  const showMobileShell = viewportMode !== "desktop";
 
   const desktopRef = useRef<HTMLDivElement>(null);
 
-  // Track desktop breakpoint so Framer Motion dragConstraints never measures a hidden 0x0 container
+  // Track desktop breakpoint so both Desktop and Mobile SSR cleanly, then only the active shell stays mounted
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
     const sync = () => {
-      setIsDesktop(mq.matches);
+      setViewportMode(mq.matches ? "desktop" : "mobile");
       if (mq.matches) {
         setLayoutKey((k) => k + 1);
       }
@@ -521,8 +524,8 @@ export default function DesktopOS() {
         onDismiss={() => setNotifVisible(false)}
       />
 
-      {/* DESKTOP CANVAS (md+) — only mounts when viewport >= 768px so drag constraints never clamp to 0x0 */}
-      {isDesktop && (
+      {/* DESKTOP CANVAS (md+) — SSR-rendered for instant desktop paint, unmounted on mobile after hydration */}
+      {showDesktopShell && (
         <main
           ref={desktopRef}
           onMouseDown={(e) => {
@@ -533,6 +536,9 @@ export default function DesktopOS() {
           className="hidden md:block relative w-full h-full pt-8 pb-24"
           aria-label={`${profile.name} Portfolio`}
         >
+          <h1 className="sr-only">
+            {profile.name} — {profile.role}
+          </h1>
           {/* Curated Draggable Desktop Icons & Project Previews */}
           {resolvedDesktopItems.map((item) => (
             <DesktopIcon
@@ -593,12 +599,14 @@ export default function DesktopOS() {
         </main>
       )}
 
-      {/* MOBILE / IPADOS ADAPTATION (< md) */}
-      {!isDesktop && (
+      {/* MOBILE / IPADOS ADAPTATION (< md) — SSR-rendered for instant mobile LCP, unmounted on desktop after hydration */}
+      {showMobileShell && (
         <MobileOS
           theme={theme}
           activeApp={
-            focusedWindow && windows[focusedWindow]?.isOpen
+            viewportMode === "mobile" &&
+            focusedWindow &&
+            windows[focusedWindow]?.isOpen
               ? focusedWindow
               : null
           }

@@ -330,13 +330,13 @@ export default function MenuBar({
           type="button"
           onClick={onToggleTheme}
           aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-          className={`os-focus p-1 rounded transition-colors cursor-pointer ${
+          className={`os-focus p-1.5 min-w-[26px] min-h-[26px] flex items-center justify-center rounded transition-colors cursor-pointer ${
             isDark
-              ? "text-white/80 hover:text-white hover:bg-white/10"
+              ? "text-white/85 hover:text-white hover:bg-white/10"
               : "text-slate-700 hover:text-slate-950 hover:bg-slate-900/8"
           }`}
         >
-          {isDark ? <Sun size={13} /> : <Moon size={13} />}
+          {isDark ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
         </button>
 
         <span className="tabular-nums text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap">

@@ -57,18 +57,25 @@ export default function MobileOS({
   ];
 
   return (
-    <div className="md:hidden relative z-20 h-full w-full flex flex-col pt-9 pb-28 px-4 overflow-y-auto os-scroll">
+    <main
+      aria-label={`${profile.name} Portfolio`}
+      className="md:hidden relative z-20 h-full w-full flex flex-col pt-9 pb-28 px-4 overflow-y-auto os-scroll"
+    >
+      <h1 className="sr-only">
+        {profile.name} — {profile.role}
+      </h1>
+
       {/* iOS Availability Notification Card */}
       <button
         type="button"
         onClick={() => onOpenApp("contact")}
-        className={`os-focus w-full text-left rounded-[18px] p-3 flex items-center gap-3 backdrop-blur-2xl border mb-5 cursor-pointer ${
+        className={`os-focus w-full text-left rounded-[18px] p-3 flex items-center gap-3 backdrop-blur-xl border mb-5 cursor-pointer ${
           isDark
-            ? "bg-[#1C1E26]/84 text-white border-white/14 shadow-xl"
-            : "bg-white/84 text-slate-900 border-white/80 shadow-[0_14px_32px_-8px_rgba(15,23,42,0.16)]"
+            ? "bg-[#1C1E26]/90 text-white border-white/14 shadow-xl"
+            : "bg-white/90 text-slate-900 border-white/85 shadow-[0_14px_32px_-8px_rgba(15,23,42,0.16)]"
         }`}
       >
-        <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center">
+        <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center" aria-hidden="true">
           <AppleWaveEmote className="w-9 h-9" />
         </div>
         <div className="min-w-0 flex-1">
@@ -78,13 +85,13 @@ export default function MobileOS({
           </p>
           <p
             className={`text-[11.5px] truncate mt-0.5 ${
-              isDark ? "text-slate-300" : "text-slate-600"
+              isDark ? "text-slate-300" : "text-slate-700"
             }`}
           >
             {profile.role} · {profile.location}
           </p>
         </div>
-        <ArrowUpRight size={15} className="opacity-70 flex-shrink-0" />
+        <ArrowUpRight size={15} className="opacity-75 flex-shrink-0" aria-hidden="true" />
       </button>
 
       {/* iOS-Style App Grid */}
@@ -94,6 +101,11 @@ export default function MobileOS({
             key={app.id}
             type="button"
             onClick={() => onOpenApp(app.id)}
+            aria-label={
+              app.id === "contact" && unreadMail
+                ? `${app.label} (1 unread message)`
+                : app.label
+            }
             className="os-focus flex flex-col items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
           >
             <div
@@ -105,16 +117,19 @@ export default function MobileOS({
             >
               {app.icon}
               {app.id === "contact" && unreadMail && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C81E1E] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white"
+                >
                   1
                 </span>
               )}
             </div>
             <span
-              className={`text-[11px] font-medium truncate max-w-full ${
+              className={`px-1.5 py-0.5 rounded-[5px] text-[11px] font-semibold leading-tight truncate max-w-full ${
                 isDark
-                  ? "text-white desktop-label-dark"
-                  : "text-slate-900 desktop-label-light"
+                  ? "text-white bg-black/50 desktop-label-dark"
+                  : "text-slate-900 bg-white/85 ring-1 ring-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
               }`}
             >
               {app.label}
@@ -127,10 +142,10 @@ export default function MobileOS({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <h2
-            className={`text-[12px] font-bold uppercase tracking-[0.06em] ${
+            className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold uppercase tracking-[0.06em] ${
               isDark
-                ? "text-white/85 desktop-label-dark"
-                : "text-slate-800 desktop-label-light"
+                ? "text-white bg-black/50"
+                : "text-slate-900 bg-white/85 ring-1 ring-black/[0.06]"
             }`}
           >
             Selected Projects
@@ -138,34 +153,36 @@ export default function MobileOS({
           <button
             type="button"
             onClick={onToggleTheme}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border cursor-pointer ${
+            aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+            className={`os-focus inline-flex items-center gap-1 px-2.5 py-1 min-h-[28px] rounded-full text-[11px] font-semibold backdrop-blur-md border cursor-pointer ${
               isDark
-                ? "bg-black/45 border-white/15 text-white"
-                : "bg-white/75 border-slate-900/12 text-slate-800"
+                ? "bg-black/60 border-white/15 text-white"
+                : "bg-white/90 border-slate-900/12 text-slate-900"
             }`}
           >
-            {isDark ? <Sun size={12} /> : <Moon size={12} />}
+            {isDark ? <Sun size={12} aria-hidden="true" /> : <Moon size={12} aria-hidden="true" />}
             <span>{isDark ? "Light" : "Dark"}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          {projects.map((project) => (
+          {projects.map((project, idx) => (
             <button
               key={project.id}
               type="button"
               onClick={() => onOpenApp("projects", project.id)}
-              className={`os-focus text-left rounded-2xl overflow-hidden backdrop-blur-xl border cursor-pointer active:scale-[0.98] transition-transform ${
+              className={`os-focus text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform ${
                 isDark
-                  ? "bg-[#151822]/82 border-white/14 text-white shadow-lg"
-                  : "bg-white/85 border-slate-900/10 text-slate-900 shadow-md"
+                  ? "bg-[#151822]/92 border-white/14 text-white shadow-lg"
+                  : "bg-white/94 border-slate-900/10 text-slate-900 shadow-md"
               }`}
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F6FA]">
                 <OptimizedImage
                   src={project.image}
                   alt={project.title}
-                  sizes="(max-width: 768px) 46vw, 240px"
+                  priority={idx < 2}
+                  sizes="(max-width: 768px) 46vw, 200px"
                   className="object-cover"
                 />
               </div>
@@ -174,8 +191,8 @@ export default function MobileOS({
                   {project.shortName}
                 </p>
                 <p
-                  className={`text-[10.5px] truncate ${
-                    isDark ? "text-slate-400" : "text-slate-500"
+                  className={`text-[11px] truncate ${
+                    isDark ? "text-slate-300" : "text-slate-700"
                   }`}
                 >
                   {project.category}
@@ -188,7 +205,10 @@ export default function MobileOS({
 
       {/* Bottom Floating Mobile Dock with Liquid GlassSurface */}
       <div className="fixed bottom-3 inset-x-4 z-[850] flex justify-center pointer-events-none">
-        <div className="pointer-events-auto relative h-16 px-4 rounded-[22px] flex items-center">
+        <nav
+          aria-label="Quick dock"
+          className="pointer-events-auto relative h-16 px-4 rounded-[22px] flex items-center"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 rounded-[22px]"
@@ -202,27 +222,27 @@ export default function MobileOS({
               saturation={isDark ? 1.85 : 1.95}
             />
           </div>
-          <div data-glass-lens="" className="relative z-10 flex items-center gap-4">
+          <div className="relative z-10 flex items-center gap-4">
             {(
               [
-                { id: "projects", icon: <FinderProjectsIcon /> },
-                { id: "about", icon: <AboutProfileIcon /> },
-                { id: "terminal", icon: <TerminalAppIcon /> },
-                { id: "contact", icon: <MailAppIcon /> },
-              ] as { id: AppId; icon: React.ReactNode }[]
+                { id: "projects", label: "Open Projects", icon: <FinderProjectsIcon /> },
+                { id: "about", label: "Open About Me", icon: <AboutProfileIcon /> },
+                { id: "terminal", label: "Open Terminal", icon: <TerminalAppIcon /> },
+                { id: "contact", label: "Open Mail", icon: <MailAppIcon /> },
+              ] as { id: AppId; label: string; icon: React.ReactNode }[]
             ).map((dockItem) => (
               <button
                 key={dockItem.id}
                 type="button"
                 onClick={() => onOpenApp(dockItem.id)}
-                aria-label={`Open ${dockItem.id}`}
-                className="w-11 h-11 rounded-[12px] active:scale-90 transition-transform cursor-pointer drop-shadow-[0_4px_10px_rgba(0,0,0,0.24)]"
+                aria-label={dockItem.label}
+                className="os-focus w-11 h-11 rounded-[12px] active:scale-90 transition-transform cursor-pointer drop-shadow-[0_4px_10px_rgba(0,0,0,0.24)]"
               >
                 {dockItem.icon}
               </button>
             ))}
           </div>
-        </div>
+        </nav>
       </div>
 
       {/* Full-Screen iOS App Sheet when an app is open */}
@@ -265,6 +285,6 @@ export default function MobileOS({
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </main>
   );
 }

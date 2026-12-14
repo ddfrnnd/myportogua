@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ThemeMode } from "@/types/os";
+import OptimizedImage from "@/components/ui/OptimizedImage";
 
 interface GrasioPortraitWallpaperProps {
   portrait: string;
@@ -89,13 +90,13 @@ export default function GrasioPortraitWallpaper({
         className="absolute inset-0 flex items-end justify-center will-change-transform"
       >
         <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] grasio-cutout-mask flex items-end justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <OptimizedImage
             src={portrait}
             alt=""
-            decoding="async"
-            fetchPriority="high"
-            className={`h-full w-full object-contain object-bottom transition-[filter,opacity] duration-500 ${
+            priority
+            quality={75}
+            sizes="(max-width: 768px) 66vw, 48vw"
+            className={`object-contain object-bottom transition-[filter,opacity] duration-500 ${
               isDark
                 ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
                 : "blur-[6.5px] brightness-[1.02] contrast-[1.01] saturate-[0.94] opacity-[0.94]"
