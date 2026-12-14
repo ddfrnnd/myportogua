@@ -631,6 +631,8 @@ export default function AdminShell({
                   setContent((prev) => ({ ...prev, trashIdeas }))
                 }
                 theme={theme}
+                supabaseReady={supabaseAdminConfigured}
+                onNotify={notify}
               />
             )}
 

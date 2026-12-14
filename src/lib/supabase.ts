@@ -120,7 +120,11 @@ export function normalizePortfolioContent(raw: unknown): PortfolioContent {
     portrait: asString(rawProfile.portrait, def.profile.portrait),
     email: asString(rawProfile.email, def.profile.email),
     resumeUrl: asString(rawProfile.resumeUrl, def.profile.resumeUrl ?? "").trim(),
-    spotifyUrl: asString(rawProfile.spotifyUrl, def.profile.spotifyUrl ?? ""),
+    spotifyUrl: asString(rawProfile.spotifyUrl, def.profile.spotifyUrl ?? "").trim(),
+    spotifyProfileUrl: asString(
+      rawProfile.spotifyProfileUrl,
+      def.profile.spotifyProfileUrl ?? ""
+    ).trim(),
     githubUsername: asString(
       rawProfile.githubUsername,
       def.profile.githubUsername ?? "ddfrnnd"
@@ -297,18 +301,29 @@ export function normalizePortfolioContent(raw: unknown): PortfolioContent {
       })
     : structuredClone(def.desktopItems);
 
-  // 5. Trash ideas
+  // 5. Trash ideas / Curated References
   const trashIdeas: TrashIdeaItem[] = Array.isArray(input.trashIdeas)
-    ? input.trashIdeas.map((idea) => ({
-        name: asString(idea?.name, "untitled_draft.fig"),
-        type: asString(idea?.type, "File"),
-        size: asString(idea?.size, "1.2 MB"),
-        deletedAt: asString(idea?.deletedAt, "Recently"),
-        note: asString(idea?.note, ""),
-        brandName: asString(idea?.brandName, "Figma"),
-        icon: coerceBrandKey(idea?.icon, "figma"),
-        accent: asString(idea?.accent, "#a855f7"),
-      }))
+    ? input.trashIdeas.map((idea) => {
+        const rawUrl = typeof idea?.url === "string" ? idea.url.trim() : "";
+        const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : undefined;
+        const rawImage = typeof idea?.image === "string" ? idea.image.trim() : "";
+        const safeImage =
+          rawImage && (rawImage.startsWith("/") || /^https?:\/\//i.test(rawImage))
+            ? rawImage
+            : undefined;
+        return {
+          name: asString(idea?.name, "Untitled Reference"),
+          type: asString(idea?.type, "UI & Web"),
+          url: safeUrl,
+          image: safeImage,
+          size: asString(idea?.size, ""),
+          deletedAt: asString(idea?.deletedAt, "Saved"),
+          note: asString(idea?.note, ""),
+          brandName: asString(idea?.brandName, "Design"),
+          icon: coerceBrandKey(idea?.icon, "figma"),
+          accent: asString(idea?.accent, "#007aff"),
+        };
+      })
     : structuredClone(def.trashIdeas);
 
   return {

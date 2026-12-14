@@ -66,6 +66,7 @@ export interface ProfileData {
   email: string;
   resumeUrl?: string;
   spotifyUrl?: string;
+  spotifyProfileUrl?: string;
   githubUsername?: string;
   socials: ProfileSocials;
   disciplines: string[];
@@ -126,6 +127,8 @@ export interface SocialChannel {
 export interface TrashIdeaItem {
   name: string;
   type: string;
+  url?: string;
+  image?: string;
   size: string;
   deletedAt: string;
   note: string;

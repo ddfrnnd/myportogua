@@ -130,15 +130,29 @@ export default function ProfileEditor({
           </div>
           <div>
             <FieldLabel
-              label="Spotify Playlist / Track URL"
-              hint="Default player di Spotify"
+              label="Spotify Profil URL (Opsional)"
+              hint="Tampil kartu profil / Follow"
+              theme={theme}
+            />
+            <input
+              type="url"
+              value={profile.spotifyProfileUrl ?? ""}
+              onChange={(e) => update("spotifyProfileUrl", e.target.value)}
+              placeholder="https://open.spotify.com/user/..."
+              className={inputClass(theme)}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <FieldLabel
+              label="Spotify URL (Playlist / Lagu / Album / Artist / Profil)"
+              hint="Bisa isi playlist, track, album, artist, atau langsung link profil /user/..."
               theme={theme}
             />
             <input
               type="url"
               value={profile.spotifyUrl ?? ""}
               onChange={(e) => update("spotifyUrl", e.target.value)}
-              placeholder="https://open.spotify.com/playlist/..."
+              placeholder="https://open.spotify.com/playlist/... atau https://open.spotify.com/user/..."
               className={inputClass(theme)}
             />
           </div>
