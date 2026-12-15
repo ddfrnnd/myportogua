@@ -12,7 +12,7 @@ import { BIN_OF_IDEAS_ITEMS } from "./binOfIdeas";
 export const PROFILE: ProfileData = {
   name: "Dede Fernanda",
   shortName: "ddfrnnd",
-  role: "UI/UX Designer & Flutter Developer",
+  role: "UI/UX Designer · Web & Android Developer",
   tagline:
     "Passionate UI/UX designer and mobile developer crafting intuitive digital experiences that connect people and solve real-world problems.",
   bio: "I specialize in designing and building digital products that are both visually appealing and easy to use. My passion lies in transforming ideas into intuitive interfaces that help people connect, collaborate, and achieve their goals. Through projects ranging from mobile applications and web platforms to interactive games, I've developed a strong appreciation for creating experiences that balance functionality with simplicity.",
@@ -37,7 +37,7 @@ export const PROFILE: ProfileData = {
     "UI Design",
     "Web Design",
     "Design System",
-    "Flutter Developer",
+    "Web & Android Developer",
     "Prototyping",
     "Wireframing",
   ],
