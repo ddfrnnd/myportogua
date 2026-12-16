@@ -106,7 +106,8 @@ export function AdminSegmentedTabs<T extends string>({
   ariaLabel?: string;
 }) {
   const isDark = theme === "dark";
-  const listRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const positionedRef = useRef(false);
@@ -141,7 +142,7 @@ export function AdminSegmentedTabs<T extends string>({
     syncPill(changed);
 
     if (changed) {
-      const list = listRef.current;
+      const list = scrollRef.current;
       const btn = tabRefs.current.get(activeTab);
       if (list && btn && list.scrollWidth > list.clientWidth + 2) {
         const targetLeft =
@@ -160,79 +161,86 @@ export function AdminSegmentedTabs<T extends string>({
   }, [activeTab, tabs, syncPill]);
 
   useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
+    const track = trackRef.current;
+    const scroller = scrollRef.current;
+    if (!track && !scroller) return;
     const ro = new ResizeObserver(() => syncPill(false));
-    ro.observe(list);
+    if (track) ro.observe(track);
+    if (scroller) ro.observe(scroller);
     return () => ro.disconnect();
   }, [syncPill]);
 
   return (
     <div
-      ref={listRef}
-      role="tablist"
-      aria-label={ariaLabel}
-      className={`relative inline-flex max-w-full overflow-x-auto no-scrollbar touch-pan-x items-center gap-1 p-1 rounded-[12px] border ${
+      ref={scrollRef}
+      className={`inline-flex max-w-full overflow-x-auto no-scrollbar touch-pan-x rounded-[12px] border ${
         isDark
           ? "bg-[#14151B] border-white/[0.08]"
           : "bg-[#E8E8ED]/80 border-slate-900/[0.06]"
       }`}
     >
-      <span
-        ref={pillRef}
-        aria-hidden="true"
-        style={{
-          opacity: 0,
-          willChange: "transform, width",
-        }}
-        className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-[8px] z-0 ${
-          isDark
-            ? "bg-[#282B36] shadow-[0_1px_2px_rgba(2,6,23,0.4)]"
-            : "bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-        }`}
-      />
-      {tabs.map((tab) => {
-        const active = tab.id === activeTab;
-        return (
-          <button
-            key={tab.id}
-            ref={(el) => {
-              if (el) tabRefs.current.set(tab.id, el);
-              else tabRefs.current.delete(tab.id);
-            }}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChange(tab.id)}
-            className={`os-focus relative z-10 inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[8px] text-[12.5px] font-semibold whitespace-nowrap flex-shrink-0 cursor-pointer transition-[color,opacity] duration-200 touch-manipulation [-webkit-tap-highlight-color:transparent] ${
-              active
-                ? isDark
-                  ? "text-white"
-                  : "text-[#1D1D1F]"
-                : isDark
-                  ? "text-slate-400 hover:text-slate-100 active:opacity-70"
-                  : "text-[#636366] hover:text-[#1D1D1F] active:opacity-70"
-            }`}
-          >
-            <span>{tab.label}</span>
-            {tab.badge !== undefined && (
-              <span
-                className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none transition-colors duration-200 ${
-                  active
-                    ? isDark
-                      ? "bg-white/15 text-white"
-                      : "bg-slate-900/[0.07] text-[#1D1D1F]"
-                    : isDark
-                      ? "bg-white/[0.07] text-slate-400"
-                      : "bg-slate-900/[0.06] text-[#636366]"
-                }`}
-              >
-                {tab.badge}
-              </span>
-            )}
-          </button>
-        );
-      })}
+      <div
+        ref={trackRef}
+        role="tablist"
+        aria-label={ariaLabel}
+        className="relative flex items-center min-w-full w-max gap-1 p-1"
+      >
+        <span
+          ref={pillRef}
+          aria-hidden="true"
+          style={{
+            opacity: 0,
+            willChange: "transform, width",
+          }}
+          className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-[8px] z-0 ${
+            isDark
+              ? "bg-[#282B36] shadow-[0_1px_2px_rgba(2,6,23,0.4)]"
+              : "bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+          }`}
+        />
+        {tabs.map((tab) => {
+          const active = tab.id === activeTab;
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                if (el) tabRefs.current.set(tab.id, el);
+                else tabRefs.current.delete(tab.id);
+              }}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(tab.id)}
+              className={`os-focus relative z-10 inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[8px] text-[12.5px] font-semibold whitespace-nowrap flex-shrink-0 cursor-pointer transition-[color,opacity] duration-200 touch-manipulation [-webkit-tap-highlight-color:transparent] ${
+                active
+                  ? isDark
+                    ? "text-white"
+                    : "text-[#1D1D1F]"
+                  : isDark
+                    ? "text-slate-400 hover:text-slate-100 active:opacity-70"
+                    : "text-[#636366] hover:text-[#1D1D1F] active:opacity-70"
+              }`}
+            >
+              <span>{tab.label}</span>
+              {tab.badge !== undefined && (
+                <span
+                  className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none transition-colors duration-200 ${
+                    active
+                      ? isDark
+                        ? "bg-white/15 text-white"
+                        : "bg-slate-900/[0.07] text-[#1D1D1F]"
+                      : isDark
+                        ? "bg-white/[0.07] text-slate-400"
+                        : "bg-slate-900/[0.06] text-[#636366]"
+                  }`}
+                >
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

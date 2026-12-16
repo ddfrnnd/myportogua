@@ -12,10 +12,9 @@ const PILL_TRANSITION =
 
 /**
  * Segmented pill tab bar used inside application windows.
- * Drives a single persistent GPU-composited sliding pill via `pillRef`
- * (`translate3d` + iOS `cubic-bezier(0.32, 0.72, 0, 1)`), measured with
- * `offsetLeft`/`offsetWidth` so horizontal scrolling & taps on mobile stay
- * 120fps smooth with zero React re-renders and zero `layoutId` main-thread jank.
+ * Uses a single persistent GPU-composited sliding pill inside an inner `w-max`
+ * track so horizontal scrolling on mobile (even with 15+ tabs) never clips,
+ * jitters, or fights React renders.
  */
 export function WindowTabBar<T extends string>({
   tabs,
@@ -26,7 +25,7 @@ export function WindowTabBar<T extends string>({
   onAddClick,
   addLabel = "Add tab",
 }: {
-  tabs: { id: T; label: string }[];
+  tabs: { id: T; label: string; badge?: string | number }[];
   activeTab: T;
   onSelect: (id: T) => void;
   theme: ThemeMode;
@@ -35,7 +34,8 @@ export function WindowTabBar<T extends string>({
   addLabel?: string;
 }) {
   const isDark = theme === "dark";
-  const listRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const positionedRef = useRef(false);
@@ -72,7 +72,7 @@ export function WindowTabBar<T extends string>({
 
     // Smoothly center the selected tab if the tablist overflows horizontally on mobile
     if (changed) {
-      const list = listRef.current;
+      const list = scrollRef.current;
       const btn = tabRefs.current.get(activeTab);
       if (list && btn && list.scrollWidth > list.clientWidth + 2) {
         const targetLeft =
@@ -92,11 +92,13 @@ export function WindowTabBar<T extends string>({
 
   // Keep pill aligned across viewport resizes, orientation flips, and late webfont swaps
   useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
+    const track = trackRef.current;
+    const scroller = scrollRef.current;
+    if (!track && !scroller) return;
 
     const ro = new ResizeObserver(() => syncPill(false));
-    ro.observe(list);
+    if (track) ro.observe(track);
+    if (scroller) ro.observe(scroller);
 
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
@@ -137,73 +139,93 @@ export function WindowTabBar<T extends string>({
       className="flex items-center gap-2 px-2.5 pt-2.5 lg:pt-0 pb-2 flex-shrink-0"
     >
       <div
-        ref={listRef}
-        role="tablist"
-        onKeyDown={handleKeyDown}
-        className={`relative flex-1 min-w-0 flex items-center p-[3px] rounded-full overflow-x-auto no-scrollbar touch-pan-x ${
+        ref={scrollRef}
+        className={`flex-1 min-w-0 rounded-full overflow-x-auto no-scrollbar touch-pan-x ${
           isDark
             ? "bg-[#2C2D35] ring-1 ring-white/[0.06]"
             : "bg-[#E6E6EA] ring-1 ring-black/[0.04]"
         }`}
       >
-        {/* Persistent GPU-composited sliding pill */}
-        <span
-          ref={pillRef}
-          aria-hidden="true"
-          style={{
-            opacity: 0,
-            willChange: "transform, width",
-          }}
-          className={`pointer-events-none absolute left-0 top-[3px] bottom-[3px] rounded-full z-0 ${
-            isDark
-              ? "bg-[#424450] shadow-[0_1px_3px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
-              : "bg-white shadow-[0_1px_3px_rgba(15,23,42,0.12),0_0.5px_1px_rgba(15,23,42,0.06)]"
-          }`}
-        />
+        <div
+          ref={trackRef}
+          role="tablist"
+          onKeyDown={handleKeyDown}
+          className="relative flex items-center min-w-full w-max p-[3px]"
+        >
+          {/* Persistent GPU-composited sliding pill inside full-width inner track */}
+          <span
+            ref={pillRef}
+            aria-hidden="true"
+            style={{
+              opacity: 0,
+              willChange: "transform, width",
+            }}
+            className={`pointer-events-none absolute left-0 top-[3px] bottom-[3px] rounded-full z-0 ${
+              isDark
+                ? "bg-[#424450] shadow-[0_1px_3px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
+                : "bg-white shadow-[0_1px_3px_rgba(15,23,42,0.12),0_0.5px_1px_rgba(15,23,42,0.06)]"
+            }`}
+          />
 
-        {tabs.map((tab) => {
-          const isActive = tab.id === activeTab;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                if (el) tabRefs.current.set(tab.id, el);
-                else tabRefs.current.delete(tab.id);
-              }}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => onSelect(tab.id)}
-              className={`os-focus relative z-10 flex-1 shrink-0 min-w-fit min-h-[34px] px-3.5 py-1.5 rounded-full text-[12.5px] tracking-[-0.01em] transition-[color,opacity] duration-200 cursor-pointer whitespace-nowrap touch-manipulation [-webkit-tap-highlight-color:transparent] ${
-                isActive
-                  ? isDark
-                    ? "text-white"
-                    : "text-[#1D1D1F]"
-                  : isDark
-                    ? "text-[#A1A1AA] hover:text-white active:opacity-70"
-                    : "text-[#52525B] hover:text-[#1D1D1F] active:opacity-70"
-              }`}
-            >
-              {/* Reserve semibold width invisibly so switching tabs never shifts sibling labels */}
-              <span className="inline-grid place-items-center">
-                <span
-                  aria-hidden="true"
-                  className="col-start-1 row-start-1 invisible font-semibold select-none"
-                >
-                  {tab.label}
+          {tabs.map((tab) => {
+            const isActive = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  if (el) tabRefs.current.set(tab.id, el);
+                  else tabRefs.current.delete(tab.id);
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => onSelect(tab.id)}
+                className={`os-focus relative z-10 flex-1 shrink-0 min-w-fit min-h-[34px] px-3.5 py-1.5 rounded-full text-[12.5px] tracking-[-0.01em] transition-[color,opacity] duration-200 cursor-pointer whitespace-nowrap touch-manipulation [-webkit-tap-highlight-color:transparent] inline-flex items-center justify-center gap-1.5 ${
+                  isActive
+                    ? isDark
+                      ? "text-white"
+                      : "text-[#1D1D1F]"
+                    : isDark
+                      ? "text-[#A1A1AA] hover:text-white active:opacity-70"
+                      : "text-[#52525B] hover:text-[#1D1D1F] active:opacity-70"
+                }`}
+              >
+                {/* Reserve semibold width invisibly so switching tabs never shifts sibling labels */}
+                <span className="inline-grid place-items-center">
+                  <span
+                    aria-hidden="true"
+                    className="col-start-1 row-start-1 invisible font-semibold select-none"
+                  >
+                    {tab.label}
+                  </span>
+                  <span
+                    className={`col-start-1 row-start-1 ${
+                      isActive ? "font-semibold" : "font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
                 </span>
-                <span
-                  className={`col-start-1 row-start-1 ${
-                    isActive ? "font-semibold" : "font-medium"
-                  }`}
-                >
-                  {tab.label}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+                {tab.badge !== undefined && (
+                  <span
+                    className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-200 ${
+                      isActive
+                        ? isDark
+                          ? "bg-white/15 text-white"
+                          : "bg-slate-900/[0.07] text-[#1D1D1F]"
+                        : isDark
+                          ? "bg-white/[0.08] text-slate-300"
+                          : "bg-black/[0.06] text-[#52525B]"
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {onAddClick && (

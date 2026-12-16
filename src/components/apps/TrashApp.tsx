@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -26,7 +26,7 @@ import {
 import { usePortfolio } from "@/context/PortfolioContext";
 import { BIN_CATEGORY_META } from "@/data/binOfIdeas";
 import { ThemeMode, TrashIdeaItem } from "@/types/os";
-import { windowButtonClass } from "@/components/os/WindowUI";
+import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { ReferenceLogo } from "@/components/ui/BrandLogo";
 
 interface TrashAppProps {
@@ -217,13 +217,12 @@ export default function TrashApp({ theme }: TrashAppProps) {
     () => (contextIdeas.length > 0 ? contextIdeas : (fetchedIdeas ?? [])),
     [contextIdeas, fetchedIdeas]
   );
+
+  const [activeTab, setActiveTab] = useState<string>("All");
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>("");
   const [spotlightKey, setSpotlightKey] = useState<string | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const sectionRefs = useRef<Map<string, HTMLElement>>(new Map());
   const rowRefs = useRef<Map<string, HTMLElement>>(new Map());
-  const scrollRafRef = useRef<number | null>(null);
   const isDark = theme === "dark";
 
   // Build ordered category list preserving BIN_CATEGORY_META order, then any custom categories from /admin
@@ -256,75 +255,68 @@ export default function TrashApp({ theme }: TrashAppProps) {
     });
   }, [trashIdeas]);
 
-  const filteredGroups = useMemo<GroupedSection[]>(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return allGroups;
-    return allGroups
+  const effectiveTab =
+    activeTab === "All" || allGroups.some((g) => g.label === activeTab)
+      ? activeTab
+      : "All";
+
+  const categoryTabs = useMemo(
+    () => [
+      { id: "All", label: "All", badge: trashIdeas.length },
+      ...allGroups.map((g) => ({
+        id: g.label,
+        label: g.label,
+        badge: g.items.length,
+      })),
+    ],
+    [allGroups, trashIdeas.length]
+  );
+
+  const trimmedQuery = query.trim().toLowerCase();
+
+  // When searching, search across all categories automatically so results are never hidden behind another tab;
+  // otherwise filter cleanly to the active tab (zero scroll-spy flicker, instant 60+ FPS switching).
+  const visibleGroups = useMemo<GroupedSection[]>(() => {
+    const base =
+      trimmedQuery || effectiveTab === "All"
+        ? allGroups
+        : allGroups.filter((g) => g.label === effectiveTab);
+
+    if (!trimmedQuery) return base;
+
+    return base
       .map((group) => ({
         ...group,
         items: group.items.filter(
           (item) =>
-            item.name.toLowerCase().includes(q) ||
-            item.type.toLowerCase().includes(q) ||
-            (item.url ?? "").toLowerCase().includes(q) ||
-            item.size.toLowerCase().includes(q) ||
-            item.note.toLowerCase().includes(q)
+            item.name.toLowerCase().includes(trimmedQuery) ||
+            item.type.toLowerCase().includes(trimmedQuery) ||
+            (item.url ?? "").toLowerCase().includes(trimmedQuery) ||
+            item.size.toLowerCase().includes(trimmedQuery) ||
+            item.note.toLowerCase().includes(trimmedQuery)
         ),
       }))
       .filter((group) => group.items.length > 0);
-  }, [allGroups, query]);
+  }, [allGroups, effectiveTab, trimmedQuery]);
 
   const totalShown = useMemo(
-    () => filteredGroups.reduce((sum, g) => sum + g.items.length, 0),
-    [filteredGroups]
+    () => visibleGroups.reduce((sum, g) => sum + g.items.length, 0),
+    [visibleGroups]
   );
 
-  const currentActive =
-    activeCategory && filteredGroups.some((g) => g.label === activeCategory)
-      ? activeCategory
-      : filteredGroups[0]?.label ?? "";
-
-  const scrollToCategory = useCallback((label: string) => {
-    setActiveCategory(label);
-    const el = sectionRefs.current.get(label);
-    const container = scrollContainerRef.current;
-    if (el && container) {
-      const top = el.offsetTop - 16;
-      container.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  const handleSelectTab = (nextTab: string) => {
+    setActiveTab(nextTab);
+    if (query) setQuery("");
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
     }
-  }, []);
-
-  const handleScroll = useCallback(() => {
-    if (scrollRafRef.current !== null) return;
-    scrollRafRef.current = window.requestAnimationFrame(() => {
-      scrollRafRef.current = null;
-      const container = scrollContainerRef.current;
-      if (!container || filteredGroups.length === 0) return;
-      const scrollTop = container.scrollTop + 44;
-      let matched = filteredGroups[0].label;
-      for (const group of filteredGroups) {
-        const el = sectionRefs.current.get(group.label);
-        if (el && el.offsetTop <= scrollTop) {
-          matched = group.label;
-        }
-      }
-      setActiveCategory((prev) => (prev === matched ? prev : matched));
-    });
-  }, [filteredGroups]);
-
-  useEffect(() => {
-    return () => {
-      if (scrollRafRef.current !== null) {
-        window.cancelAnimationFrame(scrollRafRef.current);
-      }
-    };
-  }, []);
+  };
 
   const handleSurprisePick = () => {
-    const flat: { item: TrashIdeaItem; key: string; category: string }[] = [];
-    for (const group of filteredGroups) {
+    const flat: { item: TrashIdeaItem; key: string }[] = [];
+    for (const group of visibleGroups) {
       group.items.forEach((item, idx) => {
-        flat.push({ item, key: `${group.id}-${item.name}-${idx}`, category: group.label });
+        flat.push({ item, key: `${group.id}-${item.name}-${idx}` });
       });
     }
     if (flat.length === 0) return;
@@ -333,165 +325,11 @@ export default function TrashApp({ theme }: TrashAppProps) {
     if (!picked) return;
 
     setSpotlightKey(picked.key);
-    setActiveCategory(picked.category);
     const rowEl = rowRefs.current.get(picked.key);
     if (rowEl) {
       rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
-
-  // Memoize the 246-row section tree so activeCategory scroll updates only re-render the tiny sidebar
-  const renderedSections = useMemo(
-    () =>
-      filteredGroups.map((group) => (
-        <section
-          key={group.id}
-          id={`bin-${group.id}`}
-          ref={(node) => {
-            if (node) sectionRefs.current.set(group.label, node);
-            else sectionRefs.current.delete(group.label);
-          }}
-          className="bin-section space-y-3 scroll-mt-4"
-        >
-          {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
-          <div className="flex items-center gap-3.5 pb-1">
-            <CategoryThumb category={group.label} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-[13.5px] font-bold tracking-[0.015em] uppercase truncate">
-                  {group.heading}
-                </h2>
-                <span
-                  className={`tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full ${
-                    isDark
-                      ? "bg-white/[0.08] text-slate-300"
-                      : "bg-black/[0.05] text-[#636366]"
-                  }`}
-                >
-                  {group.items.length}
-                </span>
-              </div>
-              <p
-                className={`text-[12px] italic mt-0.5 truncate ${
-                  isDark ? "text-slate-400" : "text-[#636366]"
-                }`}
-              >
-                {group.subtitle}
-              </p>
-            </div>
-          </div>
-
-          {/* 2-Column Scannable Link Rows */}
-          <div
-            className={`divide-y rounded-[10px] border overflow-hidden ${
-              isDark
-                ? "divide-white/[0.05] border-white/[0.06] bg-[#16171E]/60"
-                : "divide-black/[0.045] border-black/[0.06] bg-[#FAFAFC]/60"
-            }`}
-          >
-            {group.items.map((item, idx) => {
-              const rowKey = `${group.id}-${item.name}-${idx}`;
-              const isSpotlit = spotlightKey === rowKey;
-              const displayUrl = formatDisplayUrl(item.url, item.size);
-
-              const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-[background-color,transform] duration-150 active:scale-[0.995] ${
-                isSpotlit
-                  ? isDark
-                    ? "bg-[#0A84FF]/20 ring-1 ring-inset ring-[#0A84FF]/60"
-                    : "bg-[#007AFF]/10 ring-1 ring-inset ring-[#007AFF]/40"
-                  : isDark
-                    ? "hover:bg-white/[0.05]"
-                    : "hover:bg-black/[0.03]"
-              }`;
-
-              const rowContent = (
-                <>
-                  {/* Left Column: Real SVGL/Brandfetch Icon + Italic Site Name */}
-                  <div className="flex items-center gap-2.5 min-w-0 @lg:w-[40%] flex-shrink-0">
-                    <ReferenceLogo
-                      icon={item.icon}
-                      url={item.url || item.size}
-                      name={item.brandName || item.name}
-                      size={20}
-                      theme={theme}
-                      accent={item.accent}
-                      framed
-                    />
-                    <div className="min-w-0">
-                      <span className="block text-[12.5px] italic font-medium tracking-[-0.01em] truncate">
-                        {item.name}
-                      </span>
-                      {item.note && (
-                        <span
-                          className={`block text-[11px] truncate ${
-                            isDark ? "text-slate-400" : "text-[#636366]"
-                          }`}
-                        >
-                          {item.note}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right Column: Clean Clickable Blue URL */}
-                  <div className="flex items-center justify-between gap-2 min-w-0 flex-1 pl-[30px] @lg:pl-0">
-                    <span
-                      className={`text-[12px] font-medium truncate group-hover:underline ${
-                        isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
-                      }`}
-                    >
-                      {displayUrl}
-                    </span>
-                    {item.url && (
-                      <ArrowUpRight
-                        size={13}
-                        aria-hidden="true"
-                        className={`flex-shrink-0 opacity-55 lg:opacity-0 lg:group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                          isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
-                        }`}
-                      />
-                    )}
-                  </div>
-                </>
-              );
-
-              if (item.url) {
-                return (
-                  <a
-                    key={rowKey}
-                    ref={(node) => {
-                      if (node) rowRefs.current.set(rowKey, node);
-                      else rowRefs.current.delete(rowKey);
-                    }}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setSpotlightKey(rowKey)}
-                    className={rowClasses}
-                  >
-                    {rowContent}
-                  </a>
-                );
-              }
-
-              return (
-                <div
-                  key={rowKey}
-                  ref={(node) => {
-                    if (node) rowRefs.current.set(rowKey, node);
-                    else rowRefs.current.delete(rowKey);
-                  }}
-                  className={rowClasses}
-                >
-                  {rowContent}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )),
-    [filteredGroups, spotlightKey, theme, isDark]
-  );
 
   if (loadingIdeas) {
     return (
@@ -527,162 +365,272 @@ export default function TrashApp({ theme }: TrashAppProps) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
-      <div
-        className={`flex-1 min-h-0 rounded-[10px] border flex flex-col @xl:flex-row overflow-hidden ${
-          isDark ? "border-white/[0.08]" : "border-black/[0.07]"
-        }`}
-      >
-      {/* Left Sidebar (Finder-style category index on desktop, horizontal strip on mobile) */}
-      <aside
-        aria-label="Reference categories"
-        className={`flex-shrink-0 border-b @xl:border-b-0 @xl:border-r @xl:w-[206px] flex flex-col ${
-          isDark
-            ? "bg-[#16171E] border-white/[0.08]"
-            : "bg-[#F2F2F7] border-black/[0.08]"
-        }`}
-      >
-        <nav className="flex @xl:flex-col gap-1 p-2 overflow-x-auto @xl:overflow-x-hidden @xl:overflow-y-auto os-scroll">
-          {allGroups.map((group) => {
-            const visibleCount =
-              filteredGroups.find((g) => g.label === group.label)?.items.length ?? 0;
-            const isActive = currentActive === group.label;
-            const disabled = query.trim().length > 0 && visibleCount === 0;
+    <div className="flex-1 min-h-0 flex flex-col">
+      {/* Unified GPU Sliding Pill Category Tabs — identical to every other OS app */}
+      <WindowTabBar
+        tabs={categoryTabs}
+        activeTab={effectiveTab}
+        onSelect={handleSelectTab}
+        theme={theme}
+        layoutGroupId="trash"
+      />
 
-            return (
-              <button
-                key={group.id}
-                type="button"
-                disabled={disabled}
-                onClick={() => scrollToCategory(group.label)}
-                className={`os-focus flex items-center justify-between gap-2 px-2.5 min-h-[32px] py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer flex-shrink-0 ${
-                  disabled
-                    ? "opacity-35 cursor-not-allowed"
-                    : isActive
-                      ? isDark
-                        ? "bg-white/[0.14] text-white shadow-[0_1px_2px_rgba(2,6,23,0.28)]"
-                        : "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(15,23,42,0.09)] ring-1 ring-black/[0.05]"
-                      : isDark
-                        ? "text-slate-300 hover:bg-white/[0.06] hover:text-white"
-                        : "text-[#3A3A3C] hover:bg-black/[0.045] hover:text-[#1D1D1F]"
-                }`}
-              >
-                <span className="truncate">{group.label}</span>
-                <span
-                  className={`tabular-nums min-w-[22px] h-[18px] px-1.5 rounded-full text-[10.5px] font-semibold inline-flex items-center justify-center flex-shrink-0 ${
-                    isActive
-                      ? isDark
-                        ? "bg-white/20 text-white"
-                        : "bg-[#E5E5EA] text-[#1D1D1F]"
-                      : isDark
-                        ? "bg-white/[0.08] text-slate-300"
-                        : "bg-black/[0.07] text-[#52525B]"
-                  }`}
-                >
-                  {query.trim() ? visibleCount : group.items.length}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      {/* Right Content Pane: Search Toolbar + Categorized Resource Directory */}
-      <div
-        className={`flex-1 min-w-0 min-h-0 flex flex-col ${
-          isDark ? "bg-[#1C1D24]" : "bg-white"
-        }`}
-      >
-        {/* Top Search & Quick Actions Bar */}
+      {/* Inset Rounded Directory Frame (concentric with 20px window) */}
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex items-center justify-between gap-2.5 px-3.5 @3xl:px-5 py-2.5 border-b flex-shrink-0 ${
+          className={`flex-1 min-h-0 rounded-[10px] border flex flex-col overflow-hidden ${
             isDark
-              ? "border-white/[0.07] bg-[#191A21]/90"
-              : "border-black/[0.06] bg-[#FAFAFC]/90"
+              ? "bg-[#15161B] border-white/[0.08]"
+              : "bg-[#F5F5F7] border-black/[0.06]"
           }`}
         >
-          <div className="relative flex-1 max-w-sm">
-            <Search
-              size={13.5}
-              aria-hidden="true"
-              className={`absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${
-                isDark ? "text-slate-400" : "text-slate-500"
-              }`}
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${trashIdeas.length} sites & categories…`}
-              aria-label="Search references"
-              className={`os-focus w-full pl-8 pr-8 py-1.5 rounded-[8px] text-[16px] lg:text-[12px] border outline-none transition-colors ${
-                isDark
-                  ? "bg-[#121319] border-white/10 text-white placeholder:text-slate-500 focus:border-[#0A84FF]"
-                  : "bg-white border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF]"
-              }`}
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                className="os-focus absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md opacity-65 hover:opacity-100 transition-[opacity,transform] duration-150 active:scale-[0.95] cursor-pointer after:content-[''] after:absolute after:-inset-1"
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          {/* Search & Quick Actions Toolbar */}
+          <div
+            className={`flex items-center justify-between gap-2.5 px-3.5 @3xl:px-5 py-2.5 border-b flex-shrink-0 ${
+              isDark
+                ? "border-white/[0.07] bg-[#191A21]"
+                : "border-black/[0.06] bg-white"
+            }`}
+          >
+            <div className="relative flex-1 max-w-sm">
+              <Search
+                size={13.5}
+                aria-hidden="true"
+                className={`absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${
+                  isDark ? "text-slate-400" : "text-slate-500"
+                }`}
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${trashIdeas.length} sites & categories…`}
+                aria-label="Search references"
+                className={`os-focus w-full pl-8 pr-8 py-1.5 rounded-[8px] text-[16px] lg:text-[12px] border outline-none transition-colors ${
+                  isDark
+                    ? "bg-[#121319] border-white/10 text-white placeholder:text-slate-500 focus:border-[#0A84FF]"
+                    : "bg-[#F8F8FA] border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF] focus:bg-white"
+                }`}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="os-focus absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md opacity-65 hover:opacity-100 transition-[opacity,transform] duration-150 active:scale-[0.95] cursor-pointer after:content-[''] after:absolute after:-inset-1"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              )}
+            </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <span
-              className={`hidden @lg:inline text-[11px] tabular-nums ${
-                isDark ? "text-slate-400" : "text-[#636366]"
-              }`}
-            >
-              {query.trim()
-                ? `${totalShown} / ${trashIdeas.length}`
-                : `${allGroups.length} categories · ${trashIdeas.length} sites`}
-            </span>
-            <button
-              type="button"
-              onClick={handleSurprisePick}
-              disabled={totalShown === 0}
-              className={windowButtonClass("secondary", theme)}
-            >
-              <Shuffle size={12.5} aria-hidden="true" />
-              <span className="hidden @md:inline">Random</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Category Sections (content-visibility virtualization for 60+ FPS mobile scroll) */}
-        <div
-          ref={scrollContainerRef}
-          onScroll={handleScroll}
-          className="relative flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll px-3.5 @3xl:px-6 py-4 @3xl:py-5 space-y-7"
-        >
-          {filteredGroups.length === 0 ? (
-            <div className="py-14 text-center space-y-2.5">
-              <p
-                className={`text-[13px] font-medium ${
-                  isDark ? "text-slate-300" : "text-[#48484A]"
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span
+                className={`hidden @lg:inline text-[11px] tabular-nums ${
+                  isDark ? "text-slate-400" : "text-[#636366]"
                 }`}
               >
-                No sites match &ldquo;{query}&rdquo;
-              </p>
+                {trimmedQuery
+                  ? `${totalShown} / ${trashIdeas.length} matches`
+                  : effectiveTab === "All"
+                    ? `${allGroups.length} categories · ${trashIdeas.length} sites`
+                    : `${totalShown} sites in ${effectiveTab}`}
+              </span>
               <button
                 type="button"
-                onClick={() => setQuery("")}
+                onClick={handleSurprisePick}
+                disabled={totalShown === 0}
                 className={windowButtonClass("secondary", theme)}
               >
-                Clear Search
+                <Shuffle size={12.5} aria-hidden="true" />
+                <span className="hidden @md:inline">Random</span>
               </button>
             </div>
-          ) : (
-            renderedSections
-          )}
+          </div>
+
+          {/* Scrollable Categorized Resource Directory */}
+          <div
+            ref={scrollContainerRef}
+            className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll px-3.5 @3xl:px-6 py-4 @3xl:py-5"
+          >
+            <div
+              key={`${effectiveTab}-${trimmedQuery ? "search" : "browse"}`}
+              className="tab-panel-enter max-w-5xl mx-auto w-full space-y-6"
+            >
+              {visibleGroups.length === 0 ? (
+                <div className="py-14 text-center space-y-2.5">
+                  <p
+                    className={`text-[13px] font-medium ${
+                      isDark ? "text-slate-300" : "text-[#48484A]"
+                    }`}
+                  >
+                    No sites match &ldquo;{query}&rdquo;
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className={windowButtonClass("secondary", theme)}
+                  >
+                    Clear Search
+                  </button>
+                </div>
+              ) : (
+                visibleGroups.map((group) => (
+                  <section
+                    key={group.id}
+                    id={`bin-${group.id}`}
+                    className={`${
+                      effectiveTab === "All" && !trimmedQuery
+                        ? "bin-section "
+                        : ""
+                    }space-y-3`}
+                  >
+                    {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
+                    <div className="flex items-center gap-3.5 pb-1">
+                      <CategoryThumb category={group.label} />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-[13.5px] font-bold tracking-[0.015em] uppercase truncate">
+                            {group.heading}
+                          </h2>
+                          <span
+                            className={`tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full ${
+                              isDark
+                                ? "bg-white/[0.08] text-slate-300"
+                                : "bg-black/[0.05] text-[#636366]"
+                            }`}
+                          >
+                            {group.items.length}
+                          </span>
+                        </div>
+                        <p
+                          className={`text-[12px] italic mt-0.5 truncate ${
+                            isDark ? "text-slate-400" : "text-[#636366]"
+                          }`}
+                        >
+                          {group.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 2-Column Scannable Link Rows */}
+                    <div
+                      className={`divide-y rounded-[10px] border overflow-hidden ${
+                        isDark
+                          ? "divide-white/[0.05] border-white/[0.07] bg-[#1C1D24]"
+                          : "divide-black/[0.045] border-black/[0.06] bg-white"
+                      }`}
+                    >
+                      {group.items.map((item, idx) => {
+                        const rowKey = `${group.id}-${item.name}-${idx}`;
+                        const isSpotlit = spotlightKey === rowKey;
+                        const displayUrl = formatDisplayUrl(
+                          item.url,
+                          item.size
+                        );
+
+                        const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-[background-color,transform] duration-150 active:scale-[0.995] ${
+                          isSpotlit
+                            ? isDark
+                              ? "bg-[#0A84FF]/20 ring-1 ring-inset ring-[#0A84FF]/60"
+                              : "bg-[#007AFF]/10 ring-1 ring-inset ring-[#007AFF]/40"
+                            : isDark
+                              ? "hover:bg-white/[0.05]"
+                              : "hover:bg-black/[0.03]"
+                        }`;
+
+                        const rowContent = (
+                          <>
+                            <div className="flex items-center gap-2.5 min-w-0 @lg:w-[40%] flex-shrink-0">
+                              <ReferenceLogo
+                                icon={item.icon}
+                                url={item.url || item.size}
+                                name={item.brandName || item.name}
+                                size={20}
+                                theme={theme}
+                                accent={item.accent}
+                                framed
+                              />
+                              <div className="min-w-0">
+                                <span className="block text-[12.5px] italic font-medium tracking-[-0.01em] truncate">
+                                  {item.name}
+                                </span>
+                                {item.note && (
+                                  <span
+                                    className={`block text-[11px] truncate ${
+                                      isDark
+                                        ? "text-slate-400"
+                                        : "text-[#636366]"
+                                    }`}
+                                  >
+                                    {item.note}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 min-w-0 flex-1 pl-[30px] @lg:pl-0">
+                              <span
+                                className={`text-[12px] font-medium truncate group-hover:underline ${
+                                  isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
+                                }`}
+                              >
+                                {displayUrl}
+                              </span>
+                              {item.url && (
+                                <ArrowUpRight
+                                  size={13}
+                                  aria-hidden="true"
+                                  className={`flex-shrink-0 opacity-55 lg:opacity-0 lg:group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                                    isDark
+                                      ? "text-[#4EA3FF]"
+                                      : "text-[#0066CC]"
+                                  }`}
+                                />
+                              )}
+                            </div>
+                          </>
+                        );
+
+                        if (item.url) {
+                          return (
+                            <a
+                              key={rowKey}
+                              ref={(node) => {
+                                if (node) rowRefs.current.set(rowKey, node);
+                                else rowRefs.current.delete(rowKey);
+                              }}
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setSpotlightKey(rowKey)}
+                              className={rowClasses}
+                            >
+                              {rowContent}
+                            </a>
+                          );
+                        }
+
+                        return (
+                          <div
+                            key={rowKey}
+                            ref={(node) => {
+                              if (node) rowRefs.current.set(rowKey, node);
+                              else rowRefs.current.delete(rowKey);
+                            }}
+                            className={rowClasses}
+                          >
+                            {rowContent}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))
+              )}
+            </div>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );
