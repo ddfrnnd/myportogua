@@ -369,8 +369,24 @@ body {
   will-change: transform, opacity;
 }
 
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-panel-enter {
+  animation: tab-panel-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bf-marquee-track,
+  .tab-panel-enter,
   .mobile-sheet-enter,
   .mobile-sheet-exit,
   .mobile-backdrop-enter,

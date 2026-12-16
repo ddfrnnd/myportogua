@@ -199,14 +199,15 @@ export default function TerminalApp({
           output = ["Launching GitHub.app..."];
           accent = "success";
         } else if (
-          [
-            "about",
-            "projects",
-            "resume",
-            "gallery",
-            "contact",
-            "trash",
-          ].includes(target)
+          target === "explore" ||
+          target === "gallery" ||
+          target === "projects"
+        ) {
+          onOpenApp("gallery");
+          output = ["Launching Design Explore.app..."];
+          accent = "success";
+        } else if (
+          ["about", "resume", "contact", "trash"].includes(target)
         ) {
           onOpenApp(target as AppId);
           output = [`Launching ${target}.app...`];

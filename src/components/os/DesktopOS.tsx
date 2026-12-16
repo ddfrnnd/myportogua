@@ -60,14 +60,15 @@ const APP_LOADERS: Record<AppId, () => Promise<unknown>> = {
 const prefetchedChunks = new Set<string>();
 
 function prefetchAppChunk(id: AppId) {
+  const resolvedId: AppId = id === "projects" ? "gallery" : id;
   if (!prefetchedChunks.has("os-window")) {
     prefetchedChunks.add("os-window");
     void import("./OSWindow");
   }
-  if (!prefetchedChunks.has(id)) {
-    prefetchedChunks.add(id);
-    void APP_LOADERS[id]();
-    if (id === "trash") {
+  if (!prefetchedChunks.has(resolvedId)) {
+    prefetchedChunks.add(resolvedId);
+    void APP_LOADERS[resolvedId]();
+    if (resolvedId === "trash") {
       void fetch("/api/bin-ideas").catch(() => {});
     }
   }
@@ -298,8 +299,14 @@ export default function DesktopOS() {
 
   const openApp = useCallback(
     (id: AppId, projectId?: string) => {
+      // Unify generic "projects" triggers into Design Explore ("gallery");
+      // keep direct project:<id> windows for individual project cards/thumbnails.
       const targetWinId: WindowId =
-        id === "projects" && projectId ? `project:${projectId}` : id;
+        (id === "projects" || id === "gallery") && projectId
+          ? `project:${projectId}`
+          : id === "projects"
+            ? "gallery"
+            : id;
 
       if (projectId) {
         setSelectedProjectId(projectId);
@@ -452,15 +459,17 @@ export default function DesktopOS() {
 
   const openAppsMap = APP_IDS.reduce((acc, key) => {
     acc[key] =
-      key === "projects"
-        ? Boolean(windows.projects?.isOpen) || anyProjectWindowOpen
+      key === "gallery"
+        ? Boolean(windows.gallery?.isOpen) ||
+          Boolean(windows.projects?.isOpen) ||
+          anyProjectWindowOpen
         : Boolean(windows[key]?.isOpen);
     return acc;
   }, {} as Record<AppId, boolean>);
 
   const focusedMenuApp: AppId | null = focusedWindow
-    ? focusedWindow.startsWith("project:")
-      ? "projects"
+    ? focusedWindow.startsWith("project:") || focusedWindow === "projects"
+      ? "gallery"
       : (focusedWindow as AppId)
     : null;
 
@@ -506,7 +515,7 @@ export default function DesktopOS() {
         return (
           <GalleryApp
             theme={theme}
-            onOpenProjectCase={(projId) => openApp("projects", projId)}
+            onOpenApp={(target) => openApp(target)}
           />
         );
       case "music":

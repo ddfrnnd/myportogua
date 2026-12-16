@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -21,8 +21,10 @@ interface ProjectsAppProps {
   selectedProjectId: string;
   onSelectProject: (id: string) => void;
   onOpenApp: (id: AppId) => void;
-  /** Show multi-project switcher tabs (true in Projects Finder, false when opened directly from desktop) */
+  /** Show multi-project switcher tabs (false when opened from Design Explore or dedicated desktop window) */
   showProjectTabs?: boolean;
+  /** Optional inline back handler when rendered inside Design Explore */
+  onBackToExplore?: () => void;
 }
 
 export default function ProjectsApp({
@@ -31,6 +33,7 @@ export default function ProjectsApp({
   onSelectProject,
   onOpenApp,
   showProjectTabs = true,
+  onBackToExplore,
 }: ProjectsAppProps) {
   const { projects } = usePortfolio();
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -112,8 +115,33 @@ export default function ProjectsApp({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
+      {/* Inline back header when opened from Design Explore */}
+      {onBackToExplore && (
+        <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 lg:pt-0 pb-2 flex-shrink-0">
+          <button
+            type="button"
+            onClick={onBackToExplore}
+            className={`os-focus inline-flex items-center gap-1.5 px-3 min-h-[34px] rounded-full text-[12.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer touch-manipulation ${
+              isDark
+                ? "bg-[#2C2D35] hover:bg-[#3A3C46] text-white ring-1 ring-white/[0.07]"
+                : "bg-[#E6E6EA] hover:bg-[#DADAE0] text-[#1D1D1F]"
+            }`}
+          >
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Design Explore</span>
+          </button>
+          <span
+            className={`text-[12px] font-medium truncate px-1 ${
+              isDark ? "text-slate-400" : "text-[#636366]"
+            }`}
+          >
+            {activeProject.category} · {activeProject.year}
+          </span>
+        </div>
+      )}
+
       {/* Pill Project Tabs right under Titlebar (hidden for dedicated single-project windows) */}
-      {showProjectTabs && (
+      {showProjectTabs && !onBackToExplore && (
         <WindowTabBar
           tabs={projectTabs}
           activeTab={activeProject.id}
@@ -126,26 +154,21 @@ export default function ProjectsApp({
       {/* Inset Rounded Case Study Viewport (concentric with 20px window) */}
       <div
         className={`flex-1 min-h-0 px-2.5 pb-2.5 ${
-          showProjectTabs ? "" : "pt-2.5 lg:pt-0"
+          showProjectTabs || onBackToExplore ? "" : "pt-2.5 lg:pt-0"
         } flex flex-col`}
       >
         <div
           ref={scrollContainerRef}
-          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain os-scroll border ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
           }`}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeProject.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.12 }}
-              className="max-w-6xl mx-auto w-full p-3.5 @3xl:p-5 space-y-4 @4xl:space-y-5"
-            >
+          <div
+            key={activeProject.id}
+            className="tab-panel-enter max-w-6xl mx-auto w-full p-3.5 @3xl:p-5 space-y-4 @4xl:space-y-5"
+          >
               {/* Showcase Image Carousel + Summary Banner (side-by-side when maximized!) */}
               <div className="grid grid-cols-1 @5xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-4 items-start">
                 {/* Natural-Proportion Showcase Image Frame + Multi-Photo Controls */}
@@ -183,6 +206,8 @@ export default function ProjectsApp({
                             ? ` (${activeSlideIndex + 1}/${projectImages.length})`
                             : ""
                         }`}
+                        eager
+                        quality={90}
                         sizes="(max-width: 768px) 96vw, 1200px"
                         className="block w-full h-auto max-h-[500px] object-contain mx-auto transition-transform duration-150 group-hover:scale-[1.01]"
                       />
@@ -454,8 +479,7 @@ export default function ProjectsApp({
                   ))}
                 </div>
               </div>
-            </motion.div>
-          </AnimatePresence>
+          </div>
         </div>
 
         {/* Bottom-Right Action Bar */}
@@ -476,6 +500,14 @@ export default function ProjectsApp({
             >
               Live Website
             </a>
+          ) : onBackToExplore ? (
+            <button
+              type="button"
+              onClick={onBackToExplore}
+              className={windowButtonClass("primary", theme)}
+            >
+              All Works
+            </button>
           ) : (
             <button
               type="button"
@@ -488,34 +520,29 @@ export default function ProjectsApp({
         </div>
       </div>
 
-      {/* Lightbox Overlay (supports multi-photo navigation) */}
-      <AnimatePresence>
-        {lightboxOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, pointerEvents: "none" as const }}
-            transition={{ duration: 0.16 }}
-            onClick={() => setLightboxOpen(false)}
-            onTouchStart={(e) => {
-              swipeStartXRef.current = e.touches[0]?.clientX ?? null;
-            }}
-            onTouchEnd={(e) => {
-              if (
-                swipeStartXRef.current === null ||
-                projectImages.length <= 1
-              ) {
-                return;
-              }
-              const dx =
-                (e.changedTouches[0]?.clientX ?? swipeStartXRef.current) -
-                swipeStartXRef.current;
-              swipeStartXRef.current = null;
-              if (dx < -40) goToSlide(activeSlideIndex + 1);
-              else if (dx > 40) goToSlide(activeSlideIndex - 1);
-            }}
-            className="absolute inset-0 z-30 bg-slate-950/86 backdrop-blur-md flex flex-col items-center justify-between gap-3 p-4 md:p-5"
-          >
+      {/* Lightbox Overlay (GPU CSS fade, zero framer-motion bundle) */}
+      {lightboxOpen && (
+        <div
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => {
+            swipeStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (
+              swipeStartXRef.current === null ||
+              projectImages.length <= 1
+            ) {
+              return;
+            }
+            const dx =
+              (e.changedTouches[0]?.clientX ?? swipeStartXRef.current) -
+              swipeStartXRef.current;
+            swipeStartXRef.current = null;
+            if (dx < -40) goToSlide(activeSlideIndex + 1);
+            else if (dx > 40) goToSlide(activeSlideIndex - 1);
+          }}
+          className="mobile-backdrop-enter absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-between gap-3 p-4 md:p-5"
+        >
             <div className="w-full flex items-center justify-between gap-3 text-white">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[13px] font-semibold truncate">
@@ -596,10 +623,9 @@ export default function ProjectsApp({
                   </button>
                 ))}
               </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </div>
+      )}
     </div>
   );
 }

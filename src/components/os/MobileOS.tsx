@@ -10,7 +10,6 @@ import ProjectImage from "@/components/ui/ProjectImage";
 import { AppleRocketEmote, AppleWaveEmote } from "./AppleEmotes";
 import {
   AboutProfileIcon,
-  FinderProjectsIcon,
   GitHubAppIcon,
   InstagramAppIcon,
   MailAppIcon,
@@ -100,12 +99,12 @@ export default function MobileOS({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeApp, isClosing, requestClose]);
 
-  // Clean 4×2 grid (zero orphan row): Row 1 = Portfolio & Work, Row 2 = Social, Code & Lab
+  // Clean 4×2 grid (zero orphan row, unified Design Explore): Row 1 = Core Portfolio, Row 2 = Social, Code & Lab
   const quickApps: MobileQuickItem[] = [
+    { id: "gallery", label: "Explore", appId: "gallery", icon: <PhotosGalleryIcon /> },
     { id: "about", label: "About", appId: "about", icon: <AboutProfileIcon /> },
     { id: "resume", label: "Resume", appId: "resume", icon: <NotesResumeIcon /> },
-    { id: "gallery", label: "Gallery", appId: "gallery", icon: <PhotosGalleryIcon /> },
-    { id: "projects", label: "Projects", appId: "projects", icon: <FinderProjectsIcon /> },
+    { id: "terminal", label: "Terminal", appId: "terminal", icon: <TerminalAppIcon /> },
     { id: "music", label: "Spotify", appId: "music", circular: true, icon: <SpotifyAppIcon /> },
     { id: "github", label: "GitHub", appId: "github", circular: true, icon: <GitHubAppIcon /> },
     {
@@ -123,9 +122,9 @@ export default function MobileOS({
     badge?: number;
     icon: React.ReactNode;
   }[] = [
-    { id: "projects", label: "Open Projects", icon: <FinderProjectsIcon /> },
+    { id: "gallery", label: "Open Design Explore", icon: <PhotosGalleryIcon /> },
     { id: "about", label: "Open About Me", icon: <AboutProfileIcon /> },
-    { id: "terminal", label: "Open Terminal", icon: <TerminalAppIcon /> },
+    { id: "resume", label: "Open Resume", icon: <NotesResumeIcon /> },
     {
       id: "contact",
       label: unreadMail ? "Open Mail (1 unread message)" : "Open Mail",
@@ -142,7 +141,7 @@ export default function MobileOS({
       className={`${
         isSsrShell ? "lg:hidden flex" : "flex"
       } relative z-20 h-full w-full flex-col pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] px-4 sm:px-6 ${
-        activeApp ? "overflow-hidden" : "overflow-y-auto os-scroll"
+        activeApp ? "overflow-hidden" : "overflow-y-auto overscroll-y-contain os-scroll"
       }`}
     >
       <div className="w-full max-w-2xl mx-auto">
@@ -255,15 +254,15 @@ export default function MobileOS({
           </h2>
           <button
             type="button"
-            onPointerDown={() => onPrefetchApp?.("projects")}
-            onClick={() => onOpenApp("projects")}
-            className={`os-focus inline-flex items-center gap-0.5 px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold border cursor-pointer active:scale-[0.97] transition-transform duration-150 ${
+            onPointerDown={() => onPrefetchApp?.("gallery")}
+            onClick={() => onOpenApp("gallery")}
+            className={`os-focus inline-flex items-center gap-0.5 px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold border cursor-pointer active:scale-[0.97] transition-transform duration-150 touch-manipulation ${
               isDark
                 ? "bg-black/55 border-white/15 text-white"
                 : "bg-white/90 border-slate-900/12 text-slate-900"
             }`}
           >
-            <span>View all</span>
+            <span>Design Explore</span>
             <ChevronRight size={13} aria-hidden="true" />
           </button>
         </div>
@@ -278,9 +277,10 @@ export default function MobileOS({
               <button
                 key={project.id}
                 type="button"
+                style={{ contain: "layout style paint" }}
                 onPointerDown={() => onPrefetchApp?.("projects")}
                 onClick={() => onOpenApp("projects", project.id)}
-                className={`os-focus flex flex-col w-full text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
+                className={`os-focus flex flex-col w-full text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 touch-manipulation ${
                   isDark
                     ? "bg-[#151822]/92 border-white/14 text-white shadow-[0_12px_24px_-8px_rgba(2,6,23,0.65)]"
                     : "bg-white/94 border-slate-900/10 text-slate-900 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.14)]"
@@ -297,7 +297,7 @@ export default function MobileOS({
                     src={project.image}
                     alt={project.title}
                     fill
-                    quality={75}
+                    quality={85}
                     sizes={
                       isFeaturedHero
                         ? "(max-width: 768px) 92vw, 672px"
@@ -370,11 +370,11 @@ export default function MobileOS({
       </section>
       </div>
 
-      {/* Bottom Floating Mobile Dock with Liquid GlassSurface (concentric padding + safe-area) */}
+      {/* Bottom Floating Mobile Dock with fixed width (0.000 CLS) + mobile GPU fast-path */}
       <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-4 z-[850] flex justify-center pointer-events-none">
         <nav
           aria-label="Quick dock"
-          className="pointer-events-auto relative h-16 px-3 rounded-[22px] flex items-center"
+          className="pointer-events-auto relative w-[244px] h-16 px-3 rounded-[22px] flex items-center justify-center"
         >
           <div
             aria-hidden="true"
@@ -384,9 +384,9 @@ export default function MobileOS({
               width="100%"
               height="100%"
               borderRadius={22}
-              blur={12}
+              blur={10}
               backgroundOpacity={isDark ? 0.24 : 0.16}
-              saturation={isDark ? 1.75 : 1.85}
+              saturation={isDark ? 1.55 : 1.6}
             />
           </div>
           <div className="relative z-10 flex items-center gap-3.5">
@@ -397,7 +397,7 @@ export default function MobileOS({
                 onPointerDown={() => onPrefetchApp?.(dockItem.id)}
                 onClick={() => onOpenApp(dockItem.id)}
                 aria-label={dockItem.label}
-                className="os-focus relative w-11 h-11 rounded-[12px] active:scale-95 transition-transform duration-150 cursor-pointer drop-shadow-[0_4px_10px_rgba(15,23,42,0.22)]"
+                className="os-focus relative w-11 h-11 rounded-[12px] active:scale-95 transition-transform duration-150 cursor-pointer touch-manipulation shadow-[0_4px_10px_rgba(15,23,42,0.22)]"
               >
                 {dockItem.icon}
                 {dockItem.badge && dockItem.badge > 0 ? (

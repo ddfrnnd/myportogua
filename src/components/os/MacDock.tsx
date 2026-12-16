@@ -15,7 +15,6 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import GlassSurface from "@/components/ui/GlassSurface";
 import {
   AboutProfileIcon,
-  FinderProjectsIcon,
   GitHubAppIcon,
   InstagramAppIcon,
   MailAppIcon,
@@ -214,22 +213,16 @@ export default function MacDock({
 
   const mainApps: DockItemSpec[] = [
     {
-      id: "projects",
-      label: "Projects",
-      appId: "projects",
-      icon: <FinderProjectsIcon />,
+      id: "gallery",
+      label: "Design Explore",
+      appId: "gallery",
+      icon: <PhotosGalleryIcon />,
     },
     {
       id: "terminal",
       label: "My Terminal",
       appId: "terminal",
       icon: <TerminalAppIcon />,
-    },
-    {
-      id: "gallery",
-      label: "Design Explore",
-      appId: "gallery",
-      icon: <PhotosGalleryIcon />,
     },
     {
       id: "resume",

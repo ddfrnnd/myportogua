@@ -45,7 +45,7 @@ const APP_OPTIONS: { value: AppId; label: string }[] = [
   { value: "about", label: "About Me" },
   { value: "resume", label: "Resume.pdf" },
   { value: "terminal", label: "Tech Stack (Terminal)" },
-  { value: "gallery", label: "Design Gallery" },
+  { value: "gallery", label: "Design Explore" },
   { value: "music", label: "Spotify" },
   { value: "github", label: "GitHub Profile" },
   { value: "projects", label: "Projects Finder" },

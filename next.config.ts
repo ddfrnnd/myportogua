@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    qualities: [75, 80, 85, 95],
+    qualities: [75, 80, 85, 90, 95],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {
@@ -36,6 +36,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value:
+              "</img/foto-nanda-backdrop.webp>; rel=preload; as=image; fetchpriority=high",
+          },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [

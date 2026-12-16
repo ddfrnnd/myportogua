@@ -31,7 +31,7 @@ interface MenuBarProps {
 }
 
 const QUICK_MENU: { label: string; appId: AppId }[] = [
-  { label: "Projects", appId: "projects" },
+  { label: "Design Explore", appId: "gallery" },
   { label: "About", appId: "about" },
   { label: "Terminal", appId: "terminal" },
   { label: "Resume", appId: "resume" },
@@ -265,15 +265,15 @@ export default function MenuBar({
               <button
                 type="button"
                 role="menuitem"
-                onPointerEnter={() => onPrefetchApp?.("projects")}
+                onPointerEnter={() => onPrefetchApp?.("gallery")}
                 onClick={() => {
-                  onOpenApp("projects");
+                  onOpenApp("gallery");
                   closeMenu();
                 }}
                 className="os-focus w-full flex items-center gap-2.5 px-2.5 min-h-[32px] py-1.5 rounded-lg text-left text-[12px] cursor-pointer transition-colors duration-100 hover:bg-blue-600 hover:text-white"
               >
                 <LayoutGrid size={13} aria-hidden="true" />
-                <span>View Projects</span>
+                <span>Design Explore</span>
               </button>
 
               <div
