@@ -38,7 +38,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
       {/* Inset Rounded Content Area (concentric with 20px window) */}
       <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain touch-pan-y os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -58,11 +58,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                   <img
                     src={profile.portrait}
                     alt={profile.name}
-                    className={`w-full h-full object-cover object-[50%_22%] ${
-                      isDark
-                        ? "drop-shadow-[0_10px_18px_rgba(2,6,23,0.45)]"
-                        : "drop-shadow-[0_10px_18px_rgba(15,23,42,0.14)]"
-                    }`}
+                    className="w-full h-full object-cover object-[50%_22%]"
                   />
                 </div>
 
@@ -75,7 +71,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                           : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
                       }`}
                     >
-                      <span className="w-2 h-2 rounded-full bg-[#34C759] animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-[#34C759]" />
                       {profile.availability}
                     </span>
 

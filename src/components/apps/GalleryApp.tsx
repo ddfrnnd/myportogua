@@ -133,7 +133,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
       {/* Inset Rounded Content Frame (concentric with 20px window) */}
       <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
         <div
-          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain os-scroll border p-4 @3xl:p-5 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain touch-pan-y os-scroll border p-4 @3xl:p-5 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -143,7 +143,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
             {/* Project Explore Header with Photos Icon */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 flex-shrink-0 drop-shadow-sm">
+                <div className="w-10 h-10 flex-shrink-0">
                   <PhotosGalleryIcon />
                 </div>
                 <div className="min-w-0">
@@ -209,7 +209,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
                         {photoCount > 1 && (
                           <span
                             aria-label={`${photoCount} foto`}
-                            className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums bg-slate-950/72 text-white backdrop-blur-md"
+                            className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums bg-slate-950/78 text-white"
                           >
                             <Layers size={10} aria-hidden="true" />
                             <span>{photoCount}</span>
@@ -241,7 +241,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
                       </div>
                     </button>
 
-                    {/* Quick Lightbox Preview Trigger */}
+                    {/* Quick Lightbox Preview Trigger (no backdrop-blur for 60+ FPS mobile scrolling) */}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -251,7 +251,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
                       }}
                       aria-label={`Quick zoom ${project.shortName}`}
                       title="Quick preview"
-                      className="os-focus absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-slate-950/65 hover:bg-slate-950/85 text-white backdrop-blur-md flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.94] cursor-pointer touch-manipulation"
+                      className="os-focus absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-slate-950/76 hover:bg-slate-950/90 text-white flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.94] cursor-pointer touch-manipulation"
                     >
                       <Maximize2 size={13} aria-hidden="true" />
                     </button>

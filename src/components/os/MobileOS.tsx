@@ -55,10 +55,14 @@ export default function MobileOS({
   const { profile, projects } = usePortfolio();
   const isDark = theme === "dark";
   const [closingApp, setClosingApp] = useState<WindowId | null>(null);
+  const [settledApp, setSettledApp] = useState<WindowId | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const swipeStartYRef = useRef<number | null>(null);
 
   const isClosing = Boolean(activeApp && closingApp === activeApp);
+  const isSheetSettled = Boolean(
+    activeApp && settledApp === activeApp && !isClosing
+  );
 
   const requestClose = useCallback(() => {
     if (!activeApp || closingApp === activeApp) return;
@@ -68,9 +72,11 @@ export default function MobileOS({
     }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
+      setSettledApp(null);
       onCloseApp();
       return;
     }
+    setSettledApp(null);
     setClosingApp(activeApp);
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
@@ -144,7 +150,11 @@ export default function MobileOS({
         activeApp ? "overflow-hidden" : "overflow-y-auto overscroll-y-contain os-scroll"
       }`}
     >
-      <div className="w-full max-w-2xl mx-auto">
+      <div
+        className={`w-full max-w-2xl mx-auto ${
+          isSheetSettled ? "invisible pointer-events-none" : ""
+        }`}
+      >
       <h1 className="sr-only">
         {profile.name} — {profile.role}
       </h1>
@@ -308,7 +318,7 @@ export default function MobileOS({
                   {photoCount > 1 && (
                     <span
                       aria-label={`${photoCount} foto`}
-                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-slate-950/72 text-white backdrop-blur-md"
+                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-slate-950/78 text-white"
                     >
                       <Layers size={10} aria-hidden="true" />
                       <span>{photoCount}</span>
@@ -370,7 +380,8 @@ export default function MobileOS({
       </section>
       </div>
 
-      {/* Bottom Floating Mobile Dock with fixed width (0.000 CLS) + mobile GPU fast-path */}
+      {/* Bottom Floating Mobile Dock — unmounted while a full-screen app sheet is open so GPU composites zero GlassSurface blur behind scrolling menus */}
+      {!activeApp && (
       <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-4 z-[850] flex justify-center pointer-events-none">
         <nav
           aria-label="Quick dock"
@@ -413,27 +424,37 @@ export default function MobileOS({
           </div>
         </nav>
       </div>
+      )}
 
-      {/* Dimmed Backdrop + Full-Screen iOS App Sheet with smooth GPU enter & exit */}
+      {/* Dimmed Backdrop (zero backdrop-blur!) + Full-Screen iOS App Sheet (releases will-change once settled for native 60-120fps scrolling) */}
       {activeApp && (
         <>
           <div
             aria-hidden="true"
             onClick={requestClose}
-            className={`fixed inset-0 top-10 z-[885] bg-slate-950/38 backdrop-blur-[2px] ${
+            className={`fixed inset-0 top-10 z-[885] bg-slate-950/48 ${
               isClosing
                 ? "mobile-backdrop-exit pointer-events-none"
-                : "mobile-backdrop-enter"
+                : isSheetSettled
+                  ? ""
+                  : "mobile-backdrop-enter"
             }`}
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label={activeAppTitle}
-            className={`fixed inset-0 top-12 z-[890] flex flex-col rounded-t-[20px] overflow-hidden shadow-[0_-16px_44px_-12px_rgba(15,23,42,0.35)] border-t pb-[env(safe-area-inset-bottom)] ${
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && !isClosing && activeApp) {
+                setSettledApp(activeApp);
+              }
+            }}
+            className={`fixed inset-0 top-12 z-[890] flex flex-col rounded-t-[20px] overflow-hidden shadow-[0_-10px_28px_-10px_rgba(15,23,42,0.28)] border-t pb-[env(safe-area-inset-bottom)] ${
               isClosing
                 ? "mobile-sheet-exit pointer-events-none"
-                : "mobile-sheet-enter"
+                : isSheetSettled
+                  ? ""
+                  : "mobile-sheet-enter"
             } ${
               isDark
                 ? "bg-[#15171E] text-slate-100 border-white/14"
@@ -486,7 +507,10 @@ export default function MobileOS({
               </div>
             </div>
 
-            <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div
+              style={{ contain: "layout style" }}
+              className="@container flex-1 min-h-0 flex flex-col overflow-hidden"
+            >
               {renderAppContent(activeApp)}
             </div>
           </div>

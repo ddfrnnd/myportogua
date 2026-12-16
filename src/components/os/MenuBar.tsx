@@ -194,12 +194,18 @@ export default function MenuBar({
         ? "p-2 min-w-[36px] min-h-[36px]"
         : "p-2 lg:p-1.5 min-w-[36px] min-h-[36px] lg:min-w-[32px] lg:min-h-[32px]";
 
+  const mobileAppOpen = viewportMode === "mobile" && activeApp !== null;
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 ${barHeightClass} z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-md lg:backdrop-blur-2xl transition-colors duration-200 border-b ${
-        isDark
-          ? "bg-black/45 text-white/92 border-white/10"
-          : "bg-white/65 text-slate-900 border-slate-900/8"
+      className={`fixed top-0 inset-x-0 ${barHeightClass} z-[9000] flex items-center justify-between text-[12px] font-medium transition-colors duration-200 border-b ${
+        mobileAppOpen
+          ? isDark
+            ? "bg-[#15171E] text-white/95 border-white/10"
+            : "bg-[#F5F6F8] text-slate-900 border-slate-900/8"
+          : isDark
+            ? "backdrop-blur-md lg:backdrop-blur-2xl bg-black/45 text-white/92 border-white/10"
+            : "backdrop-blur-md lg:backdrop-blur-2xl bg-white/65 text-slate-900 border-slate-900/8"
       }`}
     >
       {/* Left: Brand & App Menu */}

@@ -254,7 +254,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
           </div>
         ) : (
         <div
-          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto os-scroll border p-4 @3xl:p-6 ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain touch-pan-y os-scroll border p-4 @3xl:p-6 ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F8F8F9] border-black/[0.06]"

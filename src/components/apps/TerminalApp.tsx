@@ -284,7 +284,7 @@ export default function TerminalApp({
             <div
               ref={scrollRef}
               onClick={() => inputRef.current?.focus()}
-              className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5 font-mono text-[12.5px] leading-relaxed"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll p-4 @3xl:p-5 font-mono text-[12.5px] leading-relaxed"
             >
               <div className="max-w-5xl mx-auto w-full space-y-3">
               {/* Amber Status Line */}
@@ -446,7 +446,7 @@ export default function TerminalApp({
           )}
 
           {(activeTab === "design" || activeTab === "engineering") && (
-            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll p-4 @3xl:p-5">
               <div className="max-w-6xl mx-auto w-full space-y-3">
               <div className="flex items-center justify-between font-mono text-[11.5px]">
                 <span className={isDark ? "text-[#E5C07B]" : "text-[#9A6700]"}>
@@ -523,7 +523,7 @@ export default function TerminalApp({
           )}
 
           {activeTab === "notes" && (
-            <div className="flex-1 min-h-0 overflow-y-auto os-scroll p-4 @3xl:p-5">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll p-4 @3xl:p-5">
               <div className="max-w-6xl mx-auto w-full space-y-3">
               <p
                 className={`font-mono text-[11.5px] ${

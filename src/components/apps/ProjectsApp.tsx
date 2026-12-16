@@ -159,7 +159,7 @@ export default function ProjectsApp({
       >
         <div
           ref={scrollContainerRef}
-          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain os-scroll border ${
+          className={`flex-1 min-h-0 rounded-[10px] overflow-y-auto overscroll-y-contain touch-pan-y os-scroll border ${
             isDark
               ? "bg-[#15161B] border-white/[0.08]"
               : "bg-[#F5F5F7] border-black/[0.06]"
@@ -217,7 +217,7 @@ export default function ProjectsApp({
                       <>
                         <span
                           aria-live="polite"
-                          className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-slate-950/72 text-white backdrop-blur-md"
+                          className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-slate-950/78 text-white"
                         >
                           {activeSlideIndex + 1} / {projectImages.length}
                         </span>
@@ -226,7 +226,7 @@ export default function ProjectsApp({
                           type="button"
                           onClick={() => goToSlide(activeSlideIndex - 1)}
                           aria-label="Foto sebelumnya"
-                          className="os-focus absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/68 hover:bg-slate-950/88 text-white backdrop-blur-md flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.93] cursor-pointer"
+                          className="os-focus absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/76 hover:bg-slate-950/90 text-white flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.93] cursor-pointer touch-manipulation"
                         >
                           <ChevronLeft size={17} aria-hidden="true" />
                         </button>
@@ -235,7 +235,7 @@ export default function ProjectsApp({
                           type="button"
                           onClick={() => goToSlide(activeSlideIndex + 1)}
                           aria-label="Foto berikutnya"
-                          className="os-focus absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/68 hover:bg-slate-950/88 text-white backdrop-blur-md flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.93] cursor-pointer"
+                          className="os-focus absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/76 hover:bg-slate-950/90 text-white flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.93] cursor-pointer touch-manipulation"
                         >
                           <ChevronRight size={17} aria-hidden="true" />
                         </button>
@@ -246,7 +246,7 @@ export default function ProjectsApp({
                       type="button"
                       onClick={() => setLightboxOpen(true)}
                       aria-label="Enlarge project preview"
-                      className="os-focus absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 min-h-[32px] py-1.5 rounded-[8px] text-[11.5px] font-medium bg-slate-950/72 hover:bg-slate-950/88 text-white backdrop-blur-md transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer"
+                      className="os-focus absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 min-h-[32px] py-1.5 rounded-[8px] text-[11.5px] font-medium bg-slate-950/78 hover:bg-slate-950/92 text-white transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer touch-manipulation"
                     >
                       <Maximize2 size={12} aria-hidden="true" />
                       <span>Enlarge</span>

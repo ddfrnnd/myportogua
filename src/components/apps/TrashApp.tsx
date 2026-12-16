@@ -152,10 +152,10 @@ function CategoryThumb({ category }: { category: string }) {
             "radial-gradient(circle at 80% 15%, rgba(255,255,255,0.75) 0%, transparent 55%)",
         }}
       />
-      <span className="relative text-[10px] font-bold tracking-wide text-white/95 drop-shadow-[0_1px_2px_rgba(2,6,23,0.35)]">
+      <span className="relative text-[10px] font-bold tracking-wide text-white/95">
         {visual.badgeText}
       </span>
-      <span className="relative w-6 h-6 rounded-[6px] bg-white/18 backdrop-blur-xs border border-white/25 flex items-center justify-center text-white">
+      <span className="relative w-6 h-6 rounded-[6px] bg-white/22 border border-white/25 flex items-center justify-center text-white">
         <Icon size={13} />
       </span>
     </div>
@@ -223,6 +223,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Map<string, HTMLElement>>(new Map());
   const rowRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const scrollRafRef = useRef<number | null>(null);
   const isDark = theme === "dark";
 
   // Build ordered category list preserving BIN_CATEGORY_META order, then any custom categories from /admin
@@ -294,18 +295,30 @@ export default function TrashApp({ theme }: TrashAppProps) {
   }, []);
 
   const handleScroll = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (!container || filteredGroups.length === 0) return;
-    const scrollTop = container.scrollTop + 44;
-    let matched = filteredGroups[0].label;
-    for (const group of filteredGroups) {
-      const el = sectionRefs.current.get(group.label);
-      if (el && el.offsetTop <= scrollTop) {
-        matched = group.label;
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = scrollContainerRef.current;
+      if (!container || filteredGroups.length === 0) return;
+      const scrollTop = container.scrollTop + 44;
+      let matched = filteredGroups[0].label;
+      for (const group of filteredGroups) {
+        const el = sectionRefs.current.get(group.label);
+        if (el && el.offsetTop <= scrollTop) {
+          matched = group.label;
+        }
       }
-    }
-    setActiveCategory((prev) => (prev === matched ? prev : matched));
+      setActiveCategory((prev) => (prev === matched ? prev : matched));
+    });
   }, [filteredGroups]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
 
   const handleSurprisePick = () => {
     const flat: { item: TrashIdeaItem; key: string; category: string }[] = [];
@@ -326,6 +339,159 @@ export default function TrashApp({ theme }: TrashAppProps) {
       rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
+
+  // Memoize the 246-row section tree so activeCategory scroll updates only re-render the tiny sidebar
+  const renderedSections = useMemo(
+    () =>
+      filteredGroups.map((group) => (
+        <section
+          key={group.id}
+          id={`bin-${group.id}`}
+          ref={(node) => {
+            if (node) sectionRefs.current.set(group.label, node);
+            else sectionRefs.current.delete(group.label);
+          }}
+          className="bin-section space-y-3 scroll-mt-4"
+        >
+          {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
+          <div className="flex items-center gap-3.5 pb-1">
+            <CategoryThumb category={group.label} />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-[13.5px] font-bold tracking-[0.015em] uppercase truncate">
+                  {group.heading}
+                </h2>
+                <span
+                  className={`tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full ${
+                    isDark
+                      ? "bg-white/[0.08] text-slate-300"
+                      : "bg-black/[0.05] text-[#636366]"
+                  }`}
+                >
+                  {group.items.length}
+                </span>
+              </div>
+              <p
+                className={`text-[12px] italic mt-0.5 truncate ${
+                  isDark ? "text-slate-400" : "text-[#636366]"
+                }`}
+              >
+                {group.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* 2-Column Scannable Link Rows */}
+          <div
+            className={`divide-y rounded-[10px] border overflow-hidden ${
+              isDark
+                ? "divide-white/[0.05] border-white/[0.06] bg-[#16171E]/60"
+                : "divide-black/[0.045] border-black/[0.06] bg-[#FAFAFC]/60"
+            }`}
+          >
+            {group.items.map((item, idx) => {
+              const rowKey = `${group.id}-${item.name}-${idx}`;
+              const isSpotlit = spotlightKey === rowKey;
+              const displayUrl = formatDisplayUrl(item.url, item.size);
+
+              const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-[background-color,transform] duration-150 active:scale-[0.995] ${
+                isSpotlit
+                  ? isDark
+                    ? "bg-[#0A84FF]/20 ring-1 ring-inset ring-[#0A84FF]/60"
+                    : "bg-[#007AFF]/10 ring-1 ring-inset ring-[#007AFF]/40"
+                  : isDark
+                    ? "hover:bg-white/[0.05]"
+                    : "hover:bg-black/[0.03]"
+              }`;
+
+              const rowContent = (
+                <>
+                  {/* Left Column: Real SVGL/Brandfetch Icon + Italic Site Name */}
+                  <div className="flex items-center gap-2.5 min-w-0 @lg:w-[40%] flex-shrink-0">
+                    <ReferenceLogo
+                      icon={item.icon}
+                      url={item.url || item.size}
+                      name={item.brandName || item.name}
+                      size={20}
+                      theme={theme}
+                      accent={item.accent}
+                      framed
+                    />
+                    <div className="min-w-0">
+                      <span className="block text-[12.5px] italic font-medium tracking-[-0.01em] truncate">
+                        {item.name}
+                      </span>
+                      {item.note && (
+                        <span
+                          className={`block text-[11px] truncate ${
+                            isDark ? "text-slate-400" : "text-[#636366]"
+                          }`}
+                        >
+                          {item.note}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right Column: Clean Clickable Blue URL */}
+                  <div className="flex items-center justify-between gap-2 min-w-0 flex-1 pl-[30px] @lg:pl-0">
+                    <span
+                      className={`text-[12px] font-medium truncate group-hover:underline ${
+                        isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
+                      }`}
+                    >
+                      {displayUrl}
+                    </span>
+                    {item.url && (
+                      <ArrowUpRight
+                        size={13}
+                        aria-hidden="true"
+                        className={`flex-shrink-0 opacity-55 lg:opacity-0 lg:group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
+                        }`}
+                      />
+                    )}
+                  </div>
+                </>
+              );
+
+              if (item.url) {
+                return (
+                  <a
+                    key={rowKey}
+                    ref={(node) => {
+                      if (node) rowRefs.current.set(rowKey, node);
+                      else rowRefs.current.delete(rowKey);
+                    }}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setSpotlightKey(rowKey)}
+                    className={rowClasses}
+                  >
+                    {rowContent}
+                  </a>
+                );
+              }
+
+              return (
+                <div
+                  key={rowKey}
+                  ref={(node) => {
+                    if (node) rowRefs.current.set(rowKey, node);
+                    else rowRefs.current.delete(rowKey);
+                  }}
+                  className={rowClasses}
+                >
+                  {rowContent}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )),
+    [filteredGroups, spotlightKey, theme, isDark]
+  );
 
   if (loadingIdeas) {
     return (
@@ -489,11 +655,11 @@ export default function TrashApp({ theme }: TrashAppProps) {
           </div>
         </div>
 
-        {/* Scrollable Category Sections */}
+        {/* Scrollable Category Sections (content-visibility virtualization for 60+ FPS mobile scroll) */}
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="relative flex-1 min-h-0 overflow-y-auto os-scroll px-3.5 @3xl:px-6 py-4 @3xl:py-5 space-y-7"
+          className="relative flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y os-scroll px-3.5 @3xl:px-6 py-4 @3xl:py-5 space-y-7"
         >
           {filteredGroups.length === 0 ? (
             <div className="py-14 text-center space-y-2.5">
@@ -513,153 +679,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
               </button>
             </div>
           ) : (
-            filteredGroups.map((group) => (
-              <section
-                key={group.id}
-                id={`bin-${group.id}`}
-                ref={(node) => {
-                  if (node) sectionRefs.current.set(group.label, node);
-                  else sectionRefs.current.delete(group.label);
-                }}
-                className="space-y-3 scroll-mt-4"
-              >
-                {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
-                <div className="flex items-center gap-3.5 pb-1">
-                  <CategoryThumb category={group.label} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-[13.5px] font-bold tracking-[0.015em] uppercase truncate">
-                        {group.heading}
-                      </h2>
-                      <span
-                        className={`tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full ${
-                          isDark
-                            ? "bg-white/[0.08] text-slate-300"
-                            : "bg-black/[0.05] text-[#636366]"
-                        }`}
-                      >
-                        {group.items.length}
-                      </span>
-                    </div>
-                    <p
-                      className={`text-[12px] italic mt-0.5 truncate ${
-                        isDark ? "text-slate-400" : "text-[#636366]"
-                      }`}
-                    >
-                      {group.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                {/* 2-Column Scannable Link Rows */}
-                <div
-                  className={`divide-y rounded-[10px] border overflow-hidden ${
-                    isDark
-                      ? "divide-white/[0.05] border-white/[0.06] bg-[#16171E]/60"
-                      : "divide-black/[0.045] border-black/[0.06] bg-[#FAFAFC]/60"
-                  }`}
-                >
-                  {group.items.map((item, idx) => {
-                    const rowKey = `${group.id}-${item.name}-${idx}`;
-                    const isSpotlit = spotlightKey === rowKey;
-                    const displayUrl = formatDisplayUrl(item.url, item.size);
-
-                    const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-[background-color,transform] duration-150 active:scale-[0.995] ${
-                      isSpotlit
-                        ? isDark
-                          ? "bg-[#0A84FF]/20 ring-1 ring-inset ring-[#0A84FF]/60"
-                          : "bg-[#007AFF]/10 ring-1 ring-inset ring-[#007AFF]/40"
-                        : isDark
-                          ? "hover:bg-white/[0.05]"
-                          : "hover:bg-black/[0.03]"
-                    }`;
-
-                    const rowContent = (
-                      <>
-                        {/* Left Column: Real SVGL/Brandfetch Icon + Italic Site Name */}
-                        <div className="flex items-center gap-2.5 min-w-0 @lg:w-[40%] flex-shrink-0">
-                          <ReferenceLogo
-                            icon={item.icon}
-                            url={item.url || item.size}
-                            name={item.brandName || item.name}
-                            size={20}
-                            theme={theme}
-                            accent={item.accent}
-                            framed
-                          />
-                          <div className="min-w-0">
-                            <span className="block text-[12.5px] italic font-medium tracking-[-0.01em] truncate">
-                              {item.name}
-                            </span>
-                            {item.note && (
-                              <span
-                                className={`block text-[11px] truncate ${
-                                  isDark ? "text-slate-400" : "text-[#636366]"
-                                }`}
-                              >
-                                {item.note}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Right Column: Clean Clickable Blue URL */}
-                        <div className="flex items-center justify-between gap-2 min-w-0 flex-1 pl-[30px] @lg:pl-0">
-                          <span
-                            className={`text-[12px] font-medium truncate group-hover:underline ${
-                              isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
-                            }`}
-                          >
-                            {displayUrl}
-                          </span>
-                          {item.url && (
-                            <ArrowUpRight
-                              size={13}
-                              aria-hidden="true"
-                              className={`flex-shrink-0 opacity-55 lg:opacity-0 lg:group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                                isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
-                              }`}
-                            />
-                          )}
-                        </div>
-                      </>
-                    );
-
-                    if (item.url) {
-                      return (
-                        <a
-                          key={rowKey}
-                          ref={(node) => {
-                            if (node) rowRefs.current.set(rowKey, node);
-                            else rowRefs.current.delete(rowKey);
-                          }}
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setSpotlightKey(rowKey)}
-                          className={rowClasses}
-                        >
-                          {rowContent}
-                        </a>
-                      );
-                    }
-
-                    return (
-                      <div
-                        key={rowKey}
-                        ref={(node) => {
-                          if (node) rowRefs.current.set(rowKey, node);
-                          else rowRefs.current.delete(rowKey);
-                        }}
-                        className={rowClasses}
-                      >
-                        {rowContent}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ))
+            renderedSections
           )}
         </div>
       </div>

@@ -41,13 +41,8 @@ body {
 
 @layer base {
   h1,
-  h2,
-  h3 {
+  h2 {
     text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
   }
 
   code,
@@ -71,10 +66,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Apple macOS thin overlay scrollbars */
+/* Apple macOS thin overlay scrollbars + native mobile momentum containment */
 .os-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--os-scrollbar-thumb) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Virtualize offscreen sections in long lists (Bin of Ideas) for 60-120fps mobile scroll */
+.bin-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
 }
 
 .os-scroll::-webkit-scrollbar {
