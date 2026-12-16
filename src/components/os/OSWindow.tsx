@@ -51,7 +51,11 @@ export default function OSWindow({
   const dragY = useMotionValue(0);
   const savedDragRef = useRef({ x: 0, y: 0 });
   const prevMaximizedRef = useRef(win.isMaximized);
-  const [viewport, setViewport] = useState({ w: 1440, h: 900 });
+  const [viewport, setViewport] = useState(() =>
+    typeof window !== "undefined"
+      ? { w: window.innerWidth, h: window.innerHeight }
+      : { w: 1440, h: 900 }
+  );
   const isDark = theme === "dark";
 
   // Reset drag offset to (0, 0) on maximize and restore it cleanly on unmaximize
@@ -70,26 +74,21 @@ export default function OSWindow({
   useEffect(() => {
     const update = () =>
       setViewport({ w: window.innerWidth, h: window.innerHeight });
-    update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
 
-  const clampedWidth = Math.min(
-    win.defaultSize.width,
-    Math.max(360, viewport.w - 48)
-  );
-  const clampedHeight = Math.min(
-    win.defaultSize.height,
-    Math.max(360, viewport.h - 140)
-  );
+  const maxAvailableWidth = Math.max(320, viewport.w - 32);
+  const maxAvailableHeight = Math.max(280, viewport.h - 136);
+  const clampedWidth = Math.min(win.defaultSize.width, maxAvailableWidth);
+  const clampedHeight = Math.min(win.defaultSize.height, maxAvailableHeight);
   const clampedX = Math.min(
     Math.max(16, win.defaultPos.x),
     Math.max(16, viewport.w - clampedWidth - 16)
   );
   const clampedY = Math.min(
-    Math.max(42, win.defaultPos.y),
-    Math.max(42, viewport.h - clampedHeight - 96)
+    Math.max(40, win.defaultPos.y),
+    Math.max(40, viewport.h - clampedHeight - 92)
   );
 
   return (

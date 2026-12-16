@@ -19,6 +19,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 
 interface MenuBarProps {
   theme: ThemeMode;
+  viewportMode?: "ssr" | "desktop" | "mobile";
   activeApp: AppId | null;
   catEnabled: boolean;
   onToggleTheme: () => void;
@@ -59,6 +60,7 @@ function subscribeClock(callback: () => void) {
 
 export default function MenuBar({
   theme,
+  viewportMode = "ssr",
   activeApp,
   catEnabled,
   onToggleTheme,
@@ -173,10 +175,28 @@ export default function MenuBar({
   }, [menuOpen, closeMenu]);
 
   const isDark = theme === "dark";
+  const barHeightClass =
+    viewportMode === "desktop"
+      ? "h-8 px-4"
+      : viewportMode === "mobile"
+        ? "h-10 px-3"
+        : "h-10 lg:h-8 px-3 lg:px-4";
+  const quickMenuClass =
+    viewportMode === "desktop"
+      ? "flex"
+      : viewportMode === "mobile"
+        ? "hidden"
+        : "hidden lg:flex";
+  const themeBtnSizeClass =
+    viewportMode === "desktop"
+      ? "p-1.5 min-w-[32px] min-h-[32px]"
+      : viewportMode === "mobile"
+        ? "p-2 min-w-[36px] min-h-[36px]"
+        : "p-2 lg:p-1.5 min-w-[36px] min-h-[36px] lg:min-w-[32px] lg:min-h-[32px]";
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 h-10 md:h-8 px-3 md:px-4 z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-200 border-b ${
+      className={`fixed top-0 inset-x-0 ${barHeightClass} z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-200 border-b ${
         isDark
           ? "bg-black/45 text-white/92 border-white/10"
           : "bg-white/65 text-slate-900 border-slate-900/8"
@@ -347,7 +367,7 @@ export default function MenuBar({
 
         <nav
           aria-label="Desktop quick menu"
-          className="hidden md:flex items-center gap-0.5 ml-1 h-full"
+          className={`${quickMenuClass} items-center gap-0.5 ml-1 h-full`}
         >
           {QUICK_MENU.map((item) => {
             const isActive = activeApp === item.appId;
@@ -429,16 +449,16 @@ export default function MenuBar({
           type="button"
           onClick={onToggleTheme}
           aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-          className={`os-focus p-2 md:p-1.5 min-w-[36px] min-h-[36px] md:min-w-[32px] md:min-h-[32px] flex items-center justify-center rounded-md transition-[background-color,transform] duration-150 active:scale-95 cursor-pointer ${
+          className={`os-focus ${themeBtnSizeClass} flex items-center justify-center rounded-md transition-[background-color,transform] duration-150 active:scale-95 cursor-pointer ${
             isDark
               ? "text-white/85 hover:text-white hover:bg-white/10"
               : "text-slate-700 hover:text-slate-950 hover:bg-slate-900/8"
           }`}
         >
           {isDark ? (
-            <Sun size={15} className="md:w-[13px] md:h-[13px]" aria-hidden="true" />
+            <Sun size={15} className="lg:w-[13px] lg:h-[13px]" aria-hidden="true" />
           ) : (
-            <Moon size={15} className="md:w-[13px] md:h-[13px]" aria-hidden="true" />
+            <Moon size={15} className="lg:w-[13px] lg:h-[13px]" aria-hidden="true" />
           )}
         </button>
 

@@ -56,6 +56,7 @@ export default function TrashEditor({
   );
   const [query, setQuery] = useState("");
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const categoriesWithCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -135,28 +136,49 @@ export default function TrashEditor({
       description="Direktori website inspirasi & tools perkategori yang tampil di jendela Bin of Ideas. Pilih kategori di bawah untuk mengedit lebih cepat."
       action={
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() => {
-              onChange(structuredClone(TRASH_IDEAS));
-              setExpandedIdx(null);
-              setQuery("");
-              onNotify(
-                "success",
-                `Daftar referensi diisi ulang (${TRASH_IDEAS.length} situs di ${BIN_CATEGORY_META.length} kategori). Klik Simpan Perubahan untuk publish.`
-              );
-            }}
-            className={adminBtnClass("secondary", theme, true)}
-          >
-            <RotateCcw size={12} />
-            <span>Isi Default ({TRASH_IDEAS.length})</span>
-          </button>
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className={adminBtnClass("secondary", theme, true)}
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span className="tabular-nums">Isi Default ({TRASH_IDEAS.length})</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(structuredClone(TRASH_IDEAS));
+                  setExpandedIdx(null);
+                  setQuery("");
+                  setConfirmReset(false);
+                  onNotify(
+                    "success",
+                    `Daftar referensi diisi ulang (${TRASH_IDEAS.length} situs di ${BIN_CATEGORY_META.length} kategori). Klik Simpan Perubahan untuk publish.`
+                  );
+                }}
+                className={adminBtnClass("danger", theme, true)}
+              >
+                <RotateCcw size={12} aria-hidden="true" />
+                <span>Konfirmasi Timpa</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className={adminBtnClass("ghost", theme, true)}
+              >
+                Batal
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={handleAddReference}
             className={adminBtnClass("primary", theme, true)}
           >
-            <Plus size={13} />
+            <Plus size={13} aria-hidden="true" />
             <span>Tambah Referensi</span>
           </button>
         </div>
@@ -180,16 +202,18 @@ export default function TrashEditor({
               setExpandedIdx(null);
             }}
             placeholder="Cari dari semua kategori (nama, URL, catatan)…"
-            className={`${inputClass(theme)} pl-9 pr-8`}
+            className={`${inputClass(theme)} pl-9 pr-10`}
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Hapus pencarian"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded opacity-65 hover:opacity-100 cursor-pointer"
+              className={`os-focus absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[7px] flex items-center justify-center opacity-70 hover:opacity-100 cursor-pointer transition-[background-color,opacity,transform] duration-150 active:scale-[0.92] ${
+                isDark ? "hover:bg-white/10" : "hover:bg-slate-900/8"
+              }`}
             >
-              <X size={13} />
+              <X size={13} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -206,22 +230,22 @@ export default function TrashEditor({
                   setSelectedCategory(cat.label);
                   setExpandedIdx(null);
                 }}
-                className={`os-focus inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                className={`os-focus inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-[#007AFF] text-white border-[#007AFF]"
                     : isDark
                       ? "bg-[#14151B] border-white/[0.08] text-slate-300 hover:border-white/20"
-                      : "bg-[#F8F8FA] border-black/[0.07] text-[#3A3A3C] hover:border-black/20"
+                      : "bg-[#F8F8FA] border-slate-900/[0.07] text-[#3A3A3C] hover:border-slate-900/20"
                 }`}
               >
                 <span>{cat.label}</span>
                 <span
-                  className={`tabular-nums px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                  className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
                     active
                       ? "bg-white/20 text-white"
                       : isDark
                         ? "bg-white/[0.08] text-slate-400"
-                        : "bg-black/[0.06] text-[#636366]"
+                        : "bg-slate-900/[0.06] text-[#636366]"
                   }`}
                 >
                   {cat.count}
@@ -236,12 +260,12 @@ export default function TrashEditor({
               setSelectedCategory("All");
               setExpandedIdx(null);
             }}
-            className={`os-focus inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium border transition-colors cursor-pointer ${
+            className={`os-focus inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium border tabular-nums transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
               !query.trim() && activeCategory === "All"
                 ? "bg-[#007AFF] text-white border-[#007AFF]"
                 : isDark
                   ? "bg-[#14151B] border-white/[0.08] text-slate-300 hover:border-white/20"
-                  : "bg-[#F8F8FA] border-black/[0.07] text-[#3A3A3C] hover:border-black/20"
+                  : "bg-[#F8F8FA] border-slate-900/[0.07] text-[#3A3A3C] hover:border-slate-900/20"
             }`}
           >
             <span>Semua ({trashIdeas.length})</span>

@@ -13,6 +13,7 @@ interface OptimizedImageProps {
   fetchPriority?: "high" | "low" | "auto";
   draggable?: boolean;
   quality?: number;
+  ariaHidden?: boolean;
 }
 
 function isNextOptimizable(src: string): boolean {
@@ -41,7 +42,8 @@ export default function OptimizedImage({
   eager = false,
   fetchPriority,
   draggable = false,
-  quality = 78,
+  quality = 85,
+  ariaHidden = false,
 }: OptimizedImageProps) {
   const resolvedFetchPriority = fetchPriority ?? (priority ? "high" : undefined);
 
@@ -57,6 +59,7 @@ export default function OptimizedImage({
         loading={priority || eager ? "eager" : "lazy"}
         fetchPriority={resolvedFetchPriority}
         draggable={draggable}
+        aria-hidden={ariaHidden || undefined}
         className={className}
       />
     );
@@ -71,6 +74,7 @@ export default function OptimizedImage({
       fetchPriority={resolvedFetchPriority}
       decoding="async"
       draggable={draggable}
+      aria-hidden={ariaHidden || undefined}
       className={`w-full h-full ${className}`}
     />
   );

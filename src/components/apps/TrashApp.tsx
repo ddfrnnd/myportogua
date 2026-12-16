@@ -152,7 +152,7 @@ function CategoryThumb({ category }: { category: string }) {
             "radial-gradient(circle at 80% 15%, rgba(255,255,255,0.75) 0%, transparent 55%)",
         }}
       />
-      <span className="relative text-[10px] font-bold tracking-wide text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+      <span className="relative text-[10px] font-bold tracking-wide text-white/95 drop-shadow-[0_1px_2px_rgba(2,6,23,0.35)]">
         {visual.badgeText}
       </span>
       <span className="relative w-6 h-6 rounded-[6px] bg-white/18 backdrop-blur-xs border border-white/25 flex items-center justify-center text-white">
@@ -294,7 +294,12 @@ export default function TrashApp({ theme }: TrashAppProps) {
   }
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col @xl:flex-row overflow-hidden">
+    <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
+      <div
+        className={`flex-1 min-h-0 rounded-[10px] border flex flex-col @xl:flex-row overflow-hidden ${
+          isDark ? "border-white/[0.08]" : "border-black/[0.07]"
+        }`}
+      >
       {/* Left Sidebar (Finder-style category index on desktop, horizontal strip on mobile) */}
       <aside
         aria-label="Reference categories"
@@ -317,12 +322,12 @@ export default function TrashApp({ theme }: TrashAppProps) {
                 type="button"
                 disabled={disabled}
                 onClick={() => scrollToCategory(group.label)}
-                className={`os-focus flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer flex-shrink-0 ${
+                className={`os-focus flex items-center justify-between gap-2 px-2.5 min-h-[32px] py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer flex-shrink-0 ${
                   disabled
                     ? "opacity-35 cursor-not-allowed"
                     : isActive
                       ? isDark
-                        ? "bg-white/[0.14] text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
+                        ? "bg-white/[0.14] text-white shadow-[0_1px_2px_rgba(2,6,23,0.28)]"
                         : "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(15,23,42,0.09)] ring-1 ring-black/[0.05]"
                       : isDark
                         ? "text-slate-300 hover:bg-white/[0.06] hover:text-white"
@@ -377,7 +382,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${trashIdeas.length} sites & categories…`}
               aria-label="Search references"
-              className={`os-focus w-full pl-8 pr-7 py-1.5 rounded-[8px] text-[16px] md:text-[12px] border outline-none transition-colors ${
+              className={`os-focus w-full pl-8 pr-8 py-1.5 rounded-[8px] text-[16px] lg:text-[12px] border outline-none transition-colors ${
                 isDark
                   ? "bg-[#121319] border-white/10 text-white placeholder:text-slate-500 focus:border-[#0A84FF]"
                   : "bg-white border-black/10 text-[#1D1D1F] placeholder:text-slate-400 focus:border-[#007AFF]"
@@ -388,9 +393,9 @@ export default function TrashApp({ theme }: TrashAppProps) {
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="os-focus absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded opacity-65 hover:opacity-100 cursor-pointer"
+                className="os-focus absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md opacity-65 hover:opacity-100 transition-[opacity,transform] duration-150 active:scale-[0.95] cursor-pointer after:content-[''] after:absolute after:-inset-1"
               >
-                <X size={12} aria-hidden="true" />
+                <X size={13} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -449,11 +454,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
                   if (node) sectionRefs.current.set(group.label, node);
                   else sectionRefs.current.delete(group.label);
                 }}
-                style={{
-                  contentVisibility: "auto",
-                  containIntrinsicSize: `auto ${Math.max(180, group.items.length * 36 + 76)}px`,
-                }}
-                className="space-y-3"
+                className="space-y-3 scroll-mt-4"
               >
                 {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
                 <div className="flex items-center gap-3.5 pb-1">
@@ -496,7 +497,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
                     const isSpotlit = spotlightKey === rowKey;
                     const displayUrl = formatDisplayUrl(item.url, item.size);
 
-                    const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-colors ${
+                    const rowClasses = `os-focus group flex flex-col @lg:flex-row @lg:items-center gap-1 @lg:gap-4 px-3 py-2.5 @lg:py-2 transition-[background-color,transform] duration-150 active:scale-[0.995] ${
                       isSpotlit
                         ? isDark
                           ? "bg-[#0A84FF]/20 ring-1 ring-inset ring-[#0A84FF]/60"
@@ -548,7 +549,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
                             <ArrowUpRight
                               size={13}
                               aria-hidden="true"
-                              className={`flex-shrink-0 opacity-0 group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                              className={`flex-shrink-0 opacity-55 lg:opacity-0 lg:group-hover:opacity-85 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
                                 isDark ? "text-[#4EA3FF]" : "text-[#0066CC]"
                               }`}
                             />
@@ -594,6 +595,7 @@ export default function TrashApp({ theme }: TrashAppProps) {
             ))
           )}
         </div>
+      </div>
       </div>
     </div>
   );

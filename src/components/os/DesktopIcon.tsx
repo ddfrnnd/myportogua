@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { DesktopItemConfig, ThemeMode } from "@/types/os";
-import OptimizedImage from "@/components/ui/OptimizedImage";
+import ProjectImage from "@/components/ui/ProjectImage";
 import {
   AboutProfileIcon,
   GitHubAppIcon,
@@ -224,9 +224,11 @@ export default function DesktopIcon({
         }`}
       >
         {item.kind === "project" && item.thumbnail ? (
-          /* Desktop project preview thumbnail */
+          /* Desktop project preview thumbnail — hugs natural image proportions */
           <div
-            className={`relative w-[124px] h-[80px] rounded-[8px] overflow-hidden bg-white ${
+            className={`relative rounded-[8px] overflow-hidden inline-flex items-center justify-center ${
+              isDark ? "bg-[#151720]" : "bg-white"
+            } ${
               isSelected
                 ? "ring-[2.5px] ring-[#007AFF] shadow-[0_14px_30px_rgba(15,23,42,0.34)]"
                 : isDark
@@ -234,11 +236,11 @@ export default function DesktopIcon({
                   : "ring-1 ring-slate-900/10 shadow-[0_12px_26px_-8px_rgba(15,23,42,0.24)] group-hover:ring-slate-900/20"
             }`}
           >
-            <OptimizedImage
+            <ProjectImage
               src={item.thumbnail}
               alt={item.label}
-              sizes="140px"
-              className="object-cover transition-transform duration-150 group-hover:scale-[1.03]"
+              sizes="320px"
+              className="block w-auto h-auto max-w-[122px] max-h-[92px] xl:max-w-[136px] xl:max-h-[102px] transition-transform duration-150 group-hover:scale-[1.03]"
               draggable={false}
             />
           </div>
@@ -253,7 +255,7 @@ export default function DesktopIcon({
         ) : (
           /* Glossy app icon */
           <div
-            className={`w-[62px] h-[62px] ${
+            className={`w-[56px] h-[56px] xl:w-[62px] xl:h-[62px] ${
               item.iconKey === "music" || item.iconKey === "github"
                 ? "rounded-full"
                 : "rounded-[15px]"

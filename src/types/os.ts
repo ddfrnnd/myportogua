@@ -93,6 +93,8 @@ export interface ProjectItem {
   year: string;
   role: string;
   image: string;
+  /** Optional additional screenshots/mockups displayed in project carousel & gallery */
+  gallery?: string[];
   accent: string;
   liveUrl?: string;
   overview: string;

@@ -175,50 +175,66 @@ export function normalizePortfolioContent(raw: unknown): PortfolioContent {
 
   // 2. Projects
   const projects: ProjectItem[] = Array.isArray(input.projects)
-    ? input.projects.map((p, idx) => ({
-        id:
-          asString(p?.id, `project-${idx + 1}`)
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9-_]/g, "-") || `project-${idx + 1}`,
-        shortName: asString(p?.shortName, "Project"),
-        title: asString(p?.title, "Untitled Project"),
-        subtitle: asString(p?.subtitle, ""),
-        category: asString(p?.category, "Web Design"),
-        client: asString(p?.client, ""),
-        duration: asString(p?.duration, ""),
-        year: asString(p?.year, new Date().getFullYear().toString()),
-        role: asString(p?.role, ""),
-        image: asString(p?.image, "/img/heal.png"),
-        accent: asString(p?.accent, "#0ea5e9"),
-        liveUrl:
-          typeof p?.liveUrl === "string" && p.liveUrl.trim()
-            ? p.liveUrl.trim()
-            : undefined,
-        overview: asString(p?.overview, ""),
-        approach: asString(p?.approach, ""),
-        vision: asString(p?.vision, ""),
-        challenges: asString(p?.challenges, ""),
-        solution: asString(p?.solution, ""),
-        features: Array.isArray(p?.features)
-          ? p.features.map((f) => ({
-              title: asString(f?.title, ""),
-              detail: asString(f?.detail, ""),
-            }))
-          : [],
-        tags: asStringArray(p?.tags, []),
-        techStack: Array.isArray(p?.techStack)
-          ? p.techStack.map((t) => ({
-              name: asString(t?.name, ""),
-              icon: coerceBrandKey(t?.icon, "figma"),
-              role: asString(t?.role, ""),
-              accent:
-                typeof t?.accent === "string" && t.accent.trim()
-                  ? t.accent.trim()
-                  : undefined,
-            }))
-          : [],
-      }))
+    ? input.projects.map((p, idx) => {
+        const primaryImage =
+          asString(p?.image, "/img/heal.png").trim() || "/img/heal.png";
+        const normalizedGallery = Array.isArray(p?.gallery)
+          ? Array.from(
+              new Set(
+                p.gallery
+                  .filter((u): u is string => typeof u === "string")
+                  .map((u) => u.trim())
+                  .filter((u) => u.length > 0 && u !== primaryImage)
+              )
+            )
+          : [];
+
+        return {
+          id:
+            asString(p?.id, `project-${idx + 1}`)
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9-_]/g, "-") || `project-${idx + 1}`,
+          shortName: asString(p?.shortName, "Project"),
+          title: asString(p?.title, "Untitled Project"),
+          subtitle: asString(p?.subtitle, ""),
+          category: asString(p?.category, "Web Design"),
+          client: asString(p?.client, ""),
+          duration: asString(p?.duration, ""),
+          year: asString(p?.year, new Date().getFullYear().toString()),
+          role: asString(p?.role, ""),
+          image: primaryImage,
+          ...(normalizedGallery.length > 0 ? { gallery: normalizedGallery } : {}),
+          accent: asString(p?.accent, "#0ea5e9"),
+          liveUrl:
+            typeof p?.liveUrl === "string" && p.liveUrl.trim()
+              ? p.liveUrl.trim()
+              : undefined,
+          overview: asString(p?.overview, ""),
+          approach: asString(p?.approach, ""),
+          vision: asString(p?.vision, ""),
+          challenges: asString(p?.challenges, ""),
+          solution: asString(p?.solution, ""),
+          features: Array.isArray(p?.features)
+            ? p.features.map((f) => ({
+                title: asString(f?.title, ""),
+                detail: asString(f?.detail, ""),
+              }))
+            : [],
+          tags: asStringArray(p?.tags, []),
+          techStack: Array.isArray(p?.techStack)
+            ? p.techStack.map((t) => ({
+                name: asString(t?.name, ""),
+                icon: coerceBrandKey(t?.icon, "figma"),
+                role: asString(t?.role, ""),
+                accent:
+                  typeof t?.accent === "string" && t.accent.trim()
+                    ? t.accent.trim()
+                    : undefined,
+              }))
+            : [],
+        };
+      })
     : structuredClone(def.projects);
 
   // 3. Stack tools

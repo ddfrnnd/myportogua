@@ -17,7 +17,11 @@ import type {
   PortfolioContent,
   ThemeMode,
 } from "@/types/os";
-import { AdminSectionCard, adminBtnClass } from "./AdminPrimitives";
+import {
+  AdminDisclosure,
+  AdminSectionCard,
+  adminBtnClass,
+} from "./AdminPrimitives";
 
 interface SetupBackupPanelProps {
   content: PortfolioContent;
@@ -228,92 +232,65 @@ export default function SetupBackupPanel({
   return (
     <div className="space-y-4">
       <AdminSectionCard
-        title="Status Koneksi Supabase"
-        description="Memantau kesiapan database PostgreSQL dan Storage bucket untuk menyimpan konten secara live."
+        title="Status Koneksi & Layanan"
+        description="Kesiapan database PostgreSQL, Storage bucket, Inbox, dan notifikasi email."
         theme={theme}
       >
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {statusRows.map((row) => (
             <div
               key={row.label}
-              className={`p-3 rounded-[10px] border flex items-center justify-between gap-3 flex-wrap ${
+              className={`p-3 rounded-[11px] border flex items-start gap-2.5 ${
                 isDark
                   ? "bg-[#14151B] border-white/[0.07]"
-                  : "bg-[#F8F8FA] border-black/[0.06]"
+                  : "bg-[#F7F7FA] border-slate-900/[0.06]"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                {row.ok ? (
-                  <CheckCircle2
-                    size={16}
-                    className="text-[#34C759] flex-shrink-0"
-                  />
-                ) : (
-                  <XCircle
-                    size={16}
-                    className="text-amber-500 flex-shrink-0"
-                  />
-                )}
-                <span className="text-[12.5px] font-semibold font-mono truncate">
+              {row.ok ? (
+                <CheckCircle2
+                  size={16}
+                  aria-hidden="true"
+                  className="text-[#34C759] flex-shrink-0 mt-0.5"
+                />
+              ) : (
+                <XCircle
+                  size={16}
+                  aria-hidden="true"
+                  className="text-amber-500 flex-shrink-0 mt-0.5"
+                />
+              )}
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-[12px] font-semibold font-mono truncate">
                   {row.label}
-                </span>
+                </p>
+                <p
+                  className={`text-[11.5px] tabular-nums leading-snug ${
+                    isDark ? "text-slate-400" : "text-[#636366]"
+                  }`}
+                >
+                  {row.detail}
+                </p>
               </div>
-              <span
-                className={`text-[12px] ${
-                  isDark ? "text-slate-300" : "text-[#48484A]"
-                }`}
-              >
-                {row.detail}
-              </span>
             </div>
           ))}
-
-          {supabaseError && (
-            <div className="p-3 rounded-[10px] bg-amber-500/12 border border-amber-500/30 text-[12px] text-amber-700 dark:text-amber-300">
-              Pesan Supabase: <code className="font-mono">{supabaseError}</code>
-            </div>
-          )}
         </div>
-      </AdminSectionCard>
 
-      <AdminSectionCard
-        title="SQL Setup Tabel & Storage Bucket"
-        description="Salin SQL berikut (sama dengan file supabase/schema.sql) dan jalankan sekali di Supabase SQL Editor."
-        action={
-          <button
-            type="button"
-            onClick={copySql}
-            className={adminBtnClass("secondary", theme, true)}
+        {supabaseError && (
+          <div
+            className={`p-3 rounded-[10px] border text-[12px] ${
+              isDark
+                ? "bg-amber-500/12 border-amber-500/30 text-amber-300"
+                : "bg-amber-50 border-amber-200 text-amber-800"
+            }`}
           >
-            {copiedSql ? (
-              <>
-                <Check size={13} className="text-[#34C759]" />
-                <span>Tersalin</span>
-              </>
-            ) : (
-              <>
-                <Copy size={13} />
-                <span>Copy SQL</span>
-              </>
-            )}
-          </button>
-        }
-        theme={theme}
-      >
-        <pre
-          className={`p-3.5 rounded-[10px] border text-[11.5px] font-mono overflow-x-auto os-scroll leading-relaxed ${
-            isDark
-              ? "bg-[#111217] border-white/[0.08] text-slate-200"
-              : "bg-[#F5F5F7] border-black/[0.07] text-[#1D1D1F]"
-          }`}
-        >
-          {SETUP_SQL}
-        </pre>
+            Pesan Supabase: <code className="font-mono">{supabaseError}</code>
+          </div>
+        )}
       </AdminSectionCard>
 
       <AdminSectionCard
         title="Backup JSON & Reset Default"
-        description="Ekspor cadangan semua konten Anda kapan saja, atau isi ulang database Supabase dengan data bawaan."
+        description="Ekspor cadangan konten kapan saja, impor draft JSON, atau reset database ke data bawaan."
         theme={theme}
       >
         <div className="flex flex-wrap items-center gap-2.5">
@@ -322,7 +299,7 @@ export default function SetupBackupPanel({
             onClick={handleExport}
             className={adminBtnClass("secondary", theme)}
           >
-            <Download size={14} />
+            <Download size={14} aria-hidden="true" />
             <span>Export JSON Backup</span>
           </button>
 
@@ -338,7 +315,7 @@ export default function SetupBackupPanel({
             onClick={() => importRef.current?.click()}
             className={adminBtnClass("secondary", theme)}
           >
-            <Upload size={14} />
+            <Upload size={14} aria-hidden="true" />
             <span>Import JSON ke Draft</span>
           </button>
 
@@ -349,8 +326,8 @@ export default function SetupBackupPanel({
               onClick={() => setConfirmSeed(true)}
               className={adminBtnClass("danger", theme)}
             >
-              <Database size={14} />
-              <span>Seed / Reset Default ke Supabase</span>
+              <Database size={14} aria-hidden="true" />
+              <span>Seed / Reset Default</span>
             </button>
           ) : (
             <div className="flex items-center gap-2 flex-wrap">
@@ -361,9 +338,9 @@ export default function SetupBackupPanel({
                 className={adminBtnClass("danger", theme)}
               >
                 {seeding ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <Loader2 size={14} aria-hidden="true" className="animate-spin" />
                 ) : (
-                  <RotateCcw size={14} />
+                  <RotateCcw size={14} aria-hidden="true" />
                 )}
                 <span>Konfirmasi Timpa dengan Default</span>
               </button>
@@ -378,6 +355,55 @@ export default function SetupBackupPanel({
           )}
         </div>
       </AdminSectionCard>
+
+      <AdminDisclosure
+        title="SQL Setup Tabel & Storage Bucket (Supabase)"
+        summary={
+          supabaseAdminConfigured && messagesTableReady
+            ? "Database & tabel sudah aktif — buka hanya jika ingin menyalin ulang skema SQL."
+            : "Perlu dijalankan sekali di Supabase SQL Editor untuk mengaktifkan tabel & storage."
+        }
+        defaultOpen={!supabaseAdminConfigured || !messagesTableReady}
+        theme={theme}
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span
+              className={`text-[12px] ${
+                isDark ? "text-slate-400" : "text-[#636366]"
+              }`}
+            >
+              Salin dan jalankan di Supabase Dashboard → SQL Editor → New Query.
+            </span>
+            <button
+              type="button"
+              onClick={copySql}
+              className={adminBtnClass("secondary", theme, true)}
+            >
+              {copiedSql ? (
+                <>
+                  <Check size={13} aria-hidden="true" className="text-[#34C759]" />
+                  <span>Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={13} aria-hidden="true" />
+                  <span>Copy SQL</span>
+                </>
+              )}
+            </button>
+          </div>
+          <pre
+            className={`p-3.5 rounded-[10px] border text-[11.5px] font-mono overflow-x-auto os-scroll leading-relaxed ${
+              isDark
+                ? "bg-[#111217] border-white/[0.08] text-slate-200"
+                : "bg-[#F5F5F7] border-slate-900/[0.07] text-[#1D1D1F]"
+            }`}
+          >
+            {SETUP_SQL}
+          </pre>
+        </div>
+      </AdminDisclosure>
     </div>
   );
 }

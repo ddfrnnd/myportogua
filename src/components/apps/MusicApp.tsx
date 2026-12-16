@@ -97,7 +97,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
   // Case 1: Nothing configured yet
   if (!embedResource && !profileResource) {
     return (
-      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
         <div
           className={`flex-1 min-h-0 rounded-[10px] border flex flex-col items-center justify-center text-center p-6 gap-3 ${
             isDark
@@ -134,7 +134,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
       profileResource.id.length <= 24 && !/^31[a-z0-9]{20,}$/i.test(profileResource.id);
 
     return (
-      <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
         <div
           className={`flex-1 min-h-0 rounded-[10px] border flex flex-col overflow-hidden ${
             isDark
@@ -297,7 +297,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
   const isIframeLoading = loadedSrc !== embedSrc;
 
   return (
-    <div className="flex-1 min-h-0 px-2.5 pb-2.5 flex flex-col">
+    <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
       <div
         className={`flex-1 min-h-0 rounded-[10px] border flex flex-col overflow-hidden ${
           isDark

@@ -206,9 +206,9 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                   />
                 </div>
 
-                {/* Mobile browser helper note */}
+                {/* Mobile/tablet browser helper note */}
                 <div
-                  className={`md:hidden px-3 py-2 border-t text-[11px] flex items-center justify-between gap-2 ${
+                  className={`lg:hidden px-3 py-2 border-t text-[11px] flex items-center justify-between gap-2 ${
                     isDark
                       ? "bg-[#1B1D24] border-white/[0.07] text-slate-400"
                       : "bg-white/90 border-black/[0.06] text-[#636366]"

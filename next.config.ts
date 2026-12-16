@@ -24,7 +24,8 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
+    qualities: [75, 85, 95],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {

@@ -271,7 +271,7 @@ export default function MacDock({
   ];
 
   return (
-    <div className="fixed bottom-3.5 inset-x-0 z-[8800] hidden md:flex justify-center pointer-events-none px-4">
+    <div className="fixed bottom-3.5 inset-x-0 z-[8800] flex justify-center pointer-events-none px-4">
       <nav
         aria-label="Applications Dock"
         onMouseMove={(e) => mouseX.set(e.clientX)}
@@ -300,7 +300,7 @@ export default function MacDock({
         {/* Interactive Dock Foreground (excluded from glass mirror via data-glass-lens) */}
         <div
           data-glass-lens=""
-          className="relative z-10 flex items-end gap-1.5 lg:gap-2"
+          className="relative z-10 flex items-end gap-1.5 xl:gap-2"
         >
           {mainApps.map((app) => (
             <DockIconButton

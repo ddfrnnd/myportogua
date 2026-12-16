@@ -20,7 +20,11 @@ import type {
   EmailProviderType,
   ThemeMode,
 } from "@/types/os";
-import { AdminSectionCard, adminBtnClass } from "./AdminPrimitives";
+import {
+  AdminSectionCard,
+  AdminSegmentedTabs,
+  adminBtnClass,
+} from "./AdminPrimitives";
 
 interface InboxPanelProps {
   messages: ContactMessage[];
@@ -221,40 +225,16 @@ export default function InboxPanel({
       >
         {/* Filter Bar + Email Provider Status */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div
-            className={`inline-flex p-1 rounded-[10px] border ${
-              isDark
-                ? "bg-[#131419] border-white/[0.08]"
-                : "bg-[#F2F2F7] border-black/[0.06]"
-            }`}
-          >
-            {(
-              [
-                { id: "all", label: `Semua (${messages.length})` },
-                { id: "unread", label: `Belum Dibaca (${unreadCount})` },
-              ] as const
-            ).map((item) => {
-              const active = filter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFilter(item.id)}
-                  className={`px-3 py-1 rounded-[7px] text-[12px] font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? isDark
-                        ? "bg-[#2A2C35] text-white shadow-xs"
-                        : "bg-white text-[#1D1D1F] shadow-xs"
-                      : isDark
-                        ? "text-slate-400 hover:text-slate-200"
-                        : "text-[#636366] hover:text-[#1D1D1F]"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+          <AdminSegmentedTabs<InboxFilter>
+            ariaLabel="Filter inbox pesan"
+            activeTab={filter}
+            onChange={setFilter}
+            theme={theme}
+            tabs={[
+              { id: "all", label: "Semua", badge: messages.length },
+              { id: "unread", label: "Belum Dibaca", badge: unreadCount },
+            ]}
+          />
 
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-medium border ${
@@ -314,7 +294,13 @@ export default function InboxPanel({
 
         {/* Generic error if table is ready */}
         {tableReady && inboxError && (
-          <div className="p-3 rounded-[10px] bg-rose-500/12 border border-rose-500/30 text-[12px] text-rose-700 dark:text-rose-300">
+          <div
+            className={`p-3 rounded-[10px] border text-[12px] ${
+              isDark
+                ? "bg-rose-500/15 border-rose-500/30 text-rose-300"
+                : "bg-rose-50 border-rose-200 text-rose-700"
+            }`}
+          >
             {inboxError}
           </div>
         )}
@@ -470,7 +456,11 @@ export default function InboxPanel({
                   </div>
 
                   {msg.email_status === "failed" && msg.email_error && (
-                    <p className="text-[11.5px] text-rose-600 dark:text-rose-300">
+                    <p
+                      className={`text-[11.5px] ${
+                        isDark ? "text-rose-300" : "text-rose-600"
+                      }`}
+                    >
                       Error notifikasi email:{" "}
                       <code className="font-mono">{msg.email_error}</code>
                     </p>
@@ -514,8 +504,8 @@ export default function InboxPanel({
                         onClick={() => setConfirmDeleteId(msg.id)}
                         className={adminBtnClass("ghost", theme, true)}
                       >
-                        <Trash2 size={13} className="text-rose-500" />
-                        <span className="text-rose-600 dark:text-rose-400">
+                        <Trash2 size={13} aria-hidden="true" className="text-rose-500" />
+                        <span className={isDark ? "text-rose-400" : "text-rose-600"}>
                           Hapus
                         </span>
                       </button>

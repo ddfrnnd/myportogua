@@ -349,7 +349,7 @@ export default function TerminalApp({
                   }}
                   placeholder="Type anything, then press Enter ↵"
                   aria-label="Ask Dede's terminal a command"
-                  className={`flex-1 bg-transparent outline-none text-[12.5px] ${
+                  className={`flex-1 bg-transparent outline-none text-[16px] lg:text-[12.5px] ${
                     isDark
                       ? "text-white placeholder:text-amber-100/50"
                       : "text-[#1D1D1F] placeholder:text-[#8E7C5B]"

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import {
   Mail,
   Menu,
   Moon,
+  RotateCcw,
   Save,
   Sun,
   Trash2,
@@ -66,6 +67,7 @@ interface ToastState {
   id: number;
   type: "success" | "error";
   message: string;
+  closing?: boolean;
 }
 
 export default function AdminShell({
@@ -99,24 +101,125 @@ export default function AdminShell({
   const [emailProvider, setEmailProvider] =
     useState<EmailProviderType>(initialEmailProvider);
   const [saving, setSaving] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [focusDesktopProjectId, setFocusDesktopProjectId] = useState<
+    string | null
+  >(null);
+  const [mobileNavPhase, setMobileNavPhase] = useState<"closed" | "open" | "closing">("closed");
+  const drawerTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastExitTimerRef = useRef<number | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const mobileNavOpen = mobileNavPhase === "open";
+  const mobileNavMounted = mobileNavPhase !== "closed";
+
+  const openMobileNav = useCallback(() => {
+    if (drawerTimerRef.current) {
+      window.clearTimeout(drawerTimerRef.current);
+      drawerTimerRef.current = null;
+    }
+    setMobileNavPhase("open");
+  }, []);
+
+  const closeMobileNav = useCallback(() => {
+    if (drawerTimerRef.current) {
+      window.clearTimeout(drawerTimerRef.current);
+      drawerTimerRef.current = null;
+    }
+    setMobileNavPhase((curr) => {
+      if (curr === "closed") return curr;
+      drawerTimerRef.current = window.setTimeout(() => {
+        setMobileNavPhase("closed");
+        drawerTimerRef.current = null;
+      }, 170);
+      return "closing";
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (drawerTimerRef.current) window.clearTimeout(drawerTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      if (toastExitTimerRef.current)
+        window.clearTimeout(toastExitTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobileNav();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileNavOpen, closeMobileNav]);
 
   const unreadMessagesCount = messages.filter((m) => !m.is_read).length;
   const isDirty = JSON.stringify(content) !== savedSnapshot;
   const isDark = theme === "dark";
 
   useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
+
+  useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const notify = useCallback((type: "success" | "error", message: string) => {
-    const id = Date.now();
-    setToast({ id, type, message });
-    setTimeout(() => {
-      setToast((curr) => (curr?.id === id ? null : curr));
-    }, 4200);
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    if (toastExitTimerRef.current) {
+      window.clearTimeout(toastExitTimerRef.current);
+      toastExitTimerRef.current = null;
+    }
+    setToast((curr) => (curr ? { ...curr, closing: true } : null));
+    toastExitTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastExitTimerRef.current = null;
+    }, 150);
   }, []);
+
+  const notify = useCallback(
+    (type: "success" | "error", message: string) => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+      if (toastExitTimerRef.current) {
+        window.clearTimeout(toastExitTimerRef.current);
+        toastExitTimerRef.current = null;
+      }
+      const id = Date.now();
+      setToast({ id, type, message, closing: false });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast((curr) =>
+          curr?.id === id ? { ...curr, closing: true } : curr
+        );
+        toastExitTimerRef.current = window.setTimeout(() => {
+          setToast((curr) => (curr?.id === id ? null : curr));
+          toastExitTimerRef.current = null;
+        }, 150);
+      }, 4000);
+    },
+    []
+  );
 
   const handleSave = useCallback(async () => {
     if (saving) return;
@@ -168,91 +271,143 @@ export default function AdminShell({
     router.refresh();
   };
 
-  const navItems: {
-    id: AdminSectionId;
-    label: string;
-    icon: React.ReactNode;
-    badge?: string | number;
-    badgeHighlight?: boolean;
-    swatch: string;
+  const handleDiscardDraft = useCallback(() => {
+    try {
+      const restored = JSON.parse(savedSnapshot) as PortfolioContent;
+      setContent(restored);
+      notify("success", "Draft perubahan dibatalkan dan dikembalikan ke versi tersimpan.");
+    } catch {
+      notify("error", "Gagal mengembalikan draft tersimpan.");
+    }
+  }, [savedSnapshot, notify]);
+
+  const navGroups: {
+    groupLabel: string;
+    items: {
+      id: AdminSectionId;
+      label: string;
+      subtitle: string;
+      icon: React.ReactNode;
+      badge?: string | number;
+      badgeHighlight?: boolean;
+      swatch: string;
+    }[];
   }[] = [
     {
-      id: "profile",
-      label: "Profil & Bio",
-      icon: <UserCircle2 size={15} />,
-      swatch: "bg-[#007AFF]",
+      groupLabel: "Utama",
+      items: [
+        {
+          id: "profile",
+          label: "Profil & CV",
+          subtitle: "Foto portrait, bio, dokumen Resume.pdf, dan integrasi",
+          icon: <UserCircle2 size={14} />,
+          swatch: "bg-[#007AFF]",
+        },
+        {
+          id: "projects",
+          label: "Projects",
+          subtitle: "Kelola case study, galeri multi-foto, dan pin Desktop",
+          icon: <FolderKanban size={14} />,
+          badge: content.projects.length,
+          swatch: "bg-[#5856D6]",
+        },
+        {
+          id: "desktop",
+          label: "Layout Desktop",
+          subtitle: "Seret pin untuk mengatur posisi icon di layar utama Desktop",
+          icon: <LayoutGrid size={14} />,
+          badge: content.desktopItems.length,
+          swatch: "bg-[#0EA5E9]",
+        },
+      ],
     },
     {
-      id: "inbox",
-      label: "Inbox Pesan",
-      icon: <Mail size={15} />,
-      badge:
-        unreadMessagesCount > 0
-          ? unreadMessagesCount
-          : messages.length > 0
-            ? messages.length
-            : !messagesTableReady
-              ? "!"
-              : undefined,
-      badgeHighlight: unreadMessagesCount > 0,
-      swatch: "bg-[#FF2D55]",
+      groupLabel: "Portofolio & Pesan",
+      items: [
+        {
+          id: "inbox",
+          label: "Inbox Pesan",
+          subtitle: "Pesan masuk dari formulir Mail Me",
+          icon: <Mail size={14} />,
+          badge:
+            unreadMessagesCount > 0
+              ? unreadMessagesCount
+              : messages.length > 0
+                ? messages.length
+                : !messagesTableReady
+                  ? "!"
+                  : undefined,
+          badgeHighlight: unreadMessagesCount > 0,
+          swatch: "bg-[#FF2D55]",
+        },
+        {
+          id: "career",
+          label: "Layanan & Karir",
+          subtitle: "Services, riwayat pengalaman kerja, dan pendidikan",
+          icon: <Briefcase size={14} />,
+          badge:
+            content.profile.services.length +
+            content.profile.experience.length +
+            content.profile.education.length,
+          swatch: "bg-[#34C759]",
+        },
+        {
+          id: "stack",
+          label: "Tech Stack & Sosial",
+          subtitle: "Daftar tools keahlian dan tautan profil sosial media",
+          icon: <Layers size={14} />,
+          badge: content.stackTools.length + content.socialChannels.length,
+          swatch: "bg-[#FF9500]",
+        },
+        {
+          id: "trash",
+          label: "Bin of Ideas",
+          subtitle: "Direktori referensi website & inspirasi desain",
+          icon: <Trash2 size={14} />,
+          badge: content.trashIdeas.length,
+          swatch: "bg-[#FF3B30]",
+        },
+      ],
     },
     {
-      id: "projects",
-      label: "Projects",
-      icon: <FolderKanban size={15} />,
-      badge: content.projects.length,
-      swatch: "bg-[#5856D6]",
-    },
-    {
-      id: "career",
-      label: "Layanan & Karir",
-      icon: <Briefcase size={15} />,
-      badge:
-        content.profile.services.length + content.profile.experience.length,
-      swatch: "bg-[#34C759]",
-    },
-    {
-      id: "stack",
-      label: "Tech Stack & Sosial",
-      icon: <Layers size={15} />,
-      badge: content.stackTools.length,
-      swatch: "bg-[#FF9500]",
-    },
-    {
-      id: "desktop",
-      label: "Layout Desktop",
-      icon: <LayoutGrid size={15} />,
-      badge: content.desktopItems.length,
-      swatch: "bg-[#0EA5E9]",
-    },
-    {
-      id: "trash",
-      label: "Bin of Ideas",
-      icon: <Trash2 size={15} />,
-      badge: content.trashIdeas.length,
-      swatch: "bg-[#FF3B30]",
-    },
-    {
-      id: "setup",
-      label: "Setup & Backup",
-      icon: <Database size={15} />,
-      badge: supabaseAdminConfigured ? undefined : "!",
-      swatch: "bg-[#636366]",
+      groupLabel: "Sistem",
+      items: [
+        {
+          id: "setup",
+          label: "Setup & Backup",
+          subtitle: "Status Supabase, ekspor/impor JSON, dan skema SQL",
+          icon: <Database size={14} />,
+          badge: supabaseAdminConfigured ? undefined : "!",
+          swatch: "bg-[#636366]",
+        },
+      ],
     },
   ];
 
-  const activeNav = navItems.find((n) => n.id === section) ?? navItems[0];
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const activeNav = allNavItems.find((n) => n.id === section) ?? allNavItems[0];
+
+  const selectSection = useCallback(
+    (nextId: AdminSectionId) => {
+      if (nextId !== "desktop") {
+        setFocusDesktopProjectId(null);
+      }
+      setSection(nextId);
+      closeMobileNav();
+      window.scrollTo({ top: 0 });
+    },
+    [closeMobileNav]
+  );
 
   const renderSidebarNav = () => (
     <div className="flex flex-col h-full">
       {/* Owner Card */}
-      <div className="p-4 flex items-center gap-3">
+      <div className="px-4 pt-4 pb-3 flex items-center gap-3">
         <div
-          className={`w-11 h-11 rounded-full overflow-hidden ring-2 flex-shrink-0 ${
+          className={`w-10 h-10 rounded-full overflow-hidden ring-2 flex-shrink-0 ${
             isDark
               ? "ring-white/15 bg-gradient-to-b from-[#2A2F3D] to-[#181B23]"
-              : "ring-black/10 bg-gradient-to-b from-[#E6E9F0] to-[#CBD1DC]"
+              : "ring-slate-900/10 bg-gradient-to-b from-[#E6E9F0] to-[#CBD1DC]"
           }`}
         >
           <img
@@ -262,7 +417,7 @@ export default function AdminShell({
           />
         </div>
         <div className="min-w-0">
-          <p className="text-[13.5px] font-bold tracking-[-0.015em] truncate">
+          <p className="text-[13px] font-bold tracking-[-0.015em] truncate">
             {content.profile.name}
           </p>
           <p
@@ -270,67 +425,80 @@ export default function AdminShell({
               isDark ? "text-slate-400" : "text-[#636366]"
             }`}
           >
-            Portfolio Admin
+            Backoffice CMS
           </p>
         </div>
       </div>
 
-      {/* Navigation Items */}
-      <nav aria-label="Menu Backoffice" className="flex-1 px-2.5 space-y-1 overflow-y-auto os-scroll">
-        {navItems.map((item) => {
-          const active = item.id === section;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setSection(item.id);
-                setMobileNavOpen(false);
-              }}
-              className={`os-focus w-full px-2.5 py-2 rounded-[10px] flex items-center justify-between gap-2 text-[13px] transition-colors cursor-pointer ${
-                active
-                  ? "bg-[#007AFF] text-white font-semibold shadow-sm"
-                  : isDark
-                    ? "text-slate-200 hover:bg-white/[0.07]"
-                    : "text-[#1D1D1F] hover:bg-black/[0.05]"
+      {/* Grouped Navigation Items */}
+      <nav
+        aria-label="Menu Backoffice"
+        className="flex-1 px-2.5 pb-3 space-y-3.5 overflow-y-auto os-scroll"
+      >
+        {navGroups.map((group) => (
+          <div key={group.groupLabel} className="space-y-0.5">
+            <p
+              className={`px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] ${
+                isDark ? "text-slate-500" : "text-[#8E8E93]"
               }`}
             >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <span
-                  className={`w-6 h-6 rounded-[7px] flex items-center justify-center text-white flex-shrink-0 ${
-                    active ? "bg-white/22" : item.swatch
+              {group.groupLabel}
+            </p>
+            {group.items.map((item) => {
+              const active = item.id === section;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => selectSection(item.id)}
+                  className={`os-focus w-full min-h-[36px] px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[13px] transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer ${
+                    active
+                      ? "bg-[#007AFF] text-white font-semibold shadow-[0_1px_3px_rgba(0,122,255,0.3)]"
+                      : isDark
+                        ? "text-slate-200 hover:bg-white/[0.07]"
+                        : "text-[#1D1D1F] hover:bg-slate-900/[0.05]"
                   }`}
                 >
-                  {item.icon}
-                </span>
-                <span className="truncate">{item.label}</span>
-              </span>
-              {item.badge !== undefined && (
-                <span
-                  className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
-                    item.badge === "!"
-                      ? "bg-amber-500 text-white"
-                      : item.badgeHighlight && !active
-                        ? "bg-[#FF3B30] text-white"
-                        : active
-                          ? "bg-white/22 text-white"
-                          : isDark
-                            ? "bg-white/10 text-slate-300"
-                            : "bg-black/[0.07] text-[#52525B]"
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className={`w-[22px] h-[22px] rounded-[6px] flex items-center justify-center text-white flex-shrink-0 ${
+                        active ? "bg-white/22" : item.swatch
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${
+                        item.badge === "!"
+                          ? "bg-amber-500 text-white"
+                          : item.badgeHighlight && !active
+                            ? "bg-[#FF3B30] text-white"
+                            : active
+                              ? "bg-white/22 text-white"
+                              : isDark
+                                ? "bg-white/10 text-slate-300"
+                                : "bg-slate-900/[0.06] text-[#52525B]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Bottom Footer Actions */}
       <div
-        className={`p-3 border-t space-y-2 ${
-          isDark ? "border-white/[0.08]" : "border-black/[0.07]"
+        className={`p-3 border-t space-y-1.5 ${
+          isDark ? "border-white/[0.08]" : "border-slate-900/[0.07]"
         }`}
       >
         <Link
@@ -338,15 +506,15 @@ export default function AdminShell({
           target="_blank"
           className={`${adminBtnClass("secondary", theme, true)} w-full`}
         >
-          <span>Lihat Desktop Live</span>
-          <ExternalLink size={12} />
+          <span>Lihat Portfolio Live</span>
+          <ExternalLink size={12} aria-hidden="true" />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
           className={`${adminBtnClass("ghost", theme, true)} w-full`}
         >
-          <LogOut size={13} />
+          <LogOut size={13} aria-hidden="true" />
           <span>Keluar</span>
         </button>
       </div>
@@ -355,7 +523,7 @@ export default function AdminShell({
 
   return (
     <div
-      className={`min-h-screen w-full transition-colors duration-300 ${
+      className={`min-h-screen w-full transition-colors duration-200 ${
         isDark
           ? "bg-[#121318] text-[#F5F5F7]"
           : "bg-[#F2F2F7] text-[#1D1D1F]"
@@ -373,15 +541,27 @@ export default function AdminShell({
           {renderSidebarNav()}
         </aside>
 
-        {/* Mobile Drawer Sidebar */}
-        {mobileNavOpen && (
+        {/* Mobile Drawer Sidebar with smooth enter & exit */}
+        {mobileNavMounted && (
           <div className="fixed inset-0 z-50 md:hidden flex">
             <div
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-              onClick={() => setMobileNavOpen(false)}
+              aria-hidden="true"
+              className={`fixed inset-0 bg-slate-950/50 backdrop-blur-xs ${
+                mobileNavPhase === "closing"
+                  ? "mobile-backdrop-exit pointer-events-none"
+                  : "mobile-backdrop-enter"
+              }`}
+              onClick={closeMobileNav}
             />
             <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigasi Backoffice"
               className={`relative z-10 w-[264px] max-w-[82vw] h-full border-r shadow-2xl ${
+                mobileNavPhase === "closing"
+                  ? "mobile-drawer-exit pointer-events-none"
+                  : "mobile-drawer-enter"
+              } ${
                 isDark
                   ? "bg-[#181920] border-white/10"
                   : "bg-[#F5F5F7] border-black/10"
@@ -390,10 +570,12 @@ export default function AdminShell({
               <button
                 type="button"
                 aria-label="Tutup menu"
-                onClick={() => setMobileNavOpen(false)}
-                className="absolute top-3.5 right-3 p-1.5 rounded-lg hover:bg-black/10 cursor-pointer"
+                onClick={closeMobileNav}
+                className={`os-focus absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer ${
+                  isDark ? "hover:bg-white/10" : "hover:bg-slate-900/10"
+                }`}
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
               </button>
               {renderSidebarNav()}
             </aside>
@@ -404,70 +586,94 @@ export default function AdminShell({
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Sticky macOS System Settings Top Bar */}
           <header
-            className={`sticky top-0 z-30 h-14 px-4 md:px-6 border-b backdrop-blur-2xl flex items-center justify-between gap-3 ${
+            className={`sticky top-0 z-30 min-h-[60px] px-4 sm:px-6 lg:px-8 py-2 border-b backdrop-blur-2xl flex items-center justify-between gap-3 ${
               isDark
-                ? "bg-[#121318]/85 border-white/[0.08]"
-                : "bg-[#F2F2F7]/85 border-black/[0.08]"
+                ? "bg-[#121318]/88 border-white/[0.08]"
+                : "bg-[#F5F5F7]/88 border-slate-900/[0.07]"
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 aria-label="Buka navigasi"
-                onClick={() => setMobileNavOpen(true)}
-                className="md:hidden p-1.5 rounded-lg hover:bg-black/10 cursor-pointer"
-              >
-                <Menu size={18} />
-              </button>
-              <h1 className="text-[16px] font-bold tracking-[-0.02em] truncate">
-                {activeNav.label}
-              </h1>
-              <span
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                  isDirty
-                    ? isDark
-                      ? "bg-amber-500/20 text-amber-300"
-                      : "bg-amber-100 text-amber-800"
-                    : isDark
-                      ? "bg-emerald-500/16 text-emerald-300"
-                      : "bg-emerald-100/80 text-emerald-800"
+                onClick={openMobileNav}
+                className={`os-focus md:hidden w-9 h-9 flex items-center justify-center rounded-lg transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex-shrink-0 ${
+                  isDark ? "hover:bg-white/10" : "hover:bg-slate-900/10"
                 }`}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isDirty ? "bg-amber-500" : "bg-[#34C759]"
+                <Menu size={18} aria-hidden="true" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[15.5px] font-bold tracking-[-0.02em] truncate">
+                    {activeNav.label}
+                  </h1>
+                  <span
+                    className={`hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold flex-shrink-0 ${
+                      isDirty
+                        ? isDark
+                          ? "bg-amber-500/20 text-amber-300"
+                          : "bg-amber-100 text-amber-800"
+                        : isDark
+                          ? "bg-emerald-500/16 text-emerald-300"
+                          : "bg-emerald-100/80 text-emerald-800"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isDirty ? "bg-amber-500" : "bg-[#34C759]"
+                      }`}
+                    />
+                    {isDirty ? "Belum disimpan" : "Tersimpan"}
+                  </span>
+                </div>
+                <p
+                  className={`hidden sm:block text-[11.5px] truncate ${
+                    isDark ? "text-slate-400" : "text-[#636366]"
                   }`}
-                />
-                {isDirty ? "Belum disimpan" : "Tersimpan"}
-              </span>
+                >
+                  {activeNav.subtitle}
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-                aria-label="Ganti tema tampilan"
+                aria-label={isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
                 className={adminBtnClass("ghost", theme, true)}
               >
-                {isDark ? <Sun size={15} /> : <Moon size={15} />}
+                {isDark ? (
+                  <Sun size={15} aria-hidden="true" />
+                ) : (
+                  <Moon size={15} aria-hidden="true" />
+                )}
               </button>
 
               <button
                 type="button"
                 disabled={saving}
                 onClick={handleSave}
-                className={adminBtnClass("primary", theme)}
+                className={`${adminBtnClass("primary", theme)} relative`}
                 title="Simpan semua perubahan (Ctrl+S)"
               >
                 {saving ? (
                   <>
-                    <Loader2 size={14} className="animate-spin" />
+                    <Loader2 size={14} aria-hidden="true" className="animate-spin" />
                     <span>Menyimpan...</span>
                   </>
                 ) : (
                   <>
-                    <Save size={14} />
-                    <span>Simpan Perubahan</span>
+                    {isDirty && (
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 rounded-full bg-amber-300 sm:hidden flex-shrink-0"
+                      />
+                    )}
+                    <Save size={14} aria-hidden="true" />
+                    <span className="sm:hidden">Simpan</span>
+                    <span className="hidden sm:inline">Simpan Perubahan</span>
                   </>
                 )}
               </button>
@@ -475,7 +681,7 @@ export default function AdminShell({
           </header>
 
           {/* Content Container */}
-          <main className="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 py-5 space-y-4">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 space-y-5">
             {/* Inline Supabase Setup Banner when env vars aren't connected yet */}
             {!supabaseAdminConfigured && section !== "setup" && (
               <div
@@ -545,9 +751,19 @@ export default function AdminShell({
             {section === "projects" && (
               <ProjectsEditor
                 projects={content.projects}
-                onChange={(projects) =>
-                  setContent((prev) => ({ ...prev, projects }))
+                desktopItems={content.desktopItems}
+                onChange={(projects, desktopItems) =>
+                  setContent((prev) => ({
+                    ...prev,
+                    projects,
+                    ...(desktopItems !== undefined ? { desktopItems } : {}),
+                  }))
                 }
+                onOpenDesktopLayout={(projectId) => {
+                  setFocusDesktopProjectId(projectId);
+                  setSection("desktop");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
                 theme={theme}
                 supabaseReady={supabaseAdminConfigured}
                 onNotify={notify}
@@ -613,9 +829,11 @@ export default function AdminShell({
 
             {section === "desktop" && (
               <DesktopLayoutEditor
+                key={focusDesktopProjectId ?? "desktop-default"}
                 desktopItems={content.desktopItems}
                 projects={content.projects}
                 portrait={content.profile.portrait}
+                initialProjectId={focusDesktopProjectId}
                 onChange={(desktopItems) =>
                   setContent((prev) => ({ ...prev, desktopItems }))
                 }
@@ -661,33 +879,98 @@ export default function AdminShell({
         </div>
       </div>
 
+      {/* Floating Unsaved Changes Action Bar */}
+      {isDirty && (
+        <div
+          role="region"
+          aria-label="Perubahan belum disimpan"
+          className={`fixed bottom-4 left-4 right-4 md:left-[calc(252px+1.5rem)] md:right-6 z-40 mx-auto max-w-xl rounded-[14px] px-3.5 py-2.5 border backdrop-blur-2xl flex items-center justify-between gap-3 admin-toast-enter ${
+            isDark
+              ? "bg-[#1C1E26]/95 border-amber-400/30 text-slate-100 shadow-[0_14px_34px_-8px_rgba(2,6,23,0.75)]"
+              : "bg-white/95 border-slate-900/12 text-[#1D1D1F] shadow-[0_1px_2px_rgba(15,23,42,0.06),0_14px_34px_-8px_rgba(15,23,42,0.18)]"
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"
+            />
+            <span className="text-[12.5px] font-semibold truncate">
+              Ada perubahan belum disimpan
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleDiscardDraft}
+              className={adminBtnClass("ghost", theme, true)}
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span>Batalkan</span>
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleSave}
+              className={adminBtnClass("primary", theme, true)}
+            >
+              {saving ? (
+                <Loader2 size={12} aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Save size={12} aria-hidden="true" />
+              )}
+              <span>Simpan</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Floating macOS Toast Notification */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-[14px] px-4 py-3 border backdrop-blur-2xl shadow-2xl flex items-center gap-2.5 text-[12.5px] font-medium ${
+          className={`fixed ${isDirty ? "bottom-20" : "bottom-5"} right-4 left-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-[14px] pl-3.5 pr-2 py-2.5 border backdrop-blur-2xl flex items-center justify-between gap-2.5 text-[12.5px] font-medium ${
+            toast.closing
+              ? "admin-toast-exit pointer-events-none"
+              : "admin-toast-enter"
+          } ${
             toast.type === "success"
               ? isDark
-                ? "bg-[#1C2320]/95 border-emerald-500/35 text-emerald-200"
-                : "bg-white/95 border-emerald-500/30 text-emerald-900"
+                ? "bg-[#1C2320]/95 border-emerald-500/35 text-emerald-200 shadow-[0_12px_32px_-8px_rgba(2,6,23,0.75)]"
+                : "bg-white/95 border-emerald-500/30 text-emerald-900 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_12px_28px_-8px_rgba(15,23,42,0.18)]"
               : isDark
-                ? "bg-[#2A1C20]/95 border-rose-500/35 text-rose-200"
-                : "bg-white/95 border-rose-500/30 text-rose-900"
+                ? "bg-[#2A1C20]/95 border-rose-500/35 text-rose-200 shadow-[0_12px_32px_-8px_rgba(2,6,23,0.75)]"
+                : "bg-white/95 border-rose-500/30 text-rose-900 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_12px_28px_-8px_rgba(15,23,42,0.18)]"
           }`}
         >
-          {toast.type === "success" ? (
-            <CheckCircle2
-              size={16}
-              className="text-[#34C759] flex-shrink-0"
-            />
-          ) : (
-            <AlertTriangle
-              size={16}
-              className="text-rose-500 flex-shrink-0"
-            />
-          )}
-          <span className="leading-snug">{toast.message}</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            {toast.type === "success" ? (
+              <CheckCircle2
+                size={16}
+                aria-hidden="true"
+                className="text-[#34C759] flex-shrink-0"
+              />
+            ) : (
+              <AlertTriangle
+                size={16}
+                aria-hidden="true"
+                className="text-rose-500 flex-shrink-0"
+              />
+            )}
+            <span className="leading-snug text-pretty">{toast.message}</span>
+          </div>
+          <button
+            type="button"
+            aria-label="Tutup notifikasi"
+            onClick={dismissToast}
+            className={`os-focus w-7 h-7 rounded-[8px] flex items-center justify-center flex-shrink-0 opacity-70 hover:opacity-100 cursor-pointer transition-[background-color,opacity,transform] duration-150 active:scale-[0.92] ${
+              isDark ? "hover:bg-white/10" : "hover:bg-slate-900/8"
+            }`}
+          >
+            <X size={13} aria-hidden="true" />
+          </button>
         </div>
       )}
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { getProjectImages } from "@/lib/project-media";
 import { AppId, ThemeMode, WindowId } from "@/types/os";
 import GlassSurface from "@/components/ui/GlassSurface";
-import OptimizedImage from "@/components/ui/OptimizedImage";
+import ProjectImage from "@/components/ui/ProjectImage";
 import { AppleRocketEmote, AppleWaveEmote } from "./AppleEmotes";
 import {
   AboutProfileIcon,
@@ -22,10 +23,12 @@ import {
 
 interface MobileOSProps {
   theme: ThemeMode;
+  isSsrShell?: boolean;
   activeApp: WindowId | null;
   activeAppTitle: string;
   unreadMail: boolean;
   onOpenApp: (id: AppId, projectId?: string) => void;
+  onPrefetchApp?: (id: AppId) => void;
   onCloseApp: () => void;
   renderAppContent: (id: WindowId) => React.ReactNode;
 }
@@ -41,15 +44,61 @@ interface MobileQuickItem {
 
 export default function MobileOS({
   theme,
+  isSsrShell = false,
   activeApp,
   activeAppTitle,
   unreadMail,
   onOpenApp,
+  onPrefetchApp,
   onCloseApp,
   renderAppContent,
 }: MobileOSProps) {
   const { profile, projects } = usePortfolio();
   const isDark = theme === "dark";
+  const [closingApp, setClosingApp] = useState<WindowId | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const swipeStartYRef = useRef<number | null>(null);
+
+  const isClosing = Boolean(activeApp && closingApp === activeApp);
+
+  const requestClose = useCallback(() => {
+    if (!activeApp || closingApp === activeApp) return;
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      onCloseApp();
+      return;
+    }
+    setClosingApp(activeApp);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setClosingApp(null);
+      onCloseApp();
+    }, 170);
+  }, [activeApp, closingApp, onCloseApp]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  // Let Escape animate sheet exit cleanly (inner lightboxes still intercept first in capture phase)
+  useEffect(() => {
+    if (!activeApp || isClosing) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        requestClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeApp, isClosing, requestClose]);
 
   // Clean 4×2 grid (zero orphan row): Row 1 = Portfolio & Work, Row 2 = Social, Code & Lab
   const quickApps: MobileQuickItem[] = [
@@ -85,11 +134,18 @@ export default function MobileOS({
     },
   ];
 
+  const hasOddProjects = projects.length % 2 === 1;
+
   return (
     <main
       aria-label={`${profile.name} Portfolio`}
-      className="md:hidden relative z-20 h-full w-full flex flex-col pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] px-4 overflow-y-auto os-scroll"
+      className={`${
+        isSsrShell ? "lg:hidden flex" : "flex"
+      } relative z-20 h-full w-full flex-col pt-14 pb-[calc(6.5rem+env(safe-area-inset-bottom))] px-4 sm:px-6 ${
+        activeApp ? "overflow-hidden" : "overflow-y-auto os-scroll"
+      }`}
     >
+      <div className="w-full max-w-2xl mx-auto">
       <h1 className="sr-only">
         {profile.name} — {profile.role}
       </h1>
@@ -97,8 +153,9 @@ export default function MobileOS({
       {/* iOS Availability Notification Card */}
       <button
         type="button"
+        onPointerDown={() => onPrefetchApp?.("contact")}
         onClick={() => onOpenApp("contact")}
-        className={`os-focus w-full text-left rounded-[18px] p-3 flex items-center gap-3 backdrop-blur-xl border mb-5 cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
+        className={`os-focus w-full text-left rounded-[18px] p-3 sm:p-3.5 flex items-center gap-3 backdrop-blur-xl border mb-5 cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
           isDark
             ? "bg-[#1C1E26]/90 text-white border-white/14 shadow-[0_14px_30px_-8px_rgba(2,6,23,0.65)]"
             : "bg-white/92 text-slate-900 border-white/85 shadow-[0_14px_32px_-8px_rgba(15,23,42,0.14)]"
@@ -130,14 +187,14 @@ export default function MobileOS({
         />
       </button>
 
-      {/* iOS-Style 4×2 App Grid */}
-      <div className="grid grid-cols-4 gap-x-3 gap-y-4 mb-6">
+      {/* iOS/iPadOS 4×2 App Grid */}
+      <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-5 sm:gap-y-5 mb-6">
         {quickApps.map((app) => {
           const inner = (
             <>
               <div
-                className={`relative w-14 h-14 ${
-                  app.circular ? "rounded-full" : "rounded-[14px]"
+                className={`relative w-14 h-14 sm:w-16 sm:h-16 ${
+                  app.circular ? "rounded-full" : "rounded-[14px] sm:rounded-[16px]"
                 } shadow-[0_10px_20px_-6px_rgba(15,23,42,0.28)]`}
               >
                 {app.icon}
@@ -173,6 +230,7 @@ export default function MobileOS({
             <button
               key={app.id}
               type="button"
+              onPointerDown={() => app.appId && onPrefetchApp?.(app.appId)}
               onClick={() => app.appId && onOpenApp(app.appId)}
               aria-label={app.label}
               className="os-focus flex flex-col items-center gap-1.5 rounded-xl cursor-pointer active:scale-95 transition-transform duration-150"
@@ -197,6 +255,7 @@ export default function MobileOS({
           </h2>
           <button
             type="button"
+            onPointerDown={() => onPrefetchApp?.("projects")}
             onClick={() => onOpenApp("projects")}
             className={`os-focus inline-flex items-center gap-0.5 px-3 min-h-[34px] rounded-full text-[11.5px] font-semibold border cursor-pointer active:scale-[0.97] transition-transform duration-150 ${
               isDark
@@ -209,43 +268,113 @@ export default function MobileOS({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          {projects.map((project, idx) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => onOpenApp("projects", project.id)}
-              className={`os-focus text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
-                isDark
-                  ? "bg-[#151822]/92 border-white/14 text-white shadow-[0_12px_24px_-8px_rgba(2,6,23,0.65)]"
-                  : "bg-white/94 border-slate-900/10 text-slate-900 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.14)]"
-              }`}
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F6FA]">
-                <OptimizedImage
-                  src={project.image}
-                  alt={project.title}
-                  eager={idx < 2}
-                  sizes="(max-width: 768px) 46vw, 200px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="p-2.5">
-                <p className="text-[12px] font-bold truncate">
-                  {project.shortName}
-                </p>
-                <p
-                  className={`text-[11px] truncate ${
-                    isDark ? "text-slate-300" : "text-slate-700"
+        {(() => {
+          const renderProjectCard = (
+            project: (typeof projects)[number],
+            idx: number,
+            isFeaturedHero: boolean
+          ) => {
+            const photoCount = getProjectImages(project).length;
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onPointerDown={() => onPrefetchApp?.("projects")}
+                onClick={() => onOpenApp("projects", project.id)}
+                className={`os-focus block w-full text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
+                  isFeaturedHero ? "" : "break-inside-avoid mb-3 sm:mb-3.5"
+                } ${
+                  isDark
+                    ? "bg-[#151822]/92 border-white/14 text-white shadow-[0_12px_24px_-8px_rgba(2,6,23,0.65)]"
+                    : "bg-white/94 border-slate-900/10 text-slate-900 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.14)]"
+                }`}
+              >
+                <div
+                  className={`relative w-full overflow-hidden ${
+                    isDark ? "bg-[#121319]" : "bg-[#F4F6FA]"
                   }`}
                 >
-                  {project.category}
-                </p>
+                  <ProjectImage
+                    src={project.image}
+                    alt={project.title}
+                    eager={idx < 2}
+                    sizes={
+                      isFeaturedHero
+                        ? "(max-width: 768px) 96vw, 720px"
+                        : "(max-width: 768px) 48vw, 380px"
+                    }
+                    className={`block w-full h-auto object-contain ${
+                      isFeaturedHero ? "max-h-[380px]" : "max-h-[300px]"
+                    }`}
+                  />
+                  {photoCount > 1 && (
+                    <span
+                      aria-label={`${photoCount} foto`}
+                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-slate-950/72 text-white backdrop-blur-md"
+                    >
+                      <Layers size={10} aria-hidden="true" />
+                      <span>{photoCount}</span>
+                    </span>
+                  )}
+                </div>
+                <div className="p-2.5 sm:p-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-bold truncate">
+                      {project.shortName}
+                    </p>
+                    <p
+                      className={`text-[11px] truncate ${
+                        isDark ? "text-slate-300" : "text-slate-700"
+                      }`}
+                    >
+                      {project.category}
+                    </p>
+                  </div>
+                  {isFeaturedHero && (
+                    <span
+                      className={`tabular-nums text-[10.5px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                        isDark
+                          ? "bg-white/10 text-slate-200"
+                          : "bg-slate-900/[0.06] text-slate-700"
+                      }`}
+                    >
+                      {project.year}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          };
+
+          if (projects.length === 1 && projects[0]) {
+            return renderProjectCard(projects[0], 0, true);
+          }
+
+          if (hasOddProjects && projects[0]) {
+            return (
+              <div className="space-y-3 sm:space-y-3.5">
+                {renderProjectCard(projects[0], 0, true)}
+                <div className="columns-2 gap-3 sm:gap-3.5">
+                  {projects
+                    .slice(1)
+                    .map((project, idx) =>
+                      renderProjectCard(project, idx + 1, false)
+                    )}
+                </div>
               </div>
-            </button>
-          ))}
-        </div>
+            );
+          }
+
+          return (
+            <div className="columns-2 gap-3 sm:gap-3.5">
+              {projects.map((project, idx) =>
+                renderProjectCard(project, idx, false)
+              )}
+            </div>
+          );
+        })()}
       </section>
+      </div>
 
       {/* Bottom Floating Mobile Dock with Liquid GlassSurface (concentric padding + safe-area) */}
       <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-4 z-[850] flex justify-center pointer-events-none">
@@ -271,6 +400,7 @@ export default function MobileOS({
               <button
                 key={dockItem.id}
                 type="button"
+                onPointerDown={() => onPrefetchApp?.(dockItem.id)}
                 onClick={() => onOpenApp(dockItem.id)}
                 aria-label={dockItem.label}
                 className="os-focus relative w-11 h-11 rounded-[12px] active:scale-95 transition-transform duration-150 cursor-pointer drop-shadow-[0_4px_10px_rgba(15,23,42,0.22)]"
@@ -279,7 +409,7 @@ export default function MobileOS({
                 {dockItem.badge && dockItem.badge > 0 ? (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C81E1E] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white"
+                    className="tabular-nums absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C81E1E] text-white text-[9.5px] font-bold flex items-center justify-center ring-2 ring-white"
                   >
                     {dockItem.badge}
                   </span>
@@ -290,57 +420,76 @@ export default function MobileOS({
         </nav>
       </div>
 
-      {/* Dimmed Backdrop + Full-Screen iOS App Sheet when an app is open */}
+      {/* Dimmed Backdrop + Full-Screen iOS App Sheet with smooth GPU enter & exit */}
       {activeApp && (
         <>
           <div
             aria-hidden="true"
-            onClick={onCloseApp}
-            className="fixed inset-0 top-10 z-[885] bg-slate-950/38 backdrop-blur-[2px] mobile-backdrop-enter"
+            onClick={requestClose}
+            className={`fixed inset-0 top-10 z-[885] bg-slate-950/38 backdrop-blur-[2px] ${
+              isClosing
+                ? "mobile-backdrop-exit pointer-events-none"
+                : "mobile-backdrop-enter"
+            }`}
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-label={activeAppTitle}
-            className={`fixed inset-0 top-12 z-[890] flex flex-col rounded-t-[20px] overflow-hidden shadow-[0_-16px_44px_-12px_rgba(15,23,42,0.35)] border-t pb-[env(safe-area-inset-bottom)] mobile-sheet-enter ${
+            className={`fixed inset-0 top-12 z-[890] flex flex-col rounded-t-[20px] overflow-hidden shadow-[0_-16px_44px_-12px_rgba(15,23,42,0.35)] border-t pb-[env(safe-area-inset-bottom)] ${
+              isClosing
+                ? "mobile-sheet-exit pointer-events-none"
+                : "mobile-sheet-enter"
+            } ${
               isDark
                 ? "bg-[#15171E] text-slate-100 border-white/14"
                 : "bg-white text-slate-900 border-slate-900/10"
             }`}
           >
-            {/* Subtle iOS Sheet Grabber */}
+            {/* Swipe-down dismissable Grabber + Header */}
             <div
-              aria-hidden="true"
-              className={`pt-2 pb-0.5 flex justify-center flex-shrink-0 ${
-                isDark ? "bg-[#1D202A]" : "bg-[#F5F6F8]"
-              }`}
-            >
-              <span
-                className={`w-9 h-1 rounded-full ${
-                  isDark ? "bg-white/22" : "bg-slate-900/16"
-                }`}
-              />
-            </div>
-
-            <div
-              className={`h-11 px-3 flex items-center justify-between border-b flex-shrink-0 ${
+              onTouchStart={(e) => {
+                swipeStartYRef.current = e.touches[0]?.clientY ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const startY = swipeStartYRef.current;
+                swipeStartYRef.current = null;
+                const endY = e.changedTouches[0]?.clientY;
+                if (startY !== null && endY !== undefined && endY - startY > 64) {
+                  requestClose();
+                }
+              }}
+              className={`flex-shrink-0 border-b ${
                 isDark
                   ? "bg-[#1D202A] border-white/8"
                   : "bg-[#F5F6F8] border-slate-900/8"
               }`}
             >
-              <button
-                type="button"
-                onClick={onCloseApp}
-                className="os-focus inline-flex items-center gap-0.5 text-[13.5px] font-semibold text-[#007AFF] cursor-pointer px-2 -ml-1 min-h-[40px] min-w-[68px] rounded-lg active:scale-[0.97] transition-transform duration-150"
+              <div
+                aria-hidden="true"
+                className="pt-2 pb-0.5 flex justify-center"
               >
-                <ChevronLeft size={18} aria-hidden="true" />
-                <span>Home</span>
-              </button>
-              <span className="text-[13.5px] font-bold truncate px-2">
-                {activeAppTitle}
-              </span>
-              <span className="w-[68px] flex-shrink-0" />
+                <span
+                  className={`w-9 h-1 rounded-full ${
+                    isDark ? "bg-white/22" : "bg-slate-900/16"
+                  }`}
+                />
+              </div>
+
+              <div className="h-11 px-3 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  className="os-focus inline-flex items-center gap-0.5 text-[13.5px] font-semibold text-[#007AFF] cursor-pointer px-2 -ml-1 min-h-[40px] min-w-[68px] rounded-lg active:scale-[0.97] transition-transform duration-150"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                  <span>Home</span>
+                </button>
+                <span className="text-[13.5px] font-bold truncate px-2">
+                  {activeAppTitle}
+                </span>
+                <span className="w-[68px] flex-shrink-0" />
+              </div>
             </div>
 
             <div className="@container flex-1 min-h-0 flex flex-col overflow-hidden">

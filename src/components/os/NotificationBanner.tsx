@@ -41,7 +41,7 @@ export default function NotificationBanner({
             pointerEvents: "none" as const,
             transition: { duration: 0.16, ease: "easeIn" },
           }}
-          className="fixed top-11 right-4 z-[40] hidden md:block group"
+          className="fixed top-11 right-4 z-[40] block group"
           aria-label="Availability notification"
         >
           {/* Authentic macOS Notification dismiss circle with expanded invisible hit area */}
@@ -67,7 +67,7 @@ export default function NotificationBanner({
             onClick={onOpenContact}
             onPointerEnter={onPrefetchContact}
             onFocus={onPrefetchContact}
-            className={`os-focus w-[348px] text-left rounded-[18px] px-3.5 py-3 flex items-center gap-3 backdrop-blur-2xl transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer ${
+            className={`os-focus w-[320px] xl:w-[348px] text-left rounded-[18px] px-3.5 py-3 flex items-center gap-3 backdrop-blur-2xl transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer ${
               isDark
                 ? "bg-[#1C1E26]/86 text-white border border-white/14 shadow-[0_18px_42px_-10px_rgba(2,6,23,0.72)]"
                 : "bg-white/84 text-slate-900 border border-white/75 shadow-[0_16px_38px_-10px_rgba(15,23,42,0.18),0_0_0_0.75px_rgba(15,23,42,0.07)]"

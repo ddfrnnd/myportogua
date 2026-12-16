@@ -269,9 +269,10 @@ export default function DesktopOS() {
 
   const desktopRef = useRef<HTMLDivElement>(null);
 
-  // Track desktop breakpoint so both Desktop and Mobile SSR cleanly, then only the active shell stays mounted
+  // Require both desktop width (>=1024px) and comfortable height (>=540px) so phones in landscape
+  // and portrait tablets stay in the touch-optimized Mobile/iPadOS shell without icon overlap.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 540px)");
     const sync = () => {
       setViewportMode(mq.matches ? "desktop" : "mobile");
       if (mq.matches) {
@@ -530,6 +531,7 @@ export default function DesktopOS() {
       {/* Top macOS Menu Bar */}
       <MenuBar
         theme={theme}
+        viewportMode={viewportMode}
         activeApp={focusedMenuApp}
         catEnabled={catEnabled}
         onToggleTheme={toggleTheme}
@@ -541,20 +543,24 @@ export default function DesktopOS() {
       />
 
       {/* Desktop Top-Left Studio Caption */}
-      <div
-        className={`fixed top-12 left-5 z-[15] hidden md:block pointer-events-none max-w-[270px] transition-colors ${
-          isDark
-            ? "text-white/75 desktop-label-dark"
-            : "text-slate-800/85 desktop-label-light"
-        }`}
-      >
-        <p className="text-[12px] font-semibold tracking-[-0.01em]">
-          {profile.role}
-        </p>
-        <p className="text-[11px] opacity-80 mt-0.5 leading-snug">
-          {profile.location} · Drag icons or click any app
-        </p>
-      </div>
+      {showDesktopShell && (
+        <div
+          className={`fixed top-12 left-5 z-[15] ${
+            viewportMode === "ssr" ? "hidden lg:block" : "block"
+          } pointer-events-none max-w-[270px] transition-colors ${
+            isDark
+              ? "text-white/75 desktop-label-dark"
+              : "text-slate-800/85 desktop-label-light"
+          }`}
+        >
+          <p className="text-[12px] font-semibold tracking-[-0.01em]">
+            {profile.role}
+          </p>
+          <p className="text-[11px] opacity-80 mt-0.5 leading-snug">
+            {profile.location} · Drag icons or click any app
+          </p>
+        </div>
+      )}
 
       {/* Top-Right Availability Notification Banner (desktop only) */}
       {isDesktop && (
@@ -567,7 +573,7 @@ export default function DesktopOS() {
         />
       )}
 
-      {/* DESKTOP CANVAS (md+) — SSR-rendered for instant desktop paint, unmounted on mobile after hydration */}
+      {/* DESKTOP CANVAS (lg+ & h>=540) — SSR-rendered for instant desktop paint, unmounted on mobile/tablet after hydration */}
       {showDesktopShell && (
         <main
           ref={desktopRef}
@@ -576,7 +582,9 @@ export default function DesktopOS() {
               setSelectedDesktopId(null);
             }
           }}
-          className="hidden md:block relative w-full h-full pt-8 pb-24"
+          className={`${
+            viewportMode === "ssr" ? "hidden lg:block" : "block"
+          } relative w-full h-full pt-8 pb-24`}
           aria-label={`${profile.name} Portfolio`}
         >
           <h1 className="sr-only">
@@ -652,10 +660,11 @@ export default function DesktopOS() {
         </main>
       )}
 
-      {/* MOBILE / IPADOS ADAPTATION (< md) — SSR-rendered for instant mobile LCP, unmounted on desktop after hydration */}
+      {/* MOBILE / IPADOS ADAPTATION (< lg or short landscape) — SSR-rendered for instant mobile LCP, unmounted on desktop after hydration */}
       {showMobileShell && (
         <MobileOS
           theme={theme}
+          isSsrShell={viewportMode === "ssr"}
           activeApp={
             viewportMode === "mobile" &&
             focusedWindow &&
@@ -670,6 +679,7 @@ export default function DesktopOS() {
           }
           unreadMail={unreadMail}
           onOpenApp={openApp}
+          onPrefetchApp={prefetchAppChunk}
           onCloseApp={() => focusedWindow && closeWindow(focusedWindow)}
           renderAppContent={renderWindowContent}
         />
@@ -684,23 +694,25 @@ export default function DesktopOS() {
         />
       )}
 
-      {/* Bottom-Right Subtle Signature Pill */}
-      <div className="fixed bottom-4 right-4 z-[50] hidden xl:flex items-center">
-        <button
-          type="button"
-          onClick={() => openApp("about")}
-          onPointerEnter={() => prefetchAppChunk("about")}
-          onFocus={() => prefetchAppChunk("about")}
-          className={`os-focus flex items-center gap-2 px-3 min-h-[32px] py-1.5 rounded-full backdrop-blur-2xl text-[11.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer border ${
-            isDark
-              ? "bg-[#151821]/68 border-white/14 text-white/85 hover:bg-[#1C202C]/85"
-              : "bg-white/75 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
-          }`}
-        >
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>{profile.name} · Portfolio</span>
-        </button>
-      </div>
+      {/* Bottom-Right Subtle Signature Pill (wide desktop only) */}
+      {isDesktop && (
+        <div className="fixed bottom-4 right-4 z-[50] hidden xl:flex items-center">
+          <button
+            type="button"
+            onClick={() => openApp("about")}
+            onPointerEnter={() => prefetchAppChunk("about")}
+            onFocus={() => prefetchAppChunk("about")}
+            className={`os-focus flex items-center gap-2 px-3 min-h-[32px] py-1.5 rounded-full backdrop-blur-2xl text-[11.5px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.98] cursor-pointer border ${
+              isDark
+                ? "bg-[#151821]/68 border-white/14 text-white/85 hover:bg-[#1C202C]/85"
+                : "bg-white/75 border-slate-900/12 text-slate-800 hover:bg-white/92 shadow-sm"
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>{profile.name} · Portfolio</span>
+          </button>
+        </div>
+      )}
 
       {/* Bottom-Center Authentic macOS Magnification Dock + Theme Switch */}
       {isDesktop && (

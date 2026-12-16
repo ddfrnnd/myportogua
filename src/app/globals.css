@@ -240,7 +240,7 @@ body {
   }
 }
 
-/* Smooth GPU-only Mobile Sheet & Dimmed Backdrop entrance (<= 240ms ease-out) */
+/* Smooth GPU-only Mobile Sheet, Drawer & Dimmed Backdrop transitions (<= 240ms) */
 @keyframes mobile-sheet-in {
   from {
     opacity: 0.72;
@@ -249,6 +249,17 @@ body {
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mobile-sheet-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
   }
 }
 
@@ -261,8 +272,40 @@ body {
   }
 }
 
+@keyframes mobile-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-drawer-in {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mobile-drawer-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
 .mobile-sheet-enter {
   animation: mobile-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.mobile-sheet-exit {
+  animation: mobile-sheet-out 170ms cubic-bezier(0.4, 0, 1, 1) both;
   will-change: transform, opacity;
 }
 
@@ -270,10 +313,62 @@ body {
   animation: mobile-backdrop-in 180ms ease-out both;
 }
 
+.mobile-backdrop-exit {
+  animation: mobile-backdrop-out 160ms ease-in both;
+}
+
+.mobile-drawer-enter {
+  animation: mobile-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.mobile-drawer-exit {
+  animation: mobile-drawer-out 170ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: transform;
+}
+
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes admin-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+}
+
+.admin-toast-enter {
+  animation: admin-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.admin-toast-exit {
+  animation: admin-toast-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bf-marquee-track,
   .mobile-sheet-enter,
-  .mobile-backdrop-enter {
+  .mobile-sheet-exit,
+  .mobile-backdrop-enter,
+  .mobile-backdrop-exit,
+  .mobile-drawer-enter,
+  .mobile-drawer-exit,
+  .admin-toast-enter,
+  .admin-toast-exit {
     animation: none;
   }
   *,

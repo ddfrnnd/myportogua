@@ -81,7 +81,7 @@ export default function StudioPortraitWallpaper({
     >
       {/* 1. Seamless Neutral Studio Cyclorama Backdrop + Built-in Soft Ambient Key-Light */}
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 transition-opacity duration-200 ${
           isDark ? "opacity-100" : "opacity-0"
         }`}
         style={{
@@ -90,7 +90,7 @@ export default function StudioPortraitWallpaper({
         }}
       />
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 transition-opacity duration-200 ${
           isDark ? "opacity-0" : "opacity-100"
         }`}
         style={{
@@ -124,7 +124,7 @@ export default function StudioPortraitWallpaper({
 
       {/* 3. Subtle Outer Studio Vignette */}
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 transition-opacity duration-200 ${
           isDark
             ? "bg-[radial-gradient(ellipse_at_50%_48%,transparent_44%,rgba(8,10,15,0.48)_78%,rgba(6,8,12,0.74)_100%)]"
             : "bg-[radial-gradient(ellipse_at_50%_48%,transparent_46%,rgba(192,198,210,0.28)_80%,rgba(176,183,196,0.5)_100%)]"
@@ -133,7 +133,7 @@ export default function StudioPortraitWallpaper({
 
       {/* 4. Lightweight Static Tiled Film Grain */}
       <div
-        className={`absolute inset-0 transition-opacity duration-500 ${
+        className={`absolute inset-0 transition-opacity duration-200 ${
           isDark ? "opacity-[0.045]" : "opacity-[0.03]"
         }`}
         style={{
