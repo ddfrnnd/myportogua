@@ -23,7 +23,14 @@ export type BrandIconKey =
   | "dribbble"
   | "instagram"
   | "construct2"
-  | "svgl";
+  | "svgl"
+  | "react"
+  | "typescript"
+  | "laravel"
+  | "fastapi"
+  | "postgresql"
+  | "redis"
+  | "scikitlearn";
 
 interface SvglsIconEntry {
   /** Local SVG path for light backgrounds (from public/svgs via sujjeee/svgls) */
@@ -170,6 +177,41 @@ export const SVGLS_ICONS: Record<BrandIconKey, SvglsIconEntry> = {
     label: "SVGL",
     accent: "#18181b",
   },
+  react: {
+    light: "/svgs/react.svg",
+    label: "React",
+    accent: "#61DAFB",
+  },
+  typescript: {
+    light: "/svgs/typescript.svg",
+    label: "TypeScript",
+    accent: "#3178C6",
+  },
+  laravel: {
+    light: "/svgs/laravel.svg",
+    label: "Laravel",
+    accent: "#FF2D20",
+  },
+  fastapi: {
+    light: "/svgs/fastapi.svg",
+    label: "FastAPI",
+    accent: "#009688",
+  },
+  postgresql: {
+    light: "/svgs/postgresql.svg",
+    label: "PostgreSQL",
+    accent: "#4169E1",
+  },
+  redis: {
+    light: "/svgs/redis.svg",
+    label: "Redis",
+    accent: "#FF4438",
+  },
+  scikitlearn: {
+    light: "/svgs/scikitlearn.svg",
+    label: "scikit-learn",
+    accent: "#F7931E",
+  },
 };
 
 export function extractDomain(raw?: string): string {
@@ -217,6 +259,13 @@ const DOMAIN_TO_SVGL_KEY: Record<string, BrandIconKey> = {
   "linkedin.com": "linkedin",
   "dribbble.com": "dribbble",
   "instagram.com": "instagram",
+  "react.dev": "react",
+  "typescriptlang.org": "typescript",
+  "laravel.com": "laravel",
+  "fastapi.tiangolo.com": "fastapi",
+  "postgresql.org": "postgresql",
+  "redis.io": "redis",
+  "scikit-learn.org": "scikitlearn",
 };
 
 /** Maps a reference URL/domain to a local SVGL icon key when an exact local SVG exists. */
