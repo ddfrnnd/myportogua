@@ -21,9 +21,9 @@ interface ProjectsAppProps {
   selectedProjectId: string;
   onSelectProject: (id: string) => void;
   onOpenApp: (id: AppId) => void;
-  /** Show multi-project switcher tabs (false when opened from Design Explore or dedicated desktop window) */
+  /** Show multi-project switcher tabs (false when opened from Project Explore or dedicated desktop window) */
   showProjectTabs?: boolean;
-  /** Optional inline back handler when rendered inside Design Explore */
+  /** Optional inline back handler when rendered inside Project Explore */
   onBackToExplore?: () => void;
 }
 
@@ -115,7 +115,7 @@ export default function ProjectsApp({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col relative">
-      {/* Inline back header when opened from Design Explore */}
+      {/* Inline back header when opened from Project Explore */}
       {onBackToExplore && (
         <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 lg:pt-0 pb-2 flex-shrink-0">
           <button
@@ -128,7 +128,7 @@ export default function ProjectsApp({
             }`}
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            <span>Design Explore</span>
+            <span>Project Explore</span>
           </button>
           <span
             className={`text-[12px] font-medium truncate px-1 ${
@@ -514,7 +514,7 @@ export default function ProjectsApp({
               onClick={() => onOpenApp("gallery")}
               className={windowButtonClass("primary", theme)}
             >
-              Design Explore
+              Project Explore
             </button>
           )}
         </div>

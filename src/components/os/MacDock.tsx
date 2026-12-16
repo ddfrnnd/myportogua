@@ -214,7 +214,7 @@ export default function MacDock({
   const mainApps: DockItemSpec[] = [
     {
       id: "gallery",
-      label: "Design Explore",
+      label: "Project Explore",
       appId: "gallery",
       icon: <PhotosGalleryIcon />,
     },

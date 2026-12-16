@@ -204,7 +204,7 @@ export default function TerminalApp({
           target === "projects"
         ) {
           onOpenApp("gallery");
-          output = ["Launching Design Explore.app..."];
+          output = ["Launching Project Explore.app..."];
           accent = "success";
         } else if (
           ["about", "resume", "contact", "trash"].includes(target)

@@ -23,12 +23,12 @@ interface GalleryAppProps {
 }
 
 /**
- * Unified Design Explore & Projects Showcase.
- * Combines category-filtered visual exploration with inline full Case Study view
+ * Unified Project Explore Showcase.
+ * Combines category-filtered project exploration with inline full Case Study view
  * and zero-framer-motion GPU transitions for instant 60+ FPS mobile interaction.
  */
 export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
-  const { profile, projects } = usePortfolio();
+  const { projects } = usePortfolio();
   const [filter, setFilter] = useState<string>("All");
   const [activeCaseId, setActiveCaseId] = useState<string | null>(null);
   const [lightboxProject, setLightboxProject] = useState<ProjectItem | null>(
@@ -59,7 +59,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
     [selectedImages.length]
   );
 
-  // Escape closes lightbox first, then returns from Case Study back to Design Explore grid
+  // Escape closes lightbox first, then returns from Case Study back to Project Explore grid
   useEffect(() => {
     if (!lightboxProject && !activeCaseId) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -140,7 +140,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
           }`}
         >
           <div className="max-w-6xl mx-auto w-full space-y-4">
-            {/* Design Explore Header with Photos Icon */}
+            {/* Project Explore Header with Photos Icon */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 flex-shrink-0 drop-shadow-sm">
@@ -148,14 +148,14 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-[14px] font-semibold tracking-[-0.015em] leading-tight">
-                    Design Explore
+                    Project Explore
                   </h2>
                   <p
                     className={`text-[12px] mt-0.5 ${
                       isDark ? "text-slate-400" : "text-[#636366]"
                     }`}
                   >
-                    Selected case studies, UI explorations, and shipped products — tap any card for details.
+                    Web apps, mobile builds, UI/UX case studies, and experiments — tap any card for details.
                   </p>
                 </div>
               </div>
@@ -262,24 +262,22 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
           </div>
         </div>
 
-        {/* Bottom-Right Action Bar (Dribbble + Framer Site) */}
+        {/* Bottom-Right Action Bar (GitHub + Start a Project) */}
         <div className="pt-2.5 flex items-center justify-end gap-2">
-          <a
-            href={profile.socials.dribbble}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => onOpenApp("github")}
             className={windowButtonClass("secondary", theme)}
           >
-            See on Dribbble
-          </a>
-          <a
-            href={profile.socials.framer}
-            target="_blank"
-            rel="noopener noreferrer"
+            View GitHub
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenApp("contact")}
             className={windowButtonClass("primary", theme)}
           >
-            Open Framer Site
-          </a>
+            Start a Project
+          </button>
         </div>
       </div>
 

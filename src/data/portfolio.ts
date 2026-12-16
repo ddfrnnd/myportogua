@@ -588,7 +588,7 @@ export const DESKTOP_ITEMS: DesktopItemConfig[] = [
   },
   {
     id: "desk-gallery",
-    label: "Design Gallery",
+    label: "Project Explore",
     kind: "app",
     appId: "gallery",
     iconKey: "gallery",

@@ -99,9 +99,9 @@ export default function MobileOS({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeApp, isClosing, requestClose]);
 
-  // Clean 4×2 grid (zero orphan row, unified Design Explore): Row 1 = Core Portfolio, Row 2 = Social, Code & Lab
+  // Clean 4×2 grid (zero orphan row, unified Project Explore): Row 1 = Core Portfolio, Row 2 = Social, Code & Lab
   const quickApps: MobileQuickItem[] = [
-    { id: "gallery", label: "Explore", appId: "gallery", icon: <PhotosGalleryIcon /> },
+    { id: "gallery", label: "Projects", appId: "gallery", icon: <PhotosGalleryIcon /> },
     { id: "about", label: "About", appId: "about", icon: <AboutProfileIcon /> },
     { id: "resume", label: "Resume", appId: "resume", icon: <NotesResumeIcon /> },
     { id: "terminal", label: "Terminal", appId: "terminal", icon: <TerminalAppIcon /> },
@@ -122,7 +122,7 @@ export default function MobileOS({
     badge?: number;
     icon: React.ReactNode;
   }[] = [
-    { id: "gallery", label: "Open Design Explore", icon: <PhotosGalleryIcon /> },
+    { id: "gallery", label: "Open Project Explore", icon: <PhotosGalleryIcon /> },
     { id: "about", label: "Open About Me", icon: <AboutProfileIcon /> },
     { id: "resume", label: "Open Resume", icon: <NotesResumeIcon /> },
     {
@@ -262,7 +262,7 @@ export default function MobileOS({
                 : "bg-white/90 border-slate-900/12 text-slate-900"
             }`}
           >
-            <span>Design Explore</span>
+            <span>Project Explore</span>
             <ChevronRight size={13} aria-hidden="true" />
           </button>
         </div>

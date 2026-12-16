@@ -155,7 +155,7 @@ function buildBaseWindows(profile: ProfileData): Record<AppId, WindowState> {
     },
     gallery: {
       id: "gallery",
-      title: "Design Explore",
+      title: "Project Explore",
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
@@ -299,7 +299,7 @@ export default function DesktopOS() {
 
   const openApp = useCallback(
     (id: AppId, projectId?: string) => {
-      // Unify generic "projects" triggers into Design Explore ("gallery");
+      // Unify generic "projects" triggers into Project Explore ("gallery");
       // keep direct project:<id> windows for individual project cards/thumbnails.
       const targetWinId: WindowId =
         (id === "projects" || id === "gallery") && projectId

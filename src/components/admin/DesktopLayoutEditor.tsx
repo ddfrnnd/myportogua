@@ -45,7 +45,7 @@ const APP_OPTIONS: { value: AppId; label: string }[] = [
   { value: "about", label: "About Me" },
   { value: "resume", label: "Resume.pdf" },
   { value: "terminal", label: "Tech Stack (Terminal)" },
-  { value: "gallery", label: "Design Explore" },
+  { value: "gallery", label: "Project Explore" },
   { value: "music", label: "Spotify" },
   { value: "github", label: "GitHub Profile" },
   { value: "projects", label: "Projects Finder" },
@@ -60,7 +60,7 @@ const ICON_KEY_OPTIONS: {
   { value: "about", label: "Apple Contacts (About)" },
   { value: "resume", label: "Miniature ATS Resume Sheet" },
   { value: "terminal", label: "macOS Terminal" },
-  { value: "gallery", label: "Apple Photos (Gallery)" },
+  { value: "gallery", label: "Project Explore Icon" },
   { value: "music", label: "Spotify (Music)" },
   { value: "github", label: "GitHub (Octocat)" },
 ];
