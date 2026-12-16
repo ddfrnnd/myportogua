@@ -68,6 +68,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/img/foto-nanda-cutout.png",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         source: "/admin/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

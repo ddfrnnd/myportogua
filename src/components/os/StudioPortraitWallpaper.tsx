@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from "react";
 import { ThemeMode } from "@/types/os";
-import OptimizedImage from "@/components/ui/OptimizedImage";
 
 interface StudioPortraitWallpaperProps {
   portrait: string;
@@ -100,25 +99,25 @@ export default function StudioPortraitWallpaper({
         }}
       />
 
-      {/* 2. Centered Transparent Cutout Portrait (Soft Studio Depth-of-Field Silhouette — LCP Hero) */}
+      {/* 2. Centered Transparent Cutout Portrait (CSS background so Googlebot-Image never picks this blurred vertical cutout as the Search thumbnail) */}
       <div
         ref={layerRef}
         className="absolute inset-0 flex items-end justify-center will-change-transform"
       >
         <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] studio-cutout-mask flex items-end justify-center">
-          <OptimizedImage
-            src={portrait}
-            alt=""
-            priority
-            fetchPriority="high"
-            quality={68}
-            sizes="(max-width: 768px) 360px, 420px"
-            className={`object-contain object-bottom transition-[filter,opacity] duration-500 ${
+          <div
+            role="presentation"
+            style={{
+              backgroundImage: `url("${portrait.replace(/["\\]/g, "\\$&")}")`,
+              backgroundSize: "contain",
+              backgroundPosition: "bottom center",
+              backgroundRepeat: "no-repeat",
+            }}
+            className={`w-full h-full transition-[filter,opacity] duration-200 ${
               isDark
                 ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
                 : "blur-[6.5px] brightness-[1.02] contrast-[1.01] saturate-[0.94] opacity-[0.94]"
             }`}
-            draggable={false}
           />
         </div>
       </div>
