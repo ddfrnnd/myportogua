@@ -239,7 +239,8 @@ export default function DesktopIcon({
             <ProjectImage
               src={item.thumbnail}
               alt={item.label}
-              sizes="320px"
+              sizes="160px"
+              quality={75}
               className="block w-auto h-auto max-w-[122px] max-h-[92px] xl:max-w-[136px] xl:max-h-[102px] transition-transform duration-150 group-hover:scale-[1.03]"
               draggable={false}
             />

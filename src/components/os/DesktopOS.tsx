@@ -67,6 +67,9 @@ function prefetchAppChunk(id: AppId) {
   if (!prefetchedChunks.has(id)) {
     prefetchedChunks.add(id);
     void APP_LOADERS[id]();
+    if (id === "trash") {
+      void fetch("/api/bin-ideas").catch(() => {});
+    }
   }
 }
 

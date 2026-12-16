@@ -196,7 +196,7 @@ export default function MenuBar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 ${barHeightClass} z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-2xl transition-colors duration-200 border-b ${
+      className={`fixed top-0 inset-x-0 ${barHeightClass} z-[9000] flex items-center justify-between text-[12px] font-medium backdrop-blur-md lg:backdrop-blur-2xl transition-colors duration-200 border-b ${
         isDark
           ? "bg-black/45 text-white/92 border-white/10"
           : "bg-white/65 text-slate-900 border-slate-900/8"
@@ -462,7 +462,7 @@ export default function MenuBar({
           )}
         </button>
 
-        <span className="tabular-nums text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap">
+        <span className="tabular-nums text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap min-w-[118px] text-right">
           {clockText || "Sun, 13 Dec  3:30 PM"}
         </span>
       </div>

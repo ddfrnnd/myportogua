@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import {
+  getOptimizedPortraitUrl,
+  isPreblurredDefaultPortrait,
+} from "@/lib/image-utils";
 import { ThemeMode } from "@/types/os";
 
 interface StudioPortraitWallpaperProps {
@@ -22,11 +26,18 @@ export default function StudioPortraitWallpaper({
 }: StudioPortraitWallpaperProps) {
   const isDark = theme === "dark";
   const layerRef = useRef<HTMLDivElement>(null);
+  const preblurred = isPreblurredDefaultPortrait(portrait);
+  const optimizedPortrait = getOptimizedPortraitUrl(portrait);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
     if (reduced.matches || !finePointer.matches) return;
+
+    const layerEl = layerRef.current;
+    if (layerEl) {
+      layerEl.style.willChange = "transform";
+    }
 
     let targetX = 0;
     let targetY = 0;
@@ -70,6 +81,9 @@ export default function StudioPortraitWallpaper({
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       if (rafId) cancelAnimationFrame(rafId);
+      if (layerEl) {
+        layerEl.style.willChange = "auto";
+      }
     };
   }, []);
 
@@ -102,21 +116,29 @@ export default function StudioPortraitWallpaper({
       {/* 2. Centered Transparent Cutout Portrait (CSS background so Googlebot-Image never picks this blurred vertical cutout as the Search thumbnail) */}
       <div
         ref={layerRef}
-        className="absolute inset-0 flex items-end justify-center will-change-transform"
+        className="absolute inset-0 flex items-end justify-center"
       >
-        <div className="relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] studio-cutout-mask flex items-end justify-center">
+        <div
+          className={`relative h-[86vh] sm:h-[94vh] md:h-[100vh] aspect-[2/3] -mb-[4vh] flex items-end justify-center ${
+            preblurred ? "" : "studio-cutout-mask"
+          }`}
+        >
           <div
             role="presentation"
             style={{
-              backgroundImage: `url("${portrait.replace(/["\\]/g, "\\$&")}")`,
+              backgroundImage: `url("${optimizedPortrait.replace(/["\\]/g, "\\$&")}")`,
               backgroundSize: "contain",
               backgroundPosition: "bottom center",
               backgroundRepeat: "no-repeat",
             }}
-            className={`w-full h-full transition-[filter,opacity] duration-200 ${
-              isDark
-                ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
-                : "blur-[6.5px] brightness-[1.02] contrast-[1.01] saturate-[0.94] opacity-[0.94]"
+            className={`w-full h-full transition-opacity duration-200 ${
+              preblurred
+                ? isDark
+                  ? "opacity-[0.68]"
+                  : "opacity-[0.94]"
+                : isDark
+                  ? "blur-[7.5px] brightness-[0.74] contrast-[1.04] saturate-[0.88] opacity-[0.9]"
+                  : "blur-[6.5px] brightness-[1.02] contrast-[1.01] saturate-[0.94] opacity-[0.94]"
             }`}
           />
         </div>
@@ -131,9 +153,9 @@ export default function StudioPortraitWallpaper({
         }`}
       />
 
-      {/* 4. Lightweight Static Tiled Film Grain */}
+      {/* 4. Lightweight Static Tiled Film Grain (desktop only to keep mobile GPU compositing fast) */}
       <div
-        className={`absolute inset-0 transition-opacity duration-200 ${
+        className={`hidden lg:block absolute inset-0 transition-opacity duration-200 ${
           isDark ? "opacity-[0.045]" : "opacity-[0.03]"
         }`}
         style={{

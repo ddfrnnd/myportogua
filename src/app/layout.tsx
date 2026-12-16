@@ -9,6 +9,7 @@ const inter = localFont({
   weight: "400 800",
   variable: "--font-inter",
   display: "swap",
+  preload: false,
 });
 
 const jetbrainsMono = localFont({

@@ -26,6 +26,7 @@ export async function POST() {
     const saved = await savePortfolioContent(DEFAULT_PORTFOLIO_CONTENT);
     revalidatePath("/");
     revalidatePath("/admin");
+    revalidatePath("/api/bin-ideas");
 
     return NextResponse.json({
       ok: true,

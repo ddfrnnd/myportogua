@@ -52,6 +52,7 @@ export async function PUT(request: Request) {
     const saved = await savePortfolioContent(body);
     revalidatePath("/");
     revalidatePath("/admin");
+    revalidatePath("/api/bin-ideas");
 
     return NextResponse.json({
       ok: true,

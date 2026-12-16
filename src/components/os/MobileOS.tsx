@@ -155,7 +155,7 @@ export default function MobileOS({
         type="button"
         onPointerDown={() => onPrefetchApp?.("contact")}
         onClick={() => onOpenApp("contact")}
-        className={`os-focus w-full text-left rounded-[18px] p-3 sm:p-3.5 flex items-center gap-3 backdrop-blur-xl border mb-5 cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
+        className={`os-focus w-full text-left rounded-[18px] p-3 sm:p-3.5 flex items-center gap-3 backdrop-blur-md border mb-5 cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
           isDark
             ? "bg-[#1C1E26]/90 text-white border-white/14 shadow-[0_14px_30px_-8px_rgba(2,6,23,0.65)]"
             : "bg-white/92 text-slate-900 border-white/85 shadow-[0_14px_32px_-8px_rgba(15,23,42,0.14)]"
@@ -271,7 +271,6 @@ export default function MobileOS({
         {(() => {
           const renderProjectCard = (
             project: (typeof projects)[number],
-            idx: number,
             isFeaturedHero: boolean
           ) => {
             const photoCount = getProjectImages(project).length;
@@ -281,9 +280,7 @@ export default function MobileOS({
                 type="button"
                 onPointerDown={() => onPrefetchApp?.("projects")}
                 onClick={() => onOpenApp("projects", project.id)}
-                className={`os-focus block w-full text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
-                  isFeaturedHero ? "" : "break-inside-avoid mb-3 sm:mb-3.5"
-                } ${
+                className={`os-focus flex flex-col w-full text-left rounded-2xl overflow-hidden border cursor-pointer active:scale-[0.98] transition-transform duration-150 ${
                   isDark
                     ? "bg-[#151822]/92 border-white/14 text-white shadow-[0_12px_24px_-8px_rgba(2,6,23,0.65)]"
                     : "bg-white/94 border-slate-900/10 text-slate-900 shadow-[0_10px_22px_-8px_rgba(15,23,42,0.14)]"
@@ -291,21 +288,22 @@ export default function MobileOS({
               >
                 <div
                   className={`relative w-full overflow-hidden ${
+                    isFeaturedHero ? "aspect-[16/10]" : "aspect-[4/3]"
+                  } ${
                     isDark ? "bg-[#121319]" : "bg-[#F4F6FA]"
                   }`}
                 >
                   <ProjectImage
                     src={project.image}
                     alt={project.title}
-                    eager={idx < 2}
+                    fill
+                    quality={75}
                     sizes={
                       isFeaturedHero
-                        ? "(max-width: 768px) 96vw, 720px"
-                        : "(max-width: 768px) 48vw, 380px"
+                        ? "(max-width: 768px) 92vw, 672px"
+                        : "(max-width: 768px) 44vw, 320px"
                     }
-                    className={`block w-full h-auto object-contain ${
-                      isFeaturedHero ? "max-h-[380px]" : "max-h-[300px]"
-                    }`}
+                    className="object-contain"
                   />
                   {photoCount > 1 && (
                     <span
@@ -347,29 +345,25 @@ export default function MobileOS({
           };
 
           if (projects.length === 1 && projects[0]) {
-            return renderProjectCard(projects[0], 0, true);
+            return renderProjectCard(projects[0], true);
           }
 
           if (hasOddProjects && projects[0]) {
             return (
               <div className="space-y-3 sm:space-y-3.5">
-                {renderProjectCard(projects[0], 0, true)}
-                <div className="columns-2 gap-3 sm:gap-3.5">
+                {renderProjectCard(projects[0], true)}
+                <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
                   {projects
                     .slice(1)
-                    .map((project, idx) =>
-                      renderProjectCard(project, idx + 1, false)
-                    )}
+                    .map((project) => renderProjectCard(project, false))}
                 </div>
               </div>
             );
           }
 
           return (
-            <div className="columns-2 gap-3 sm:gap-3.5">
-              {projects.map((project, idx) =>
-                renderProjectCard(project, idx, false)
-              )}
+            <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
+              {projects.map((project) => renderProjectCard(project, false))}
             </div>
           );
         })()}
@@ -390,9 +384,9 @@ export default function MobileOS({
               width="100%"
               height="100%"
               borderRadius={22}
-              blur={20}
+              blur={12}
               backgroundOpacity={isDark ? 0.24 : 0.16}
-              saturation={isDark ? 1.85 : 1.95}
+              saturation={isDark ? 1.75 : 1.85}
             />
           </div>
           <div className="relative z-10 flex items-center gap-3.5">

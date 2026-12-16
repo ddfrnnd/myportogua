@@ -24,8 +24,8 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   images: {
-    formats: ["image/webp"],
-    qualities: [75, 85, 95],
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 80, 85, 95],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {
@@ -71,6 +71,16 @@ const nextConfig: NextConfig = {
       {
         source: "/img/foto-nanda-cutout.png",
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
+        source: "/img/foto-nanda-backdrop.webp",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
       {
         source: "/admin/:path*",

@@ -1,12 +1,9 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
-import { DEFAULT_PORTFOLIO_CONTENT } from "@/data/portfolio";
 import type { PortfolioContent } from "@/types/os";
 
-const PortfolioContext = createContext<PortfolioContent>(
-  DEFAULT_PORTFOLIO_CONTENT
-);
+const PortfolioContext = createContext<PortfolioContent | null>(null);
 
 export function PortfolioProvider({
   initialData,
@@ -23,5 +20,9 @@ export function PortfolioProvider({
 }
 
 export function usePortfolio(): PortfolioContent {
-  return useContext(PortfolioContext);
+  const ctx = useContext(PortfolioContext);
+  if (!ctx) {
+    throw new Error("usePortfolio must be used within a PortfolioProvider");
+  }
+  return ctx;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -170,8 +170,53 @@ interface GroupedSection {
   items: TrashIdeaItem[];
 }
 
+let cachedTrashIdeas: TrashIdeaItem[] | null = null;
+let inflightTrashIdeas: Promise<TrashIdeaItem[]> | null = null;
+
+async function fetchBinIdeas(): Promise<TrashIdeaItem[]> {
+  if (cachedTrashIdeas) return cachedTrashIdeas;
+  if (!inflightTrashIdeas) {
+    inflightTrashIdeas = fetch("/api/bin-ideas")
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Failed to load bin ideas");
+        const json = (await res.json()) as { trashIdeas?: TrashIdeaItem[] };
+        const list = Array.isArray(json.trashIdeas) ? json.trashIdeas : [];
+        cachedTrashIdeas = list;
+        return list;
+      })
+      .finally(() => {
+        inflightTrashIdeas = null;
+      });
+  }
+  return inflightTrashIdeas;
+}
+
 export default function TrashApp({ theme }: TrashAppProps) {
-  const { trashIdeas } = usePortfolio();
+  const { trashIdeas: contextIdeas } = usePortfolio();
+  const [fetchedIdeas, setFetchedIdeas] = useState<TrashIdeaItem[] | null>(
+    () => cachedTrashIdeas
+  );
+
+  useEffect(() => {
+    if (contextIdeas.length > 0 || fetchedIdeas !== null) return;
+    let cancelled = false;
+    fetchBinIdeas()
+      .then((items) => {
+        if (!cancelled) setFetchedIdeas(items);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedIdeas([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [contextIdeas.length, fetchedIdeas]);
+
+  const loadingIdeas = contextIdeas.length === 0 && fetchedIdeas === null;
+  const trashIdeas = useMemo(
+    () => (contextIdeas.length > 0 ? contextIdeas : (fetchedIdeas ?? [])),
+    [contextIdeas, fetchedIdeas]
+  );
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("");
   const [spotlightKey, setSpotlightKey] = useState<string | null>(null);
@@ -281,6 +326,28 @@ export default function TrashApp({ theme }: TrashAppProps) {
       rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
+
+  if (loadingIdeas) {
+    return (
+      <div className="flex-1 min-h-0 px-2.5 pb-2.5 pt-2.5 lg:pt-0 flex flex-col">
+        <div
+          className={`flex-1 min-h-0 rounded-[10px] border p-4 space-y-3 animate-pulse ${
+            isDark
+              ? "bg-[#15161B] border-white/[0.08]"
+              : "bg-[#F5F5F7] border-black/[0.07]"
+          }`}
+        >
+          <div className="h-6 w-48 rounded-md bg-current/10" />
+          <div className="grid grid-cols-1 @md:grid-cols-2 gap-3">
+            <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+            <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+            <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+            <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (trashIdeas.length === 0) {
     return (

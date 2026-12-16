@@ -1,5 +1,7 @@
+import { preload } from "react-dom";
 import DesktopOS from "@/components/os/DesktopOS";
 import { PortfolioProvider } from "@/context/PortfolioContext";
+import { getOptimizedPortraitUrl } from "@/lib/image-utils";
 import { getPortfolioContent } from "@/lib/supabase";
 
 // Cached via ISR for instant Edge TTFB, and invalidated immediately by revalidatePath("/") on /admin save
@@ -10,6 +12,11 @@ const SITE_URL = "https://ddfrnnd.cv";
 export default async function Home() {
   const content = await getPortfolioContent();
   const { profile, socialChannels } = content;
+
+  const optimizedPortrait = getOptimizedPortraitUrl(profile.portrait);
+  if (optimizedPortrait) {
+    preload(optimizedPortrait, { as: "image", fetchPriority: "high" });
+  }
 
   const sameAsSet = new Set<string>();
   for (const ch of socialChannels) {
@@ -96,7 +103,8 @@ export default async function Home() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PortfolioProvider initialData={content}>
+      {/* Omit 54 KB Bin of Ideas directory from initial HTML; TrashApp fetches /api/bin-ideas on demand */}
+      <PortfolioProvider initialData={{ ...content, trashIdeas: [] }}>
         <DesktopOS />
       </PortfolioProvider>
     </>
