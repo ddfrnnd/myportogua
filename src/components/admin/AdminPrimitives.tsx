@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -79,6 +86,12 @@ export interface AdminTabOption<T extends string = string> {
   badge?: string | number;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+const ADMIN_TAB_PILL_TRANSITION =
+  "transform 280ms cubic-bezier(0.32, 0.72, 0, 1), width 280ms cubic-bezier(0.32, 0.72, 0, 1), opacity 140ms ease-out";
+
 export function AdminSegmentedTabs<T extends string>({
   tabs,
   activeTab,
@@ -93,39 +106,118 @@ export function AdminSegmentedTabs<T extends string>({
   ariaLabel?: string;
 }) {
   const isDark = theme === "dark";
+  const listRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const positionedRef = useRef(false);
+  const prevActiveRef = useRef<T>(activeTab);
+
+  const syncPill = useCallback(
+    (animate: boolean) => {
+      const pill = pillRef.current;
+      const btn = tabRefs.current.get(activeTab);
+      if (!pill || !btn) return;
+      const left = btn.offsetLeft;
+      const width = btn.offsetWidth;
+      if (width <= 0) return;
+
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const shouldAnimate = animate && positionedRef.current && !reduced;
+
+      pill.style.transition = shouldAnimate ? ADMIN_TAB_PILL_TRANSITION : "none";
+      pill.style.transform = `translate3d(${left}px, 0, 0)`;
+      pill.style.width = `${width}px`;
+      pill.style.opacity = "1";
+      positionedRef.current = true;
+    },
+    [activeTab]
+  );
+
+  useIsomorphicLayoutEffect(() => {
+    const changed = prevActiveRef.current !== activeTab;
+    prevActiveRef.current = activeTab;
+    syncPill(changed);
+
+    if (changed) {
+      const list = listRef.current;
+      const btn = tabRefs.current.get(activeTab);
+      if (list && btn && list.scrollWidth > list.clientWidth + 2) {
+        const targetLeft =
+          btn.offsetLeft - (list.clientWidth - btn.offsetWidth) / 2;
+        const maxScroll = list.scrollWidth - list.clientWidth;
+        const clamped = Math.max(0, Math.min(maxScroll, targetLeft));
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        list.scrollTo({
+          left: clamped,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      }
+    }
+  }, [activeTab, tabs, syncPill]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const ro = new ResizeObserver(() => syncPill(false));
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [syncPill]);
+
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex max-w-full overflow-x-auto os-scroll items-center gap-1 p-1 rounded-[12px] border ${
+      className={`relative inline-flex max-w-full overflow-x-auto no-scrollbar touch-pan-x items-center gap-1 p-1 rounded-[12px] border ${
         isDark
           ? "bg-[#14151B] border-white/[0.08]"
           : "bg-[#E8E8ED]/80 border-slate-900/[0.06]"
       }`}
     >
+      <span
+        ref={pillRef}
+        aria-hidden="true"
+        style={{
+          opacity: 0,
+          willChange: "transform, width",
+        }}
+        className={`pointer-events-none absolute left-0 top-1 bottom-1 rounded-[8px] z-0 ${
+          isDark
+            ? "bg-[#282B36] shadow-[0_1px_2px_rgba(2,6,23,0.4)]"
+            : "bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+        }`}
+      />
       {tabs.map((tab) => {
         const active = tab.id === activeTab;
         return (
           <button
             key={tab.id}
+            ref={(el) => {
+              if (el) tabRefs.current.set(tab.id, el);
+              else tabRefs.current.delete(tab.id);
+            }}
             type="button"
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            className={`os-focus inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[8px] text-[12.5px] font-semibold whitespace-nowrap flex-shrink-0 cursor-pointer transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
+            className={`os-focus relative z-10 inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-[8px] text-[12.5px] font-semibold whitespace-nowrap flex-shrink-0 cursor-pointer transition-[color,opacity] duration-200 touch-manipulation [-webkit-tap-highlight-color:transparent] ${
               active
                 ? isDark
-                  ? "bg-[#282B36] text-white shadow-[0_1px_2px_rgba(2,6,23,0.4)]"
-                  : "bg-white text-[#1D1D1F] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                  ? "text-white"
+                  : "text-[#1D1D1F]"
                 : isDark
-                  ? "text-slate-400 hover:text-slate-100"
-                  : "text-[#636366] hover:text-[#1D1D1F]"
+                  ? "text-slate-400 hover:text-slate-100 active:opacity-70"
+                  : "text-[#636366] hover:text-[#1D1D1F] active:opacity-70"
             }`}
           >
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none ${
+                className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10.5px] font-semibold leading-none transition-colors duration-200 ${
                   active
                     ? isDark
                       ? "bg-white/15 text-white"

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,6 +12,11 @@ import {
   Loader2,
   Lock,
 } from "lucide-react";
+import {
+  getOptimizedPortraitUrl,
+  isNextOptimizableImage,
+  isPreblurredDefaultPortrait,
+} from "@/lib/image-utils";
 
 interface AdminLoginProps {
   portrait: string;
@@ -28,6 +34,9 @@ export default function AdminLogin({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const preblurred = isPreblurredDefaultPortrait(portrait);
+  const backdropUrl = getOptimizedPortraitUrl(portrait);
+  const canOptimizeAvatar = isNextOptimizableImage(portrait);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,32 +67,53 @@ export default function AdminLogin({
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#D9DCE1] text-[#1D1D1F] flex flex-col items-center justify-center p-4">
-      {/* Soft studio portrait backdrop */}
+      {/* Soft studio portrait backdrop (pre-blurred 11 KB WebP for zero mobile GPU blur cost) */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#E6E9EF_0%,#D6DAE2_55%,#C5CAD4_100%)]" />
         <div className="absolute inset-0 flex items-end justify-center opacity-60">
-          <div className="relative h-[104vh] aspect-[2/3] -mb-[3vh] studio-cutout-mask flex items-end justify-center">
-            <img
-              src={portrait}
-              alt=""
-              className="h-full w-full object-contain object-bottom blur-[12px]"
-              draggable={false}
+          <div
+            className={`relative h-[104vh] aspect-[2/3] -mb-[3vh] flex items-end justify-center ${
+              preblurred ? "" : "studio-cutout-mask"
+            }`}
+          >
+            <div
+              role="presentation"
+              style={{
+                backgroundImage: `url("${backdropUrl.replace(/["\\]/g, "\\$&")}")`,
+                backgroundSize: "contain",
+                backgroundPosition: "bottom center",
+                backgroundRepeat: "no-repeat",
+              }}
+              className={`h-full w-full ${preblurred ? "" : "blur-[10px]"}`}
             />
           </div>
         </div>
       </div>
 
       <main className="relative z-10 w-full max-w-[390px] space-y-4">
-        <div className="rounded-[22px] bg-white/86 backdrop-blur-2xl border border-white/85 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_12px_32px_-8px_rgba(15,23,42,0.14),0_28px_64px_-16px_rgba(15,23,42,0.20)] p-6 md:p-7 space-y-5">
+        <div className="rounded-[22px] bg-white/88 backdrop-blur-md lg:backdrop-blur-2xl border border-white/85 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_12px_32px_-8px_rgba(15,23,42,0.14),0_28px_64px_-16px_rgba(15,23,42,0.20)] p-6 md:p-7 space-y-5">
           {/* Owner Avatar & Title */}
           <div className="flex flex-col items-center text-center space-y-2.5">
             <div className="relative">
-              <div className="w-20 h-20 rounded-full overflow-hidden ring-4 ring-white shadow-md bg-gradient-to-b from-[#E6E9F0] to-[#CBD1DC]">
-                <img
-                  src={portrait}
-                  alt={ownerName}
-                  className="w-full h-full object-cover object-[50%_24%]"
-                />
+              <div className="relative w-20 h-20 rounded-full overflow-hidden ring-4 ring-white shadow-md bg-gradient-to-b from-[#E6E9F0] to-[#CBD1DC]">
+                {canOptimizeAvatar ? (
+                  <Image
+                    src={portrait}
+                    alt={ownerName}
+                    fill
+                    sizes="80px"
+                    quality={75}
+                    priority
+                    className="object-cover object-[50%_24%]"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={portrait}
+                    alt={ownerName}
+                    className="w-full h-full object-cover object-[50%_24%]"
+                  />
+                )}
               </div>
               <span
                 aria-hidden="true"
@@ -134,7 +164,6 @@ export default function AdminLogin({
                 <input
                   id="admin-password"
                   type={showPassword ? "text" : "password"}
-                  autoFocus
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

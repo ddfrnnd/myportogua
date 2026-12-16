@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import AdminLogin from "@/components/admin/AdminLogin";
 import AdminShell from "@/components/admin/AdminShell";
 import {
@@ -5,6 +6,7 @@ import {
   isAdminPasswordConfigured,
 } from "@/lib/admin-auth";
 import { listContactMessages } from "@/lib/contact-messages";
+import { getOptimizedPortraitUrl } from "@/lib/image-utils";
 import { getConfiguredEmailProvider } from "@/lib/mailer";
 import {
   getPortfolioContentWithMeta,
@@ -21,6 +23,10 @@ export default async function AdminPage() {
   ]);
 
   if (!authenticated) {
+    const backdropUrl = getOptimizedPortraitUrl(fetched.content.profile.portrait);
+    if (backdropUrl) {
+      preload(backdropUrl, { as: "image", fetchPriority: "high" });
+    }
     return (
       <AdminLogin
         portrait={fetched.content.profile.portrait}

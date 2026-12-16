@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,14 +32,42 @@ import type {
   ThemeMode,
 } from "@/types/os";
 import { adminBtnClass } from "./AdminPrimitives";
-import InboxPanel from "./InboxPanel";
 import ProfileEditor from "./ProfileEditor";
-import ProjectsEditor from "./ProjectsEditor";
-import CareerServicesEditor from "./CareerServicesEditor";
-import StackSocialsEditor from "./StackSocialsEditor";
-import DesktopLayoutEditor from "./DesktopLayoutEditor";
-import TrashEditor from "./TrashEditor";
-import SetupBackupPanel from "./SetupBackupPanel";
+
+function AdminPanelFallback() {
+  return (
+    <div className="rounded-[14px] border border-current/10 p-5 space-y-3 animate-pulse">
+      <div className="h-5 w-44 rounded-md bg-current/10" />
+      <div className="h-24 w-full rounded-[10px] bg-current/[0.06]" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+        <div className="h-20 rounded-[10px] bg-current/[0.06]" />
+      </div>
+    </div>
+  );
+}
+
+const InboxPanel = dynamic(() => import("./InboxPanel"), {
+  loading: AdminPanelFallback,
+});
+const ProjectsEditor = dynamic(() => import("./ProjectsEditor"), {
+  loading: AdminPanelFallback,
+});
+const CareerServicesEditor = dynamic(() => import("./CareerServicesEditor"), {
+  loading: AdminPanelFallback,
+});
+const StackSocialsEditor = dynamic(() => import("./StackSocialsEditor"), {
+  loading: AdminPanelFallback,
+});
+const DesktopLayoutEditor = dynamic(() => import("./DesktopLayoutEditor"), {
+  loading: AdminPanelFallback,
+});
+const TrashEditor = dynamic(() => import("./TrashEditor"), {
+  loading: AdminPanelFallback,
+});
+const SetupBackupPanel = dynamic(() => import("./SetupBackupPanel"), {
+  loading: AdminPanelFallback,
+});
 
 type AdminSectionId =
   | "profile"

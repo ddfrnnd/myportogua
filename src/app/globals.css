@@ -97,6 +97,16 @@ body {
   background-color: var(--os-scrollbar-hover);
 }
 
+/* Hide scrollbars cleanly on touch-scrollable segmented tab bars */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .os-focus:focus-visible {
   outline: 2.5px solid var(--os-accent);
   outline-offset: 2px;
