@@ -9,6 +9,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co",
+  "worker-src 'self' blob:",
   "frame-src 'self' https://open.spotify.com https://*.supabase.co https://drive.google.com https://docs.google.com blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -66,6 +67,19 @@ const nextConfig: NextConfig = {
                 },
               ]
             : []),
+        ],
+      },
+      {
+        source: "/pdf.worker.min.mjs",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "text/javascript; charset=utf-8",
+          },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
       {

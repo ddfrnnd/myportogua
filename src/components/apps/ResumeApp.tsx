@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Check,
   Copy,
@@ -14,6 +15,33 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { ThemeMode } from "@/types/os";
 import { WindowTabBar, windowButtonClass } from "@/components/os/WindowUI";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+
+const PdfCanvasViewer = dynamic(() => import("./PdfCanvasViewer"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2 text-[12px] text-slate-500">
+      <Loader2
+        size={18}
+        aria-hidden="true"
+        className="animate-spin text-[#007AFF]"
+      />
+      <span>Menyiapkan penampil Resume.pdf…</span>
+    </div>
+  ),
+});
+
+function detectMobileOrTouchPdfFallback(): boolean {
+  if (typeof window === "undefined") return false;
+  const mq = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+  if (mq.matches) return true;
+  const ua = navigator.userAgent || "";
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  // iPadOS Safari reports MacIntel with touch points > 1
+  if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) {
+    return true;
+  }
+  return false;
+}
 
 interface ResumeAppProps {
   theme: ThemeMode;
@@ -91,14 +119,30 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
   const [selectedNote, setSelectedNote] = useState<NoteSectionId>("pdf");
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [useCanvasPdf, setUseCanvasPdf] = useState<boolean>(() =>
+    detectMobileOrTouchPdfFallback()
+  );
   const isDark = theme === "dark";
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+    const onChange = () => setUseCanvasPdf(detectMobileOrTouchPdfFallback());
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const pdfInfo = useMemo(
     () => resolveResumePdf(profile.resumeUrl),
     [profile.resumeUrl]
   );
 
-  const isPdfLoading = Boolean(pdfInfo && loadedSrc !== pdfInfo.embedUrl);
+  const shouldRenderCanvasPdf = Boolean(
+    pdfInfo && !pdfInfo.isGoogleDrive && useCanvasPdf
+  );
+  const isPdfLoading = Boolean(
+    pdfInfo && !shouldRenderCanvasPdf && loadedSrc !== pdfInfo.embedUrl
+  );
 
   const copySummary = async () => {
     const topExp = profile.experience[0];
@@ -177,45 +221,43 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                   </div>
                 </div>
 
-                {/* Embedded PDF Document Viewport */}
-                <div className="relative flex-1 min-h-[360px] w-full bg-[#2C2D33]">
-                  {isPdfLoading && (
-                    <div
-                      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-[12px] ${
-                        isDark
-                          ? "bg-[#15161B] text-slate-400"
-                          : "bg-[#F5F5F7] text-slate-600"
-                      }`}
-                    >
-                      <Loader2
-                        size={18}
-                        aria-hidden="true"
-                        className="animate-spin text-[#007AFF]"
-                      />
-                      <span>Memuat dokumen Resume.pdf…</span>
-                    </div>
-                  )}
-                  <iframe
-                    key={pdfInfo.embedUrl}
-                    src={pdfInfo.embedUrl}
+                {/* PDF Document Viewport: Hi-DPI PDF.js Canvas on mobile/tablet, native viewer on desktop */}
+                {shouldRenderCanvasPdf ? (
+                  <PdfCanvasViewer
+                    url={pdfInfo.openUrl}
                     title={`${profile.name} — Resume.pdf`}
-                    onLoad={() => setLoadedSrc(pdfInfo.embedUrl)}
-                    className={`w-full h-full border-0 transition-opacity duration-200 ${
-                      isPdfLoading ? "opacity-0" : "opacity-100"
-                    }`}
+                    theme={theme}
+                    openUrl={pdfInfo.openUrl}
                   />
-                </div>
-
-                {/* Mobile/tablet browser helper note */}
-                <div
-                  className={`lg:hidden px-3 py-2 border-t text-[11px] flex items-center justify-between gap-2 ${
-                    isDark
-                      ? "bg-[#1B1D24] border-white/[0.07] text-slate-400"
-                      : "bg-white/90 border-black/[0.06] text-[#636366]"
-                  }`}
-                >
-                  <span>Preview terbatas di browser HP? Tap Open Fullscreen atau Download PDF di bawah.</span>
-                </div>
+                ) : (
+                  <div className="relative flex-1 min-h-0 w-full bg-[#2C2D33]">
+                    {isPdfLoading && (
+                      <div
+                        className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-[12px] ${
+                          isDark
+                            ? "bg-[#15161B] text-slate-400"
+                            : "bg-[#F5F5F7] text-slate-600"
+                        }`}
+                      >
+                        <Loader2
+                          size={18}
+                          aria-hidden="true"
+                          className="animate-spin text-[#007AFF]"
+                        />
+                        <span>Memuat dokumen Resume.pdf…</span>
+                      </div>
+                    )}
+                    <iframe
+                      key={pdfInfo.embedUrl}
+                      src={pdfInfo.embedUrl}
+                      title={`${profile.name} — Resume.pdf`}
+                      onLoad={() => setLoadedSrc(pdfInfo.embedUrl)}
+                      className={`w-full h-full border-0 transition-opacity duration-200 ${
+                        isPdfLoading ? "opacity-0" : "opacity-100"
+                      }`}
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <div className="flex-1 min-h-[300px] flex flex-col items-center justify-center text-center p-6 gap-3.5">
@@ -239,7 +281,7 @@ export default function ResumeApp({ theme }: ResumeAppProps) {
                   >
                     Upload file CV PDF Anda melalui Backoffice{" "}
                     <span className="font-mono font-semibold">/admin</span> di
-                    menu Profil &amp; Bio → Dokumen CV / Resume (PDF).
+                    menu Profil &amp; CV → CV &amp; Integrasi.
                   </p>
                 </div>
                 <button
