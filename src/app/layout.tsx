@@ -26,16 +26,19 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   applicationName: "Dede Fernanda",
-  title: "Dede Fernanda — Portfolio",
+  title: {
+    default: "Dede Fernanda — UI/UX Designer, Web & Android Developer",
+    template: "%s | Dede Fernanda",
+  },
   description:
-    "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer · Web & Android Developer crafting intuitive web products, Android apps, and design systems.",
+    "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer, Web & Android Developer in Indonesia crafting intuitive web products, mobile apps, and design systems.",
   keywords: [
     "Dede Fernanda",
     "ddfrnnd",
     "Dede Fernanda Portfolio",
-    "UI/UX Designer",
-    "Web Developer",
-    "Android Developer",
+    "Dede Fernanda UI/UX Designer",
+    "Dede Fernanda Developer",
+    "UI/UX Designer Indonesia",
     "Web & Android Developer",
     "Product Designer Indonesia",
   ],
@@ -69,9 +72,9 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://ddfrnnd.cv",
     siteName: "Dede Fernanda",
-    title: "Dede Fernanda — Portfolio",
+    title: "Dede Fernanda — UI/UX Designer, Web & Android Developer",
     description:
-      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer · Web & Android Developer crafting intuitive web products, Android apps, and design systems.",
+      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer, Web & Android Developer in Indonesia crafting intuitive web products, mobile apps, and design systems.",
     images: [
       {
         url: "/og-image.png",
@@ -89,9 +92,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dede Fernanda — Portfolio",
+    title: "Dede Fernanda — UI/UX Designer, Web & Android Developer",
     description:
-      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer · Web & Android Developer.",
+      "Official portfolio of Dede Fernanda (ddfrnnd) — UI/UX Designer, Web & Android Developer in Indonesia.",
     images: ["/og-image.png"],
   },
   other: {

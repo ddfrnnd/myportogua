@@ -51,6 +51,9 @@ export async function PUT(request: Request) {
   try {
     const saved = await savePortfolioContent(body);
     revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/projects/[slug]", "page");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/admin");
     revalidatePath("/api/bin-ideas");
 

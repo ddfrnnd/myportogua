@@ -25,6 +25,9 @@ export async function POST() {
   try {
     const saved = await savePortfolioContent(DEFAULT_PORTFOLIO_CONTENT);
     revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/projects/[slug]", "page");
+    revalidatePath("/sitemap.xml");
     revalidatePath("/admin");
     revalidatePath("/api/bin-ideas");
 
