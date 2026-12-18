@@ -33,88 +33,25 @@ interface TrashAppProps {
   theme: ThemeMode;
 }
 
-interface CategoryVisual {
-  gradient: string;
-  badgeText: string;
-  Icon: React.ComponentType<{ size?: number; className?: string }>;
-}
-
-const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
-  "All in One": {
-    gradient: "linear-gradient(135deg, #11131A 0%, #1F2433 55%, #0F172A 100%)",
-    badgeText: "ALL",
-    Icon: Grid2x2,
-  },
-  "Design System": {
-    gradient: "linear-gradient(135deg, #38BDF8 0%, #6366F1 48%, #FB7185 100%)",
-    badgeText: "UI Kit",
-    Icon: Layers,
-  },
-  "Web Inspiration": {
-    gradient: "linear-gradient(135deg, #1E1B4B 0%, #4338CA 55%, #0EA5E9 100%)",
-    badgeText: "WEB",
-    Icon: Globe,
-  },
-  Design: {
-    gradient: "linear-gradient(135deg, #EC4899 0%, #8B5CF6 60%, #6366F1 100%)",
-    badgeText: "UI",
-    Icon: LayoutTemplate,
-  },
-  Fonts: {
-    gradient: "linear-gradient(135deg, #18181B 0%, #3F3F46 60%, #71717A 100%)",
-    badgeText: "Aa",
-    Icon: Type,
-  },
-  Colors: {
-    gradient: "linear-gradient(135deg, #F43F5E 0%, #F59E0B 42%, #10B981 75%, #3B82F6 100%)",
-    badgeText: "RGB",
-    Icon: Palette,
-  },
-  "Photo Assets": {
-    gradient: "linear-gradient(135deg, #064E3B 0%, #059669 55%, #34D399 100%)",
-    badgeText: "RAW",
-    Icon: Camera,
-  },
-  Icons: {
-    gradient: "linear-gradient(135deg, #F59E0B 0%, #EA580C 60%, #DC2626 100%)",
-    badgeText: "SVG",
-    Icon: Shapes,
-  },
-  Illustration: {
-    gradient: "linear-gradient(135deg, #0F766E 0%, #14B8A6 55%, #38BDF8 100%)",
-    badgeText: "ART",
-    Icon: PenTool,
-  },
-  "App Inspiration": {
-    gradient: "linear-gradient(135deg, #0369A1 0%, #0284C7 50%, #38BDF8 100%)",
-    badgeText: "iOS",
-    Icon: Smartphone,
-  },
-  Mockup: {
-    gradient: "linear-gradient(135deg, #334155 0%, #475569 55%, #94A3B8 100%)",
-    badgeText: "PSD",
-    Icon: Sparkles,
-  },
-  "Logo/Brand": {
-    gradient: "linear-gradient(135deg, #991B1B 0%, #EF4444 55%, #FB923C 100%)",
-    badgeText: "ID",
-    Icon: Stamp,
-  },
-  Interaction: {
-    gradient: "linear-gradient(135deg, #4C1D95 0%, #7C3AED 55%, #C084FC 100%)",
-    badgeText: "60fps",
-    Icon: Wand2,
-  },
-  AI: {
-    gradient: "linear-gradient(135deg, #1D4ED8 0%, #2563EB 50%, #06B6D4 100%)",
-    badgeText: "AI",
-    Icon: Cpu,
-  },
-  Extension: {
-    gradient: "linear-gradient(135deg, #065F46 0%, #10B981 55%, #84CC16 100%)",
-    badgeText: "EXT",
-    Icon: Puzzle,
-  },
+const CATEGORY_ICONS: Record<
+  string,
+  React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>
+> = {
+  "All in One": Grid2x2,
+  "Design System": Layers,
+  "Web Inspiration": Globe,
+  Design: LayoutTemplate,
+  Fonts: Type,
+  Colors: Palette,
+  "Photo Assets": Camera,
+  Icons: Shapes,
+  Illustration: PenTool,
+  "App Inspiration": Smartphone,
+  Mockup: Sparkles,
+  "Logo/Brand": Stamp,
+  Interaction: Wand2,
+  AI: Cpu,
+  Extension: Puzzle,
 };
 
 const META_BY_LABEL = new Map(BIN_CATEGORY_META.map((m) => [m.label, m]));
@@ -131,33 +68,25 @@ function formatDisplayUrl(url?: string, fallback?: string): string {
   return url.trim();
 }
 
-function CategoryThumb({ category }: { category: string }) {
-  const visual = CATEGORY_VISUALS[category] ?? {
-    gradient: "linear-gradient(135deg, #334155 0%, #1E293B 100%)",
-    badgeText: "REF",
-    Icon: Bookmark,
-  };
-  const Icon = visual.Icon;
+function CategoryThumb({
+  category,
+  isDark,
+}: {
+  category: string;
+  isDark: boolean;
+}) {
+  const Icon = CATEGORY_ICONS[category] ?? Bookmark;
 
   return (
     <div
       aria-hidden="true"
-      style={{ background: visual.gradient }}
-      className="relative w-[78px] h-[48px] rounded-[8px] flex-shrink-0 overflow-hidden shadow-[0_4px_12px_-4px_rgba(15,23,42,0.35)] ring-1 ring-black/10 dark:ring-white/15 flex items-center justify-between px-2.5 select-none"
+      className={`w-10 h-10 rounded-[10px] flex-shrink-0 border flex items-center justify-center select-none ${
+        isDark
+          ? "bg-[#1F212A] border-white/[0.1] text-slate-100 shadow-[0_1px_2px_rgba(2,6,23,0.45)]"
+          : "bg-white border-slate-900/[0.08] text-[#1D1D1F] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+      }`}
     >
-      <div
-        className="absolute inset-0 opacity-25 pointer-events-none"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 80% 15%, rgba(255,255,255,0.75) 0%, transparent 55%)",
-        }}
-      />
-      <span className="relative text-[10px] font-bold tracking-wide text-white/95">
-        {visual.badgeText}
-      </span>
-      <span className="relative w-6 h-6 rounded-[6px] bg-white/22 border border-white/25 flex items-center justify-center text-white">
-        <Icon size={13} />
-      </span>
+      <Icon size={18} strokeWidth={1.8} />
     </div>
   );
 }
@@ -485,26 +414,26 @@ export default function TrashApp({ theme }: TrashAppProps) {
                         : ""
                     }space-y-3`}
                   >
-                    {/* Section Header: Visual Thumbnail + Bold Uppercase Title & Italic Subtitle */}
-                    <div className="flex items-center gap-3.5 pb-1">
-                      <CategoryThumb category={group.label} />
+                    {/* Section Header: Clean Monochrome Category Icon + Title & Subtitle */}
+                    <div className="flex items-center gap-3 pb-0.5">
+                      <CategoryThumb category={group.label} isDark={isDark} />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h2 className="text-[13.5px] font-bold tracking-[0.015em] uppercase truncate">
+                          <h2 className="text-[13px] font-bold tracking-[0.02em] uppercase truncate">
                             {group.heading}
                           </h2>
                           <span
                             className={`tabular-nums text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full ${
                               isDark
                                 ? "bg-white/[0.08] text-slate-300"
-                                : "bg-black/[0.05] text-[#636366]"
+                                : "bg-slate-900/[0.06] text-[#636366]"
                             }`}
                           >
                             {group.items.length}
                           </span>
                         </div>
                         <p
-                          className={`text-[12px] italic mt-0.5 truncate ${
+                          className={`text-[12px] mt-0.5 truncate ${
                             isDark ? "text-slate-400" : "text-[#636366]"
                           }`}
                         >
