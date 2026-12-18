@@ -304,7 +304,8 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
           { id: "overview", label: "Overview" },
           {
             id: "repos",
-            label: `Repositories${data ? ` (${data.profile.publicRepos})` : ""}`,
+            label: "Repositories",
+            badge: data ? data.profile.publicRepos : undefined,
           },
         ]}
         activeTab={tab}
@@ -375,23 +376,23 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                 <button
                   type="button"
                   onClick={() => void loadGitHub()}
-                  className={`os-focus inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-semibold cursor-pointer ${
+                  className={`os-focus inline-flex items-center gap-1.5 px-3 min-h-[34px] py-1.5 rounded-[8px] text-[12px] font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
                     isDark
                       ? "bg-white/10 hover:bg-white/15 text-white"
                       : "bg-black/6 hover:bg-black/10 text-slate-900"
                   }`}
                 >
-                  <RefreshCw size={12.5} />
+                  <RefreshCw size={12.5} aria-hidden="true" />
                   <span>Coba Lagi</span>
                 </button>
                 <a
                   href={`https://github.com/${encodeURIComponent(username)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="os-focus inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#238636] hover:bg-[#2EA043] text-white"
+                  className="os-focus inline-flex items-center gap-1.5 px-3 min-h-[34px] py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#238636] hover:bg-[#2EA043] text-white transition-[background-color,transform] duration-150 active:scale-[0.97]"
                 >
                   <span>Buka github.com/{username}</span>
-                  <ExternalLink size={12} />
+                  <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -681,6 +682,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                                         type="button"
                                         onMouseEnter={() => setHoveredDay(day)}
                                         onFocus={() => setHoveredDay(day)}
+                                        onClick={() => setHoveredDay(day)}
                                         aria-label={`${day.count} contributions on ${formatDateReadable(day.date)}`}
                                         title={`${
                                           day.count === 0
@@ -717,7 +719,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                       <span
                         className={isDark ? "text-slate-500" : "text-[#636366]"}
                       >
-                        Hover kotak untuk detail harian
+                        Hover atau tap kotak untuk detail harian
                       </span>
                       <div
                         className={`flex items-center gap-1 ${
@@ -750,7 +752,7 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                         <button
                           type="button"
                           onClick={() => setTab("repos")}
-                          className="os-focus tabular-nums text-[11.5px] font-semibold text-[#007AFF] hover:underline cursor-pointer rounded"
+                          className="os-focus inline-flex items-center min-h-[32px] px-2 -mr-2 rounded-md tabular-nums text-[11.5px] font-semibold text-[#007AFF] hover:underline transition-transform duration-150 active:scale-[0.97] cursor-pointer"
                         >
                           Lihat semua ({ghProfile.publicRepos})
                         </button>
@@ -794,14 +796,14 @@ export default function GitHubApp({ theme }: GitHubAppProps) {
                       href={`${ghProfile.htmlUrl}?tab=repositories`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`os-focus inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[12px] font-semibold border transition-colors ${
+                      className={`os-focus inline-flex items-center gap-1.5 px-3.5 min-h-[36px] py-1.5 rounded-[8px] text-[12px] font-semibold border transition-[background-color,transform] duration-150 active:scale-[0.97] ${
                         isDark
                           ? "bg-[#1C1E25] border-white/10 text-slate-200 hover:bg-[#252833]"
                           : "bg-white border-black/10 text-slate-800 hover:bg-slate-50"
                       }`}
                     >
                       <span>Lihat semua repository di GitHub</span>
-                      <ExternalLink size={12} />
+                      <ExternalLink size={12} aria-hidden="true" />
                     </a>
                   </div>
                 </div>

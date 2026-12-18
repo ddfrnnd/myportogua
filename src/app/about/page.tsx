@@ -112,7 +112,7 @@ export default async function AboutPage() {
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
-            className="os-focus inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#1D1D1F] hover:bg-slate-900/[0.05] transition-colors"
+            className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#1D1D1F] hover:bg-slate-900/[0.05] transition-[background-color,transform] duration-150 active:scale-[0.97]"
           >
             <ArrowLeft size={14} aria-hidden="true" />
             <span>{profile.name}</span>
@@ -120,7 +120,7 @@ export default async function AboutPage() {
 
           <Link
             href="/"
-            className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-[0_1px_3px_rgba(0,122,255,0.28)] hover:bg-[#006BE0] transition-colors"
+            className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-[0_1px_3px_rgba(0,122,255,0.28)] hover:bg-[#006BE0] transition-[background-color,transform] duration-150 active:scale-[0.97]"
           >
             <span>Open Interactive Desktop</span>
             <ArrowUpRight size={13} aria-hidden="true" />
@@ -169,7 +169,7 @@ export default async function AboutPage() {
                 {profile.email && (
                   <a
                     href={`mailto:${profile.email}`}
-                    className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] bg-[#1D1D1F] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-black transition-colors"
+                    className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] bg-[#1D1D1F] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-black transition-[background-color,transform] duration-150 active:scale-[0.97]"
                   >
                     <Mail size={13} aria-hidden="true" />
                     <span>{profile.email}</span>
@@ -180,7 +180,7 @@ export default async function AboutPage() {
                     href="/api/resume"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] border border-slate-900/12 bg-[#F5F5F7] px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF] transition-colors"
+                    className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] border border-slate-900/12 bg-[#F5F5F7] px-3.5 py-1.5 text-[12px] font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF] transition-[background-color,transform] duration-150 active:scale-[0.97]"
                   >
                     <FileText size={13} aria-hidden="true" />
                     <span>Resume.pdf</span>
@@ -194,7 +194,7 @@ export default async function AboutPage() {
                       href={ch.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="os-focus inline-flex min-h-[34px] items-center gap-1 rounded-[9px] border border-slate-900/10 bg-white px-3 py-1.5 text-[12px] font-medium text-[#3A3A3C] hover:border-slate-900/25 hover:text-[#1D1D1F] transition-colors"
+                      className="os-focus inline-flex min-h-[34px] items-center gap-1 rounded-[9px] border border-slate-900/10 bg-white px-3 py-1.5 text-[12px] font-medium text-[#3A3A3C] hover:border-slate-900/25 hover:text-[#1D1D1F] transition-[border-color,color,transform] duration-150 active:scale-[0.97]"
                     >
                       <span>{ch.label}</span>
                       <ArrowUpRight size={11} aria-hidden="true" />
@@ -352,7 +352,7 @@ export default async function AboutPage() {
                 <Link
                   key={project.id}
                   href={`/projects/${encodeURIComponent(project.id)}`}
-                  className="os-focus group mb-4 block break-inside-avoid overflow-hidden rounded-[14px] border border-slate-900/[0.07] bg-[#F8F8FA] transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-slate-900/20"
+                  className="os-focus group mb-4 block break-inside-avoid overflow-hidden rounded-[14px] border border-slate-900/[0.07] bg-[#F8F8FA] transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-slate-900/20 active:scale-[0.98]"
                 >
                   <div className="overflow-hidden bg-white">
                     <ProjectImage

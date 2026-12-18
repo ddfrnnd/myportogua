@@ -120,10 +120,10 @@ function DockIconButton({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 5, scale: 0.96 }}
             transition={{ duration: 0.12 }}
-            className={`pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap shadow-lg border ${
+            className={`pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap border ${
               isDark
-                ? "bg-[#23252E]/96 text-white border-white/14"
-                : "bg-white/96 text-slate-900 border-slate-900/10"
+                ? "bg-[#23252E]/96 text-white border-white/14 shadow-[0_10px_24px_-6px_rgba(2,6,23,0.65),0_2px_6px_rgba(2,6,23,0.35)]"
+                : "bg-white/96 text-slate-900 border-slate-900/10 shadow-[0_10px_24px_-6px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.08)]"
             }`}
           >
             {item.label}

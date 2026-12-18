@@ -36,7 +36,10 @@ export default function ProjectsApp({
   onBackToExplore,
 }: ProjectsAppProps) {
   const { projects } = usePortfolio();
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxPhase, setLightboxPhase] = useState<
+    "closed" | "open" | "closing"
+  >("closed");
+  const lightboxCloseTimerRef = useRef<number | null>(null);
   const [slideState, setSlideState] = useState<{
     projectId: string;
     index: number;
@@ -44,6 +47,35 @@ export default function ProjectsApp({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const swipeStartXRef = useRef<number | null>(null);
   const isDark = theme === "dark";
+
+  const openLightbox = useCallback(() => {
+    if (lightboxCloseTimerRef.current) {
+      window.clearTimeout(lightboxCloseTimerRef.current);
+      lightboxCloseTimerRef.current = null;
+    }
+    setLightboxPhase("open");
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    if (lightboxPhase !== "open") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLightboxPhase("closed");
+      return;
+    }
+    setLightboxPhase("closing");
+    lightboxCloseTimerRef.current = window.setTimeout(() => {
+      lightboxCloseTimerRef.current = null;
+      setLightboxPhase("closed");
+    }, 160);
+  }, [lightboxPhase]);
+
+  useEffect(() => {
+    return () => {
+      if (lightboxCloseTimerRef.current) {
+        window.clearTimeout(lightboxCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const activeProject: ProjectItem | undefined =
     projects.find((p) => p.id === selectedProjectId) ?? projects[0];
@@ -80,12 +112,12 @@ export default function ProjectsApp({
 
   // Lightbox Escape & ArrowLeft/ArrowRight navigation
   useEffect(() => {
-    if (!lightboxOpen) return;
+    if (lightboxPhase !== "open") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        setLightboxOpen(false);
+        closeLightbox();
       } else if (e.key === "ArrowLeft" && projectImages.length > 1) {
         e.preventDefault();
         goToSlide(activeSlideIndex - 1);
@@ -96,7 +128,13 @@ export default function ProjectsApp({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [lightboxOpen, projectImages.length, activeSlideIndex, goToSlide]);
+  }, [
+    lightboxPhase,
+    projectImages.length,
+    activeSlideIndex,
+    goToSlide,
+    closeLightbox,
+  ]);
 
   if (!activeProject) {
     return (
@@ -244,7 +282,7 @@ export default function ProjectsApp({
 
                     <button
                       type="button"
-                      onClick={() => setLightboxOpen(true)}
+                      onClick={openLightbox}
                       aria-label="Enlarge project preview"
                       className="os-focus absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 min-h-[32px] py-1.5 rounded-[8px] text-[11.5px] font-medium bg-slate-950/78 hover:bg-slate-950/92 text-white transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer touch-manipulation"
                     >
@@ -520,10 +558,13 @@ export default function ProjectsApp({
         </div>
       </div>
 
-      {/* Lightbox Overlay (GPU CSS fade, zero framer-motion bundle) */}
-      {lightboxOpen && (
+      {/* Lightbox Overlay (symmetric GPU CSS enter/exit, zero framer-motion bundle) */}
+      {lightboxPhase !== "closed" && (
         <div
-          onClick={() => setLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProject.title}
+          onClick={closeLightbox}
           onTouchStart={(e) => {
             swipeStartXRef.current = e.touches[0]?.clientX ?? null;
           }}
@@ -541,7 +582,11 @@ export default function ProjectsApp({
             if (dx < -40) goToSlide(activeSlideIndex + 1);
             else if (dx > 40) goToSlide(activeSlideIndex - 1);
           }}
-          className="mobile-backdrop-enter absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-between gap-3 p-4 md:p-5"
+          className={`absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex flex-col items-center justify-between gap-3 p-4 md:p-5 ${
+            lightboxPhase === "closing"
+              ? "mobile-backdrop-exit pointer-events-none"
+              : "mobile-backdrop-enter"
+          }`}
         >
             <div className="w-full flex items-center justify-between gap-3 text-white">
               <div className="flex items-center gap-2 min-w-0">
@@ -556,7 +601,7 @@ export default function ProjectsApp({
               </div>
               <button
                 type="button"
-                onClick={() => setLightboxOpen(false)}
+                onClick={closeLightbox}
                 aria-label="Close enlarged preview"
                 className="os-focus w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex-shrink-0"
               >
@@ -583,7 +628,7 @@ export default function ProjectsApp({
                 src={currentImage}
                 alt={`${activeProject.title} ${activeSlideIndex + 1}`}
                 decoding="async"
-                className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
+                className="max-w-full max-h-full rounded-xl shadow-[0_28px_64px_-14px_rgba(2,6,23,0.75)] object-contain"
               />
 
               {projectImages.length > 1 && (

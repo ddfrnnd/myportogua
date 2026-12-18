@@ -245,14 +245,14 @@ export default function MenuBar({
             <div
               ref={dropdownRef}
               role="menu"
-              className={`absolute left-0 top-full mt-1.5 w-56 rounded-xl p-1.5 backdrop-blur-2xl border shadow-2xl ${
+              className={`absolute left-0 top-full mt-1.5 w-56 rounded-xl p-1.5 backdrop-blur-2xl border ${
                 menuPhase === "closing"
                   ? "opacity-0 pointer-events-none transition-opacity duration-100 ease-in"
                   : "opacity-100"
               } ${
                 isDark
-                  ? "bg-[#171921]/95 border-white/14 text-slate-100"
-                  : "bg-white/95 border-slate-900/12 text-slate-800"
+                  ? "bg-[#171921]/95 border-white/14 text-slate-100 shadow-[0_24px_48px_-12px_rgba(2,6,23,0.78),0_8px_20px_-6px_rgba(2,6,23,0.5)]"
+                  : "bg-white/95 border-slate-900/12 text-slate-800 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.22),0_6px_16px_-4px_rgba(15,23,42,0.1)]"
               }`}
             >
               <button

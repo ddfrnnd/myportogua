@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -34,8 +40,43 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
   const [lightboxProject, setLightboxProject] = useState<ProjectItem | null>(
     null
   );
+  const [lightboxClosing, setLightboxClosing] = useState(false);
+  const lightboxCloseTimerRef = useRef<number | null>(null);
   const [slideIdx, setSlideIdx] = useState(0);
   const isDark = theme === "dark";
+
+  const openLightbox = useCallback((project: ProjectItem) => {
+    if (lightboxCloseTimerRef.current) {
+      window.clearTimeout(lightboxCloseTimerRef.current);
+      lightboxCloseTimerRef.current = null;
+    }
+    setLightboxClosing(false);
+    setSlideIdx(0);
+    setLightboxProject(project);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    if (!lightboxProject || lightboxClosing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLightboxProject(null);
+      setLightboxClosing(false);
+      return;
+    }
+    setLightboxClosing(true);
+    lightboxCloseTimerRef.current = window.setTimeout(() => {
+      lightboxCloseTimerRef.current = null;
+      setLightboxProject(null);
+      setLightboxClosing(false);
+    }, 160);
+  }, [lightboxProject, lightboxClosing]);
+
+  useEffect(() => {
+    return () => {
+      if (lightboxCloseTimerRef.current) {
+        window.clearTimeout(lightboxCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const selectedImages = useMemo(
     () => (lightboxProject ? getProjectImages(lightboxProject) : []),
@@ -67,7 +108,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
         if (e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
-          setLightboxProject(null);
+          closeLightbox();
         } else if (e.key === "ArrowLeft" && selectedImages.length > 1) {
           e.preventDefault();
           goInspectorSlide(safeSlideIdx - 1);
@@ -89,6 +130,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
     selectedImages.length,
     safeSlideIdx,
     goInspectorSlide,
+    closeLightbox,
   ]);
 
   // Inline full Case Study view when a project card is clicked
@@ -246,8 +288,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setLightboxProject(project);
-                        setSlideIdx(0);
+                        openLightbox(project);
                       }}
                       aria-label={`Quick zoom ${project.shortName}`}
                       title="Quick preview"
@@ -281,11 +322,18 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
         </div>
       </div>
 
-      {/* Quick Lightbox Inspector (GPU CSS fade, zero framer-motion) */}
+      {/* Quick Lightbox Inspector (symmetric GPU CSS enter/exit, zero framer-motion) */}
       {lightboxProject && (
         <div
-          onClick={() => setLightboxProject(null)}
-          className="mobile-backdrop-enter absolute inset-0 z-20 bg-slate-950/86 backdrop-blur-md p-4 md:p-6 flex flex-col justify-between gap-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxProject.title}
+          onClick={closeLightbox}
+          className={`absolute inset-0 z-20 bg-slate-950/86 backdrop-blur-md p-4 md:p-6 flex flex-col justify-between gap-4 ${
+            lightboxClosing
+              ? "mobile-backdrop-exit pointer-events-none"
+              : "mobile-backdrop-enter"
+          }`}
         >
           <div className="flex items-center justify-between gap-3 text-white">
             <div className="min-w-0">
@@ -305,7 +353,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
             </div>
             <button
               type="button"
-              onClick={() => setLightboxProject(null)}
+              onClick={closeLightbox}
               aria-label="Close inspector"
               className="os-focus w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-[background-color,transform] duration-150 active:scale-[0.95] cursor-pointer flex-shrink-0"
             >
@@ -332,7 +380,7 @@ export default function GalleryApp({ theme, onOpenApp }: GalleryAppProps) {
               src={activeInspectorImage}
               alt={`${lightboxProject.title} ${safeSlideIdx + 1}`}
               decoding="async"
-              className="max-w-full max-h-full rounded-xl shadow-2xl object-contain"
+              className="max-w-full max-h-full rounded-xl shadow-[0_28px_64px_-14px_rgba(2,6,23,0.75)] object-contain"
             />
 
             {selectedImages.length > 1 && (

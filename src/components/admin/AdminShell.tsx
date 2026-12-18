@@ -586,14 +586,14 @@ export default function AdminShell({
               role="dialog"
               aria-modal="true"
               aria-label="Navigasi Backoffice"
-              className={`relative z-10 w-[264px] max-w-[82vw] h-full border-r shadow-2xl ${
+              className={`relative z-10 w-[264px] max-w-[82vw] h-full border-r ${
                 mobileNavPhase === "closing"
                   ? "mobile-drawer-exit pointer-events-none"
                   : "mobile-drawer-enter"
               } ${
                 isDark
-                  ? "bg-[#181920] border-white/10"
-                  : "bg-[#F5F5F7] border-black/10"
+                  ? "bg-[#181920] border-white/10 shadow-[0_24px_56px_-12px_rgba(2,6,23,0.68),0_8px_20px_-6px_rgba(2,6,23,0.45)]"
+                  : "bg-[#F5F5F7] border-slate-900/10 shadow-[0_24px_52px_-12px_rgba(15,23,42,0.22),0_8px_18px_-6px_rgba(15,23,42,0.1)]"
               }`}
             >
               <button

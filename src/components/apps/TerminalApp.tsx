@@ -295,7 +295,7 @@ export default function TerminalApp({
                     e.stopPropagation();
                     executeCommand("help");
                   }}
-                  className={`text-left text-[12.5px] font-medium cursor-pointer hover:underline ${
+                  className={`os-focus inline-flex items-center min-h-[32px] -my-1.5 py-1 rounded text-left text-[12.5px] font-medium cursor-pointer hover:underline transition-transform duration-150 active:scale-[0.98] ${
                     isDark ? "text-[#E5C07B]" : "text-[#9A6700]"
                   }`}
                 >
@@ -368,7 +368,7 @@ export default function TerminalApp({
                       e.stopPropagation();
                       executeCommand(cmd);
                     }}
-                    className={`os-focus px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
+                    className={`os-focus px-2.5 min-h-[32px] py-1 rounded-full text-[11px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer ${
                       isDark
                         ? "bg-white/[0.08] hover:bg-white/[0.16] text-slate-200"
                         : "bg-black/[0.06] hover:bg-black/[0.11] text-[#3A3A3C]"
@@ -466,7 +466,7 @@ export default function TerminalApp({
                   (tool) => (
                     <div
                       key={tool.name}
-                      className={`p-3.5 rounded-[10px] border space-y-2 transition-colors ${
+                      className={`p-3.5 rounded-[10px] border space-y-2 transition-colors duration-150 ${
                         isDark
                           ? "bg-[#1A212E] border-white/[0.07] hover:border-white/[0.14]"
                           : "bg-white border-black/[0.06] hover:border-black/[0.12]"

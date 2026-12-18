@@ -120,7 +120,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
               Atur link profil (<span className="font-mono">/user/...</span>),
               playlist, album, atau lagu Spotify Anda melalui Backoffice{" "}
               <span className="font-mono font-semibold">/admin</span> di bagian
-              Profil &amp; Bio.
+              Profil &amp; CV → CV &amp; Integrasi.
             </p>
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
               href={profileResource.openUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] ${
+              className={`os-focus inline-flex items-center gap-1 px-3 min-h-[32px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] ${
                 isDark
                   ? "bg-[#1DB954]/16 text-[#1ED760] hover:bg-[#1DB954]/26"
                   : "bg-[#1DB954]/14 text-[#128A3C] hover:bg-[#1DB954]/24"
@@ -354,7 +354,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
               href={profileResource.openUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 bg-[#1ED760] hover:bg-[#1FDF64] text-[#09120C] transition-[background-color,transform] duration-150 active:scale-[0.96]"
+              className="os-focus inline-flex items-center gap-1 px-3 min-h-[32px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 bg-[#1ED760] hover:bg-[#1FDF64] text-[#09120C] transition-[background-color,transform] duration-150 active:scale-[0.96]"
             >
               <span>Follow</span>
               <ExternalLink size={10.5} aria-hidden="true" />
@@ -383,7 +383,7 @@ export default function MusicApp({ theme }: MusicAppProps) {
               href={embedResource!.openUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`os-focus inline-flex items-center gap-1 px-2.5 min-h-[30px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] ${
+              className={`os-focus inline-flex items-center gap-1 px-3 min-h-[32px] py-1 rounded-full text-[11px] font-semibold flex-shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] ${
                 isDark
                   ? "bg-[#1DB954]/16 text-[#1ED760] hover:bg-[#1DB954]/26"
                   : "bg-[#1DB954]/14 text-[#128A3C] hover:bg-[#1DB954]/24"

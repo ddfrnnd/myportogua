@@ -155,7 +155,7 @@ export default async function ProjectCaseStudyPage({
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href="/"
-              className="os-focus inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#1D1D1F] hover:bg-slate-900/[0.05] transition-colors truncate"
+              className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-[#1D1D1F] hover:bg-slate-900/[0.05] transition-[background-color,transform] duration-150 active:scale-[0.97] truncate"
             >
               <ArrowLeft size={14} aria-hidden="true" />
               <span>{profile.name}</span>
@@ -165,7 +165,7 @@ export default async function ProjectCaseStudyPage({
             </span>
             <Link
               href="/about"
-              className="os-focus rounded-lg px-2 py-1 text-[12.5px] font-medium text-[#636366] hover:text-[#1D1D1F] transition-colors"
+              className="os-focus inline-flex min-h-[34px] items-center rounded-lg px-2 py-1 text-[12.5px] font-medium text-[#636366] hover:text-[#1D1D1F] hover:bg-slate-900/[0.04] transition-[background-color,color,transform] duration-150 active:scale-[0.97]"
             >
               About
             </Link>
@@ -173,7 +173,7 @@ export default async function ProjectCaseStudyPage({
 
           <Link
             href="/"
-            className="os-focus inline-flex min-h-[34px] flex-shrink-0 items-center gap-1.5 rounded-full bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-[0_1px_3px_rgba(0,122,255,0.28)] hover:bg-[#006BE0] transition-colors"
+            className="os-focus inline-flex min-h-[34px] flex-shrink-0 items-center gap-1.5 rounded-full bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white shadow-[0_1px_3px_rgba(0,122,255,0.28)] hover:bg-[#006BE0] transition-[background-color,transform] duration-150 active:scale-[0.97]"
           >
             <span>Open Interactive Desktop</span>
             <ArrowUpRight size={13} aria-hidden="true" />
@@ -199,7 +199,7 @@ export default async function ProjectCaseStudyPage({
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#006BE0] transition-colors"
+                  className="os-focus inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] bg-[#007AFF] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#006BE0] transition-[background-color,transform] duration-150 active:scale-[0.97]"
                 >
                   <span>Visit Live Website</span>
                   <ExternalLink size={12} aria-hidden="true" />
@@ -391,7 +391,7 @@ export default async function ProjectCaseStudyPage({
               </h2>
               <Link
                 href="/about"
-                className="os-focus text-[12.5px] font-semibold text-[#007AFF] hover:underline"
+                className="os-focus inline-flex min-h-[32px] items-center px-2 -mr-2 rounded-md text-[12.5px] font-semibold text-[#007AFF] hover:underline transition-transform duration-150 active:scale-[0.97]"
               >
                 Full Profile →
               </Link>
@@ -401,7 +401,7 @@ export default async function ProjectCaseStudyPage({
                 <Link
                   key={other.id}
                   href={`/projects/${encodeURIComponent(other.id)}`}
-                  className="os-focus group flex items-center gap-3 rounded-[13px] border border-slate-900/[0.07] bg-[#F8F8FA] p-3 transition-[border-color,background-color] hover:border-slate-900/20 hover:bg-white"
+                  className="os-focus group flex items-center gap-3 rounded-[13px] border border-slate-900/[0.07] bg-[#F8F8FA] p-3 transition-[border-color,background-color,transform] duration-150 hover:border-slate-900/20 hover:bg-white active:scale-[0.98]"
                 >
                   <div className="h-12 w-16 flex-shrink-0 overflow-hidden rounded-[8px] border border-slate-900/10 bg-white flex items-center justify-center">
                     <ProjectImage

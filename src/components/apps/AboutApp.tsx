@@ -160,7 +160,7 @@ export default function AboutApp({ theme, onOpenApp }: AboutAppProps) {
                   <button
                     type="button"
                     onClick={() => onOpenApp("terminal")}
-                    className="os-focus text-[11.5px] font-semibold text-[#007AFF] hover:underline cursor-pointer"
+                    className="os-focus inline-flex items-center min-h-[32px] px-2 -mr-2 rounded-md text-[11.5px] font-semibold text-[#007AFF] hover:underline transition-transform duration-150 active:scale-[0.97] cursor-pointer"
                   >
                     Inspect Stack →
                   </button>

@@ -69,7 +69,7 @@ function BrandMonogram({
           ? `${accent}${isDark ? "2b" : "1c"}`
           : isDark
             ? "rgba(255,255,255,0.1)"
-            : "rgba(0,0,0,0.06)",
+            : "rgba(15,23,42,0.06)",
         color: accent ?? (isDark ? "#E5E7EB" : "#1D1D1F"),
       }}
       className={`inline-flex items-center justify-center flex-shrink-0 font-bold tracking-tight select-none ${radiusClass} ring-1 ${
@@ -139,7 +139,7 @@ function BrandfetchFallbackImage({
         framed
           ? isDark
             ? "bg-white/[0.08] ring-1 ring-white/[0.12]"
-            : "bg-white ring-1 ring-black/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+            : "bg-white ring-1 ring-slate-900/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
           : ""
       } ${className}`}
     >
@@ -230,7 +230,7 @@ export function BrandLogo({
         framed
           ? isDark
             ? "bg-white/[0.07] ring-1 ring-white/[0.12]"
-            : "bg-white ring-1 ring-black/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+            : "bg-white ring-1 ring-slate-900/[0.08] shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
           : ""
       } ${className}`}
     >
@@ -363,10 +363,10 @@ export function BrandLogoMarquee({
             <div
               key={`${item.name}-${idx}`}
               title={item.role ? `${item.name} — ${item.role}` : item.name}
-              className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] border flex-shrink-0 transition-colors ${
+              className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[10px] border flex-shrink-0 transition-colors duration-150 ${
                 isDark
                   ? "bg-[#1C1D24] border-white/[0.08] text-slate-200 hover:border-white/20"
-                  : "bg-white border-black/[0.06] text-[#1D1D1F] hover:border-black/15 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                  : "bg-white border-slate-900/[0.07] text-[#1D1D1F] hover:border-slate-900/15 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
               }`}
             >
               <BrandLogo

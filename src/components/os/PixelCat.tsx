@@ -34,6 +34,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
   const facingLeftRef = useRef(false);
   const sleepingRef = useRef(true);
   const bubbleIdxRef = useRef(0);
+  const bubbleTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -104,11 +105,19 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
     };
   }, [enabled, catX, catY]);
 
+  useEffect(() => {
+    return () => {
+      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
+    };
+  }, []);
+
   const handlePetClick = () => {
     const line = CAT_LINES[bubbleIdxRef.current % CAT_LINES.length];
     bubbleIdxRef.current += 1;
     setBubble(line);
-    setTimeout(() => {
+    if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
+    bubbleTimerRef.current = window.setTimeout(() => {
+      bubbleTimerRef.current = null;
       setBubble((curr) => (curr === line ? null : curr));
     }, 2400);
   };
@@ -121,9 +130,15 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
           <motion.button
             type="button"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            animate={{
+              opacity: 1,
+              transition: { duration: 0.16, ease: "easeOut" },
+            }}
+            exit={{
+              opacity: 0,
+              pointerEvents: "none" as const,
+              transition: { duration: 0.14, ease: "easeIn" },
+            }}
             onClick={handlePetClick}
             aria-label="Pet the desktop cat"
             style={{
@@ -138,9 +153,19 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
               {bubble && (
                 <motion.span
                   initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                  transition={{ duration: 0.14 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    transition: { duration: 0.15, ease: "easeOut" },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: 6,
+                    scale: 0.95,
+                    pointerEvents: "none" as const,
+                    transition: { duration: 0.12, ease: "easeIn" },
+                  }}
                   className={`mb-1 px-2 py-0.5 rounded-lg text-[10.5px] font-semibold whitespace-nowrap shadow-md border ${
                     isDark
                       ? "bg-[#191C26]/95 text-white border-white/15"
@@ -224,7 +249,7 @@ export default function PixelCat({ theme, enabled, onToggle }: PixelCatProps) {
           <AppleCatEmote className="w-4 h-4 flex-shrink-0" />
           <span>You like cats?</span>
           <span
-            className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
+            className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors duration-150 ${
               enabled
                 ? "bg-[#34C759]"
                 : isDark
